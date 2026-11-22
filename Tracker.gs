@@ -490,7 +490,13 @@ function setup_trackerTrigger() {
 function tracker_swapPreview() { return tracker_swap_(true); }
 function tracker_swapApply() { return tracker_swap_(false); }
 
-function tracker_swap_(dry) {
+/* Named changes, same by-ID safety (Nov 23 2026: Andrina Ong back to Reject, Eugenie Perez back to Accept).
+ * Edit TRACKER_MANUAL_ (ID numbers), run tracker_manualPreview, then tracker_manualApply. */
+const TRACKER_MANUAL_ = { reject: ['264610'], accept: ['264935'] };
+function tracker_manualPreview() { return tracker_swap_(true, TRACKER_MANUAL_); }
+function tracker_manualApply() { return tracker_swap_(false, TRACKER_MANUAL_); }
+
+function tracker_swap_(dry, manual) {
   ownerOnly_();
   const ss = tracker_();
   if (!ss) throw new Error('The tracker is off or cannot be opened.');
@@ -517,14 +523,15 @@ function tracker_swap_(dry) {
   const proofBy = {};
   av.forEach(r => { const k = idn(r[head.indexOf('IDNumber')]); if (k && String(r[head.indexOf('PaymentProof')] || '').trim()) proofBy[k] = true; });
 
-  const unpaid = Object.keys(payBy).filter(k => decOf[k] && decOf[k].dec === 'Accept' &&
+  let unpaid = Object.keys(payBy).filter(k => decOf[k] && decOf[k].dec === 'Accept' &&
     (!String(payBy[k].di[4] || '').trim() || /^no payment$/i.test(String(payBy[k].di[4]).trim())) && !proofBy[k]);
 
   // Waitlist Dibs: A Timestamp, C Student ID Number; earliest first, still Waitlist, no repeats
   const wv = dibs.getRange(2, 1, Math.max(dibs.getLastRow() - 1, 1), 3).getValues()
     .filter(r => r[0] && idn(r[2]))
     .sort((a, b) => new Date(a[0]) - new Date(b[0]));
-  const promote = [], seen = {};
+  let promote = [], seen = {};
+  if (manual) wv.length = 0;   // named changes: no dibs
   wv.forEach(r => {
     const k = idn(r[2]);
     if (seen[k] || promote.length >= unpaid.length) return;
@@ -533,9 +540,14 @@ function tracker_swap_(dry) {
     else log.push('dibs skipped ' + k + ' (' + (decOf[k] ? decOf[k].dec : 'not in Deliberations') + ')');
   });
 
-  log.push('REJECT (unpaid, ' + unpaid.length + '): ' + unpaid.map(k => decOf[k].name + ' ' + k).join(' | '));
-  log.push('ACCEPT (waitlist dibs, ' + promote.length + '): ' + promote.map(k => decOf[k].name + ' ' + k).join(' | '));
-  if (promote.length < unpaid.length) log.push('WARNING: only ' + promote.length + ' waitlisted dibs for ' + unpaid.length + ' slots.');
+  if (manual) {
+    const bad = manual.reject.concat(manual.accept).filter(k => !decOf[k]);
+    if (bad.length) throw new Error('Not in Deliberations: ' + bad.join(', '));
+    unpaid = manual.reject.slice(); promote = manual.accept.slice();
+  }
+  log.push('REJECT (' + (manual ? 'named' : 'unpaid') + ', ' + unpaid.length + '): ' + unpaid.map(k => decOf[k].name + ' ' + k).join(' | '));
+  log.push('ACCEPT (' + (manual ? 'named' : 'waitlist dibs') + ', ' + promote.length + '): ' + promote.map(k => decOf[k].name + ' ' + k).join(' | '));
+  if (!manual && promote.length < unpaid.length) log.push('WARNING: only ' + promote.length + ' waitlisted dibs for ' + unpaid.length + ' slots.');
   if (dry) { log.forEach(x => Logger.log(x)); Logger.log('PREVIEW only: nothing changed. Run tracker_swapApply to do it.'); return log; }
 
   // snapshots of every typed column, by ID number
