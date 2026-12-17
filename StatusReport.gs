@@ -7,6 +7,8 @@
  *     Once Settings › ResultsReleased is ticked (Nov 14 2026) it reports the next stages instead of applications:
  *     payment (proofs in the last 24 h, who still has to pay, the deadline), PNF + D&U, the payment emails, the
  *     results film, the waitlist; errors and issue reports stay.
+ *     No email on a day when nothing happened (statusHappened_): the Activity tab gets a "skipped" row instead.
+ *     Messages from upper batches (the public message page, tab UpperBatchMessages) are counted once that tab exists.
  *  2. Alert as soon as the same problem happens 3 times in one day (noteIssue_, called from activity_ for every
  *     ERROR, even when the Activity tab can't be written, and from report_issue for every user report): one email
  *     per problem per day, at most ALERT_CAP a day, so a crash loop or fake browser errors can't flood the inbox.
@@ -58,18 +60,41 @@ function status_dailyReport(e) {
   // public only because triggers need that; a made-up {triggerUid} from a browser must not pass, so check it's ours
   const ours = e && e.triggerUid && ScriptApp.getProjectTriggers().some(t => t.getUniqueId() === String(e.triggerUid));
   if (!ours) ownerOnly_();
-  return statusSend_();
+  return statusSend_(true);
 }
-/** Run from the editor to get the report now (checks the email works too). */
+/** Run from the editor to get the report now, even on a quiet day (checks the email works too). */
 function status_sendNow() {
   ownerOnly_();
   return statusSend_();
 }
 
-function statusSend_() {
+/**
+ * True when the day is worth an email: something in the last 24 hours, or totals that moved since the last morning
+ * (decisions, payment and PNF/D&U ticks have no timestamp, so they are compared). Slow calls, film replays and
+ * deadlines coming closer don't count.
+ */
+function statusHappened_(r, before, now) {
+  const ph = r.phase;
+  return !!(r.apps.newCount || r.preleads.newCount || r.messages.newCount || r.errors.total || r.client.total || r.reports.length ||
+    ph.proofsNew || ph.verifiedMailsNew || ph.mailFails || (before && before !== now));
+}
+/** The totals without a timestamp, as one string to compare with the last morning's. */
+function statusTotals_(r) {
+  const ph = r.phase;
+  return JSON.stringify([ph.released, r.apps.total, ph.accepted, ph.confirmed, ph.waitlisted, ph.rejected, ph.pay, ph.reqs, ph.stuck.length]);
+}
+
+function statusSend_(daily) {
   const to = statusTo_();
   if (!to) return 'No StatusReportEmail in Settings.';
   const r = statusData_(new Date(Date.now() - 864e5), new Date());
+  const props = PropertiesService.getScriptProperties(), totals = statusTotals_(r);
+  if (daily && !statusHappened_(r, props.getProperty('statusTotals'), totals)) {
+    props.setProperty('statusTotals', totals);
+    statusCleanProps_();
+    activity_('status_report', 'skipped: nothing happened in the last 24 hours', { page: 'admin' });
+    return 'Nothing happened in the last 24 hours, so no email.';
+  }
   const html = statusHtml_(r), text = statusText_(r);
   const quiet = !r.errors.total && !r.reports.length && !r.flagged.length;
   const ph = r.phase, pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
@@ -77,8 +102,9 @@ function statusSend_() {
     ? pl(ph.proofsNew, 'new proof') + ', ' + ph.paid + ' of ' + ph.accepted + ' paid' + (ph.reqsDone ? ', ' + ph.reqsDone + ' PNF/D&U done' : '')
     : pl(r.apps.newCount, 'new application') + (r.flagged.length ? ', ' + r.flagged.length + ' flagged' : '');
   MailApp.sendEmail({ to: to, subject: '[Eyes on LEADS] Daily report ' + Utilities.formatDate(new Date(), 'Asia/Manila', 'MMM d') + ': ' +
-    lead + (r.errors.total ? ', ' + pl(r.errors.total, 'error') : '') + (quiet ? ', all quiet' : ''),
+    lead + (r.messages.newCount ? ', ' + pl(r.messages.newCount, 'upper-batch message') : '') + (r.errors.total ? ', ' + pl(r.errors.total, 'error') : '') + (quiet ? ', no errors' : ''),
     htmlBody: html, body: text, name: 'Eyes on LEADS portal' });
+  if (daily) props.setProperty('statusTotals', totals);   // only after the email went out, so a failed send isn't forgotten
   statusCleanProps_();
   activity_('status_report', 'sent to ' + to, { page: 'admin' });
   return 'Daily report sent to ' + to + '.';
@@ -88,7 +114,7 @@ function statusSend_() {
 function statusData_(from, to) {
   const inWin = d => d instanceof Date && d >= from && d < to;
   const asDate = v => v instanceof Date ? v : (v ? new Date(v) : null);
-  const out = { from: from, to: to, apps: { total: 0, newCount: 0, newIds: [], byStatus: {} }, flagged: [], flaggedTotal: 0, preleads: { newCount: 0, total: 0 },
+  const out = { from: from, to: to, apps: { total: 0, newCount: 0, newIds: [], byStatus: {} }, flagged: [], flaggedTotal: 0, preleads: { newCount: 0, total: 0 }, messages: { newCount: 0, total: 0, from: [] },
     errors: { total: 0, groups: [] }, client: { total: 0, groups: [] }, slow: 0, reports: [], alertsToday: 0 };
   // the results phase (after Settings › ResultsReleased): payment, PNF + D&U, emails, the film, the waitlist
   const ph = out.phase = { released: !!setting_('ResultsReleased'), accepted: 0, confirmed: 0, waitlisted: 0, rejected: 0,
@@ -131,6 +157,19 @@ function statusData_(from, to) {
   if (pl && pl.getLastRow() > 1) {
     const ts = pl.getRange(2, 1, pl.getLastRow() - 1, 1).getValues();
     ts.forEach(r => { if (r[0]) { out.preleads.total++; if (inWin(asDate(r[0]))) out.preleads.newCount++; } });
+  }
+  // Messages from upper batches (the public message page writes this tab; no tab yet = nothing to report)
+  const um = ss_().getSheetByName('UpperBatchMessages');
+  if (um && um.getLastRow() > 1) {
+    const v = um.getDataRange().getValues(), head = v[0].map(x => String(x).trim());
+    const at = head.indexOf('Timestamp'), name = head.indexOf('Name'), batch = head.indexOf('Batch');
+    if (at >= 0) v.slice(1).forEach(row => {
+      if (!row[at]) return;
+      out.messages.total++;
+      if (!inWin(asDate(row[at]))) return;
+      out.messages.newCount++;
+      out.messages.from.push((name >= 0 && String(row[name]).trim() || 'No name') + (batch >= 0 && String(row[batch]).trim() ? ' (' + String(row[batch]).trim() + ')' : ''));
+    });
   }
   // Activity: errors, browser errors, slow calls, user reports
   const act = ss_().getSheetByName(SHEET.ACTIVITY);
@@ -182,12 +221,15 @@ function statusHtml_(r) {
     (r.apps.newIds.length ? '<br>New: ' + esc(r.apps.newIds.slice(0, 40).join(', ')) + (r.apps.newIds.length > 40 ? ' …' : '') : '') + '</p>' +
     h('Flagged applications (new)') + list(r.flagged.map(f => '<li><b>' + esc(f.id) + '</b>: ' + esc(f.flags) + '</li>'), 'None flagged.') +
     (r.flaggedTotal ? '<p style="margin:6px 0 0;color:#666;font-size:12px">' + r.flaggedTotal + ' flagged in total. Applicants › IntegrityFlags; a flag means read it closely, not proof.</p>' : '')) +
+    (r.messages.total ? h('Messages from upper batches') + '<p style="margin:0">' + r.messages.newCount + ' new in 24h, ' + r.messages.total + ' in total.' +
+      (r.messages.from.length ? '<br>New from: ' + esc(r.messages.from.slice(0, 40).join(', ')) + (r.messages.from.length > 40 ? ' …' : '') : '') +
+      '</p><p style="margin:4px 0 0;color:#666;font-size:12px">Read them in the UpperBatchMessages tab.</p>' : '') +
     h('Errors on the server') + list(r.errors.groups.map(g => '<li><b>' + g.count + '×</b> ' + esc(g.event) + ' <span style="color:#666">(' + g.people + ' people)</span><br><span style="' + mono + ';font-size:12px;color:#555">' + esc(g.sample) + '</span></li>'), 'No errors.') +
     h('Errors in people\'s browsers') + list(r.client.groups.map(g => '<li><b>' + g.count + '×</b> ' + esc(g.page) + ' <span style="color:#666">(' + g.people + ' people)</span><br><span style="' + mono + ';font-size:12px;color:#555">' + esc(g.sample) + '</span></li>'), 'None.') +
     h('Issues people reported') + list(r.reports.map(x => '<li>' + esc(x.id) + ' from ' + esc(x.who) + ' on ' + esc(x.page) + ' <span style="color:#666">(the full report is in the issue inbox)</span></li>'), 'None reported.') +
     h('Speed') + '<p style="margin:0">' + (r.slow ? r.slow + ' call(s) took over 8 seconds.' : 'No slow calls.') + (r.alertsToday ? ' ' + r.alertsToday + ' repeat-problem alert(s) went out today.' : '') + '</p>' +
     '<p style="margin:22px 0 0;font-size:12px;color:#666">Details: the Activity tab (filter Level = ERROR or WARN). <a href="' + esc(sheetUrl_()) + '">Open the Sheet</a>. ' +
-    'Sent by the portal every morning (StatusReport.gs). Change the address in Settings › StatusReportEmail.</p></div>';
+    'Sent by the portal at 8 AM on days when something happened (StatusReport.gs). Change the address in Settings › StatusReportEmail.</p></div>';
 }
 
 /** "Fri, Nov 20, 11:59 PM (6 days left)" / "passed" / "not set". */
@@ -233,6 +275,7 @@ function statusText_(r) {
     'Flagged (new): ' + (r.flagged.map(f => f.id + ' ' + f.flags).join('; ') || 'none')
   ];
   return ['Eyes on LEADS daily report', ''].concat(head, [
+    'Upper-batch messages (24h): ' + r.messages.newCount + ' (' + r.messages.total + ' total)' + (r.messages.from.length ? ' from ' + r.messages.from.slice(0, 40).join(', ') : ''),
     'Server errors: ' + r.errors.total + (r.errors.groups.length ? ' — ' + r.errors.groups.map(g => g.count + 'x ' + g.event).join(', ') : ''),
     'Browser errors: ' + r.client.total,
     'Issue reports: ' + r.reports.length,
