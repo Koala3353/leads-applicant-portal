@@ -29,11 +29,23 @@ function forget() { clearTimeout(saveT); try { localStorage.removeItem(KEY); } c
 addEventListener('pagehide', () => { if (view !== 'filed' && Object.values(D.a).some(Boolean)) save(true); });
 
 /* ---------- sound: made in code (a key, a stamp), only after a tap ---------- */
+let view = 'gate', cur = null, sending = false;
 let ac = null, on = false;
 function sound(v) {
-  on = v; $('sound').textContent = v ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', v); $('video').muted = !v;
+  on = v; $('sound').textContent = v ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', v); $('video').muted = !v; if (!v) hush();
   if (v) try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { ac = null; }
+  if (v && view !== 'gate' && $('film').hidden) room();
 }
+/* music under the form: the film's tune, very low, in a loop (film/out/room.m4a is three identical turns; the middle one loops) */
+let loop = null, vol = null; const got = {};
+const tune = n => got[n] = got[n] || fetch(FILM + n + '.m4a').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).catch(() => { delete got[n]; return null; });
+async function room() {
+  if (!on || !ac || loop || calm.matches) return; loop = 1; const b = await tune('room'); if (!b || !on || loop !== 1) { if (loop === 1) loop = null; return; }
+  loop = ac.createBufferSource(); vol = ac.createGain(); loop.buffer = b; loop.loop = true; loop.loopStart = 10.144; loop.loopEnd = 20.288; vol.gain.value = 0; vol.gain.setTargetAtTime(.2, ac.currentTime, 1.5); loop.connect(vol).connect(ac.destination); loop.start(0, 10.144);
+}
+function hush(s = .15) { if (loop && loop !== 1) { vol.gain.setTargetAtTime(0, ac.currentTime, s); loop.stop(ac.currentTime + s * 6); } loop = null; }
+async function home() { hush(.6); if (!on || !ac) return; const b = await tune('home'); if (!b || !on) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .5; s.connect(g).connect(ac.destination); s.start(); }
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : on && ac.resume(); });
 function hit(freq, len, gain) {
   if (!on || !ac) return;
   const n = Math.ceil(ac.sampleRate * len), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
@@ -44,16 +56,18 @@ const key = () => hit(1700 + Math.random() * 500, .05, .22), thunk = () => hit(1
 $('sound').onclick = () => sound(!on);
 
 /* ---------- gate and film ---------- */
-$('begin').onclick = () => { sound(true); $('gate').hidden = true; film(); };
+if (restored) { $('begin').textContent = 'Pick up where you left off'; $('watch').hidden = false; }
+$('begin').onclick = () => { sound(true); $('gate').hidden = true; restored ? openForm() : film(); };
+$('watch').onclick = () => { sound(true); $('gate').hidden = true; film(); };
 const pick = () => FILM + (innerHeight > innerWidth ? 'tall' : 'wide') + (calm.matches ? '-calm' : '');
 function ready() { const v = $('video'), src = pick(); if (v.dataset.src !== src) { v.dataset.src = src; v.poster = src + '.jpg'; v.src = src + '.mp4'; } return v; }
 if (!(navigator.connection && navigator.connection.saveData)) { $('video').preload = 'auto'; ready(); }   // loads while they read the gate, so it starts at once
 function film() {
   const v = ready(), box = $('film'), caps = calm.matches ? CALM : CAPS; let done = false, seen = -1, idle = 0, lost = 0;
   const end = () => { if (done) return; done = true; clearInterval(watch); removeEventListener('keydown', esc); v.pause(); v.onended = v.onerror = v.ontimeupdate = null; $('skip').hidden = true; $('cap').textContent = ''; openForm();
-    box.classList.add('out'); setTimeout(() => { box.hidden = true; v.removeAttribute('src'); v.load(); }, calm.matches ? 0 : 450); };   // the film is paper by now; from Skip it dissolves into the same paper
+    box.classList.add('out'); setTimeout(() => { box.hidden = true; v.removeAttribute('src'); delete v.dataset.src; v.load(); if (view !== 'filed') room(); }, calm.matches ? 0 : 450); };   // the film is paper by now; from Skip it dissolves into the same paper
   const esc = e => { if (e.key === 'Escape') end(); };
-  box.hidden = false; $('skip').onclick = end; addEventListener('keydown', esc); $('skip').focus();
+  $('paper').hidden = true; box.classList.remove('out'); $('skip').hidden = false; box.hidden = false; $('skip').onclick = end; addEventListener('keydown', esc); $('skip').focus();
   v.muted = !on;
   v.onended = v.onerror = end;
   const watch = setInterval(() => {   // bad data: 6 s frozen, or 12 s of stutter in all, and they go straight to the form
@@ -64,10 +78,9 @@ function film() {
   if (v.error) return end();   // it already failed while loading
   const p = v.play(); if (p) p.catch(() => { v.muted = true; v.play().catch(end); });
 }
-function openForm() { $('paper').hidden = false; scrollTo(0, 0); show(D.step, 0); if (restored) say('Your draft is still here from last time.'); }
+function openForm() { $('paper').hidden = false; room(); scrollTo(0, 0); show(D.step, 0); if (restored) say('Your draft is still here from last time.'); }
 
 /* ---------- the form ---------- */
-let view = 'gate', cur = null, sending = false;
 const value = q => String(D.a[q.key] || '').trim();
 const opened = q => q.type === 'choice' && (D.open[q.key] || (value(q) && !q.options.some(o => o.value === value(q))));
 function problem(q) {
@@ -104,6 +117,8 @@ function show(i, dir, err) {
   const title = el(group ? 'legend' : 'h2'); let focus;
   if (q.type === 'line' || q.type === 'long') { const l = el('label', '', q.label); l.htmlFor = fid; title.append(l); } else title.textContent = q.label;
   box.append(title);
+  const before = Q[i - 1], said = dir > 0 && before && before.note && value(before) ? (typeof before.note === 'function' ? before.note(value(before)) : before.note) : '';
+  if (said) box.prepend(el('p', 'pen', said));   // the handler, in red pen
   const hint = q.hint && el('p', 'hint', q.hint), e = el('p', 'err', err || ''); e.id = 'err'; e.setAttribute('role', 'alert');
   if (hint) hint.id = 'hint';
   const desc = (hint ? 'hint ' : '') + 'err', fix = () => { e.textContent = ''; box.querySelectorAll('[aria-invalid]').forEach(n => n.removeAttribute('aria-invalid')); };
@@ -115,6 +130,11 @@ function show(i, dir, err) {
     if (hint) box.append(hint);
     const f = focus = text(q.max, q.type === 'long'); f.id = fid; f.name = q.key; f.value = D.a[q.key] || ''; f.autocomplete = q.auto || 'off'; if (q.required) f.required = true;
     if (q.input === 'email') { f.inputMode = 'email'; f.autocapitalize = 'none'; f.spellcheck = false; }
+    if (q.starters) {   // a first line to lean on; gone once they have written something
+      const s = el('div', 'starters'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Ways to start'); s.hidden = !!value(q);
+      q.starters.forEach(t => { const b = el('button', 'starter', t.trim().replace(/:$/, '') + '...'); b.type = 'button'; b.onclick = () => { f.value = t; f.dispatchEvent(new Event('input')); f.focus(); f.setSelectionRange(t.length, t.length); }; s.append(b); });
+      f.addEventListener('input', () => { s.hidden = !!f.value.trim(); }); box.append(s);
+    }
     box.append(f);
     if (q.type === 'long') { const c = el('p', 'count'), up = () => { c.textContent = `${f.value.length} / ${q.max}`; }; up(); f.addEventListener('input', () => { up(); const left = q.max - f.value.length; if (left === 50 || left === 0) say(left ? '50 characters left' : 'No characters left'); }); box.append(c); }
   } else if (group) {
@@ -182,7 +202,22 @@ function filed(no) {
   const box = el('div', 'q'), h = el('h2', '', 'Mission complete. We have your message.'); h.tabIndex = -1;
   box.append(el('p', 'stamp thunk', 'Filed'), h,
     el('p', 'warm', 'Someone from the core team will read it before it goes to the batch.'),
-    el('p', 'warm', 'You were in their seat once, and you still came back to help them. Thank you. If you think of something else later, you can always write again.'), nav(null, again, 'Write another'));
-  box.firstChild.setAttribute('aria-hidden', 'true'); swap(box, 1); thunk(); if (navigator.vibrate && !calm.matches) navigator.vibrate(40); h.focus({ preventScroll: true }); $('paper').scrollIntoView({ block: 'start' });
+    el('p', 'warm', 'You didn\'t have to do this, and somebody in there is going to be glad you did. If you think of something else later, you can always write again.'), nav(null, again, 'Write another'), more());
+  box.prepend(letter()); box.querySelector('.stamp').remove(); swap(box, 1); thunk(); home(); if (navigator.vibrate && !calm.matches) navigator.vibrate(40); h.focus({ preventScroll: true }); $('paper').scrollIntoView({ block: 'start' });
 }
-function again() { const a = {}; Q.forEach(q => { if (q.keep && D.a[q.key]) a[q.key] = D.a[q.key]; }); D = fresh(a); $('fileno').textContent = 'File no. pending'; show(0, 1); }
+/* the letter: folded, sealed, pushed under a lit door, and somebody on the other side takes it. Decoration only */
+function letter() {
+  const s = el('div', 'scene'); s.setAttribute('aria-hidden', 'true'); const env = el('div', 'env'); env.append(el('i', 'flap'), el('span', 'seal', 'Filed'));
+  const door = el('div', 'door'); door.append(el('b', '', '26/27')); s.append(door, el('div', 'glow'), el('div', 'feet'), env, el('span', 'pill', 'People behind door: 26/27')); return s;
+}
+function more() {   // bring somebody else in, or see the film again
+  const d = el('div', 'more'), b = el('button', 'link', 'Recruit someone else'), w = el('button', 'link', 'Watch the film again'), url = location.origin + location.pathname; b.type = w.type = 'button';
+  b.onclick = async () => {
+    const data = { title: 'We have a job for you', text: 'A new batch is about to start LEADS, and they need a message from you before they go in.', url };
+    try { if (navigator.share) return await navigator.share(data); await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; say('Link copied.'); }
+    catch (e) { if (e.name !== 'AbortError') { const p = el('p', 'hint', url); p.style.userSelect = 'all'; b.replaceWith(p); } }
+  };
+  w.onclick = () => { D = fresh(kept()); restored = false; $('fileno').textContent = 'File no. pending'; hush(); film(); }; d.append(b, w); return d;
+}
+const kept = () => { const a = {}; Q.forEach(q => { if (q.keep && D.a[q.key]) a[q.key] = D.a[q.key]; }); return a; };
+function again() { D = fresh(kept()); $('fileno').textContent = 'File no. pending'; show(0, 1); room(); }

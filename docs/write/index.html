@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Eyes on LEADS: "write to them". The public page for people from earlier LEADS batches (GitHub Pages, no sign-in).
+<!-- Eyes on LEADS: "write to them". The public page where anyone, LEADS or not, can leave this year's batch a message (GitHub Pages, no sign-in).
      questions.js = the questions · app.js = everything else · write-api/ (repo root) = the API that saves to the Sheet. -->
 <html lang="en">
 <head>
@@ -8,13 +8,13 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
-<title>Eyes on LEADS // Recall order</title>
-<meta name="description" content="You're being called back in to get a message to the batch that's about to start.">
-<meta property="og:title" content="I want you back for one last job">
-<meta property="og:description" content="You're being called back in to get a message to the batch that's about to start.">
+<title>Eyes on LEADS // One quiet job</title>
+<meta name="description" content="A new batch is about to start LEADS. We need someone to get a message to them before they go in.">
+<meta property="og:title" content="I want you for one quiet job">
+<meta property="og:description" content="A new batch is about to start LEADS. We need someone to get a message to them before they go in.">
 <meta name="theme-color" content="#070707">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=Special+Elite&family=VT323&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=Reenie+Beanie&family=Special+Elite&family=VT323&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,10 +24,11 @@
 <main>
 <section id="gate" class="gate" aria-labelledby="gate-h">
   <div class="gate-in">
-    <p class="vt"><span class="rec" aria-hidden="true"></span>Recall order // LEADS 26/27</p>
-    <h1 id="gate-h">You're being called back in.</h1>
-    <p>You made it through LEADS, so you know what the next batch is walking into. Before they go in, we need you to get a message to them.</p>
+    <p class="vt"><span class="rec" aria-hidden="true"></span>Now recruiting // LEADS 26/27</p>
+    <h1 id="gate-h">We have a job for you.</h1>
+    <p>A new batch is about to start LEADS, and they don't know what's waiting for them. We need somebody on the outside to get a message to them before they go in.</p>
     <button id="begin" class="btn" type="button">Accept the mission</button>
+    <button id="watch" class="link" type="button" hidden>Watch the film first</button>
     <p class="small">It takes about three minutes, and you don't need to sign in.</p>
   </div>
 </section>
@@ -40,6 +41,7 @@
 </section>
 
 <div id="paper" class="paper" hidden>
+  <div class="lamp" aria-hidden="true"></div>
   <div class="sheet">
     <header class="head">
       <p class="vt row"><span>Mission 26/27-W</span><span id="fileno">File no. pending</span></p>

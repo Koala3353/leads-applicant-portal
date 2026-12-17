@@ -74,6 +74,35 @@ textarea.field{display:block;resize:vertical}
 .stamp{justify-self:start;display:inline-block;border:4px solid var(--red);color:var(--red);padding:8px 18px 4px;font:2.6rem/1 var(--type);text-transform:uppercase;transform:rotate(-5deg);margin:8px 0 8px 4px}
 .warm{font:1.25rem/1.6 var(--type);max-width:34em}
 
+/* the room around the paper: the desk lamp from the film is still swinging, very slightly */
+.sheet{position:relative}
+.lamp{position:absolute;inset:0 -12%;pointer-events:none;background:radial-gradient(ellipse 62% 78vh at 50% 42vh,transparent 55%,rgba(40,34,16,.2));animation:lamp 7s ease-in-out infinite alternate}
+@keyframes lamp{from{transform:translateX(-3.5%)}to{transform:translateX(3.5%)}}
+.pen{font:2rem/1 "Reenie Beanie",cursive;color:var(--red);transform:rotate(-2deg);transform-origin:0 50%;margin:-8px 0 0;animation:pen .7s .25s steps(14) backwards}
+@keyframes pen{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
+.starters{display:flex;flex-wrap:wrap;gap:8px}
+.starter{min-height:44px;padding:8px 12px;background:none;border:1px dashed var(--line);font:1.05rem/1.2 var(--type);text-align:left;cursor:pointer}
+.link{min-height:44px;padding:0;background:none;border:0;text-decoration:underline;text-underline-offset:4px;font:1.25rem/1.2 var(--vt);cursor:pointer}
+.more{display:flex;flex-wrap:wrap;gap:4px 24px;border-top:1px solid var(--line);padding-top:8px}
+
+/* the ending */
+.scene{position:relative;height:clamp(230px,62vw,320px);overflow:hidden;background:#0b0b0a;container-type:inline-size}
+.scene::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(0,0,0,.5) 1px,transparent 1.4px) 0 0/4px 4px;pointer-events:none}
+.door{position:absolute;left:50%;top:-8%;width:46%;max-width:190px;height:74%;margin-left:0;transform:translateX(-50%);background:linear-gradient(90deg,#1b1a17,#2b2923 45%,#1a1916);border:3px solid #35332b;border-bottom:0}
+.door b{position:absolute;left:50%;top:34%;transform:translateX(-50%);font:400 1.5rem/1 var(--anton);color:#8d8979;letter-spacing:.04em}
+.door::after{content:"";position:absolute;right:9%;top:62%;width:9px;height:9px;border-radius:50%;background:#8d8979}
+.glow{position:absolute;left:50%;top:66%;width:46%;max-width:190px;height:34%;transform:translateX(-50%);background:linear-gradient(#fff3c9 0 5px,rgba(255,226,150,.5) 6px,transparent 85%);clip-path:polygon(0 0,100% 0,128% 100%,-28% 100%);animation:glow 5.4s both}
+.feet{position:absolute;left:50%;top:66%;width:74px;height:34%;margin-left:-37px;background:linear-gradient(90deg,#0b0b0a 0 24px,transparent 24px 50px,#0b0b0a 50px);opacity:.85;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);animation:feet 5.4s both}
+.env{position:absolute;left:50%;top:50%;width:150px;height:94px;margin:-47px 0 0 -75px;background:var(--paper);border:2px solid #b9b5a4;animation:env 5.4s cubic-bezier(.5,0,.3,1) both}
+.flap{position:absolute;inset:0;background:#d3cfbf;clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:50% 0;animation:flap 5.4s both}
+.seal{position:absolute;left:50%;top:50%;padding:3px 8px 0;border:3px solid var(--red);color:var(--red);font:1.3rem/1.1 var(--type);text-transform:uppercase;background:var(--paper);transform:translate(-50%,-50%) rotate(-7deg);animation:seal 5.4s both}
+.scene .pill{position:absolute;left:10px;top:10px;color:var(--paper);font:1.1rem/1 var(--vt);text-transform:uppercase}
+@keyframes flap{0%,8%{transform:scaleY(-.9)}20%,100%{transform:none}}
+@keyframes seal{0%,23%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(2)}27%,100%{opacity:1}}
+@keyframes env{0%,38%{transform:translateY(-10px);clip-path:inset(-30px -10px)}58%,74%{transform:translateY(40px) scale(.62,.4);clip-path:inset(-30px -10px)}88%,100%{transform:translateY(-34px) scale(.5,.3);clip-path:inset(100% -10px 0)}}
+@keyframes feet{0%,60%{opacity:0;transform:translateX(50px)}70%,84%{opacity:.85;transform:none}98%,100%{opacity:0;transform:translateX(-46px)}}
+@keyframes glow{0%,84%{opacity:.75}100%{opacity:1}}
+
 /* paper feeding through: the old question rides up and away while the new one is already usable */
 .in{animation:feed .3s cubic-bezier(.2,.8,.2,1)}
 .back.in{animation-name:unfeed}
@@ -87,4 +116,4 @@ textarea.field{display:block;resize:vertical}
 @keyframes goneback{to{transform:translateY(90px);opacity:0}}
 @keyframes thunk{from{transform:rotate(-5deg) scale(1.7);opacity:0}}
 @media (min-width:860px){.cap{margin:0;left:32px;bottom:32px;text-align:left}.gate{align-items:center;padding-left:max(48px,8vw);background-position:88% 50%;background-size:auto 92vh}.gate::before{background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px),linear-gradient(90deg,var(--ink) 38%,rgba(7,7,7,.1) 70%)}.paper{padding-top:88px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.leaving{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.leaving,.feet{display:none}.env{transform:translateY(18px) scale(.7)}}

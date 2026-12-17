@@ -17,7 +17,7 @@ function make() {
 const A = o => ({ Name: 'Test', Batch: '22/23', For: 'The whole batch', Message: 'Hello', Advice: '', SignAs: 'NAME', Email: '', Consent: 'Y', ...o });
 const uid = () => crypto.randomUUID();
 if (process.argv[2] === 'serve') {
-  const m = make(), root = path.join(__dirname, '../../docs'), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', jpg: 'image/jpeg', mp4: 'video/mp4', mp3: 'audio/mpeg' };
+  const m = make(), root = path.join(__dirname, '../../docs'), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', jpg: 'image/jpeg', mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg' };
   let fail = 0;
   require('http').createServer((q, s) => {
     const u = new URL(q.url, 'http://x');
