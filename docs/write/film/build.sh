@@ -3,7 +3,8 @@
 set -e; cd "$(dirname "$0")"; mkdir -p out; T=$(mktemp -d)
 python3 sound.py "$T/film.wav"; python3 sound.py "$T/calm.wav" calm
 for n in room home; do python3 sound.py "$T/$n.wav" $n; ffmpeg -v error -y -i "$T/$n.wav" -c:a aac -b:a 80k -movflags +faststart out/$n.m4a; done   # under the form; when the letter lands
-[ "$1" = music ] && { for n in tall wide; do ffmpeg -v error -y -i out/$n.mp4 -i "$T/film.wav" -map 0:v -map 1:a -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=14 -ar 48000 -c:a aac -b:a 96k -movflags +faststart "$T/$n.mp4"; mv "$T/$n.mp4" out/$n.mp4; done; exit; }   # bash build.sh music = new music, same pictures
+[ "$1" = music ] && { for n in tall wide; do ffmpeg -v error -y -i out/$n.mp4 -i "$T/film.wav" -map 0:v -map 1:a -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=14 -ar 48000 -c:a aac -b:a 96k -movflags +faststart "$T/$n.mp4"; mv "$T/$n.mp4" out/$n.mp4
+  ffmpeg -v error -y -i out/$n-calm.mp4 -i "$T/calm.wav" -map 0:v -map 1:a -c:v copy -af volume=-6dB,afade=t=out:st=12:d=2 -t 14.2 -ar 48000 -c:a aac -b:a 96k -movflags +faststart "$T/$n.mp4"; mv "$T/$n.mp4" out/$n-calm.mp4; done; exit; }   # bash build.sh music = new music, same pictures
 V="-c:v libx264 -preset veryslow -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart"; A="-ar 48000 -c:a aac -b:a 96k"
 one() { # name  render size  final size  crf
   node render.js $2 $3 "$T/$1.mp4" 30 0 18

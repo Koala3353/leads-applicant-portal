@@ -36,12 +36,12 @@ function sound(v) {
   if (v) try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { ac = null; }
   if (v && view !== 'gate' && $('film').hidden) room();
 }
-/* music under the form: the film's tune, very low, in a loop (film/out/room.m4a is three identical turns; the middle one loops) */
+/* music under the form: the film's tune, very low, in a loop (film/out/room.m4a: 81 s in four parts, with .5 s spare at each end) */
 let loop = null, vol = null; const got = {};
 const tune = n => got[n] = got[n] || fetch(FILM + n + '.m4a').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).catch(() => { delete got[n]; return null; });
 async function room() {
   if (!on || !ac || loop || calm.matches) return; loop = 1; const b = await tune('room'); if (!b || !on || loop !== 1) { if (loop === 1) loop = null; return; }
-  loop = ac.createBufferSource(); vol = ac.createGain(); loop.buffer = b; loop.loop = true; loop.loopStart = 10.144; loop.loopEnd = 20.288; vol.gain.value = 0; vol.gain.setTargetAtTime(.2, ac.currentTime, 1.5); loop.connect(vol).connect(ac.destination); loop.start(0, 10.144);
+  loop = ac.createBufferSource(); vol = ac.createGain(); loop.buffer = b; loop.loop = true; loop.loopStart = .5; loop.loopEnd = 81.652; vol.gain.value = 0; vol.gain.setTargetAtTime(.2, ac.currentTime, 1.5); loop.connect(vol).connect(ac.destination); loop.start(0, .5);
 }
 function hush(s = .15) { if (loop && loop !== 1) { vol.gain.setTargetAtTime(0, ac.currentTime, s); loop.stop(ac.currentTime + s * 6); } loop = null; }
 async function home() { hush(.6); if (!on || !ac) return; const b = await tune('home'); if (!b || !on) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .5; s.connect(g).connect(ac.destination); s.start(); }
