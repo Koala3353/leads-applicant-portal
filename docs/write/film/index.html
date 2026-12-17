@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>film source</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=VT323&family=Reenie+Beanie&display=block">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+/* ?at=8.2 freezes a frame; no query plays it; render.js adds ?render=<port path> and takes every frame */
+import { draw, PL, DUR } from './film.js';
+const q = new URLSearchParams(location.search), c = document.getElementById('c'), g = c.getContext('2d'); c.width = +q.get('w') || innerWidth; c.height = +q.get('h') || innerHeight;
+await Promise.all([...['Anton', '"Special Elite"', 'VT323', '"Reenie Beanie"'].map(f => document.fonts.load('40px ' + f)), ...Object.values(PL).map(i => i.decode())]);
+const o = { caps: q.get('caps') !== '0', bare: q.get('caps') === 'bare' };   // bare = no telescreen either (the gate's picture)
+if (q.has('render')) {
+  const list = q.get('times') ? q.get('times').split(',').map(Number) : Array.from({ length: Math.round(DUR * q.get('fps')) }, (_, i) => i / q.get('fps'));
+  try { for (const t of list) { draw(g, c.width, c.height, t, o); const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .95)); await fetch('/frame', { method: 'POST', body: b }); } await fetch('/done', { method: 'POST' }); }
+  catch (e) { await fetch('/done?err=' + encodeURIComponent(e && e.stack || e), { method: 'POST' }); }
+} else if (q.has('at')) draw(g, c.width, c.height, +q.get('at'), o);
+else { const t0 = performance.now(); (function loop() { draw(g, c.width, c.height, (performance.now() - t0) / 1000 % (DUR + 1), o); requestAnimationFrame(loop); })(); }
+</script>

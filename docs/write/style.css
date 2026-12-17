@@ -1,0 +1,90 @@
+:root{--paper:#e9e6dc;--ink:#070707;--red:#b80000;--line:#5d5a52;--white:#fbfaf6;--anton:Anton,Impact,sans-serif;--vt:VT323,monospace;--type:"Special Elite","Courier New",monospace;--body:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:1rem/1.5 var(--body)}
+[hidden]{display:none!important}
+p,h1,h2{margin:0}
+.sr,.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.nojs{color:var(--paper);padding:24px}
+.vt{font:1.2rem/1.2 var(--vt);text-transform:uppercase}
+button,input,textarea{font:inherit;color:inherit;border-radius:0}
+:focus-visible{outline:3px solid #0a2bff;outline-offset:3px}
+
+.chip{position:fixed;z-index:5;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;padding:0 14px;background:var(--ink);color:var(--paper);border:1px solid var(--paper);font:1.2rem/1 var(--vt);cursor:pointer}
+.chip:focus-visible,.gate :focus-visible{outline-color:#fffc04}
+
+/* gate */
+.gate{min-height:100vh;min-height:100dvh;display:grid;align-items:end;padding:84px 20px max(40px,env(safe-area-inset-bottom));color:var(--paper);background:var(--ink) url(plates/gate.jpg) 50% 0/auto 66vh no-repeat;position:relative}
+.gate::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px),linear-gradient(0deg,var(--ink) 34%,rgba(7,7,7,.1) 72%)}
+.gate-in{position:relative;width:100%;max-width:560px;display:grid;gap:16px;justify-items:start}
+.gate h1{font:400 clamp(2.4rem,11vw,4.4rem)/1.04 var(--anton);text-transform:uppercase;text-wrap:balance}
+.small{font-size:.9rem;color:#b9b6ad}
+.rec{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:#e50000;margin-right:.5em}
+.btn{min-height:52px;padding:10px 24px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font:1.4rem/1.1 var(--vt);text-transform:uppercase;cursor:pointer;transition:transform .12s ease-out}
+.btn:active{transform:translateY(2px)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn[aria-disabled=true]{opacity:.6;cursor:default}
+.gate .btn{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+@media (hover:hover){.btn:hover{background:var(--red);border-color:var(--red);color:#fff}}
+
+/* film */
+#film{position:fixed;inset:0;background:var(--ink);z-index:3}
+#film video{width:100%;height:100%;object-fit:cover;display:block}
+.cap{position:absolute;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;width:fit-content;text-align:center;font:clamp(1.15rem,5.2vw,1.6rem)/1.4 var(--type);color:var(--paper);background:rgba(5,5,5,.88);padding:8px 14px 4px;white-space:pre-line}
+.cap:empty,.pill:empty{display:none}
+.osd{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:grid;gap:4px;justify-items:start;color:var(--paper);font:1.2rem/1 var(--vt);text-transform:uppercase}
+.pill{background:rgba(5,5,5,.82);padding:5px 8px}
+.osd .rec{animation:rec 1s steps(1) infinite}
+@keyframes rec{60%{opacity:0}}
+#film.out{opacity:0;transition:opacity .4s ease-out;pointer-events:none}
+.skip{top:auto;bottom:max(16px,env(safe-area-inset-bottom))}
+
+/* the form: one sheet of continuous paper, the whole screen (the film ends on the same bare paper) */
+.paper{min-height:100vh;min-height:100dvh;background:var(--paper);padding:72px max(36px,env(safe-area-inset-right)) 64px max(36px,env(safe-area-inset-left));position:relative;overflow:hidden}
+.paper::before,.paper::after{content:"";position:absolute;top:0;bottom:0;width:12px;background:radial-gradient(circle at 6px 14px,var(--ink) 5px,transparent 5.6px) 0 0/12px 34px}
+.paper::before{left:10px}.paper::after{right:10px}
+.sheet{max-width:640px;margin:0 auto}
+.row{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.head{border-bottom:2px solid var(--ink);padding-bottom:12px;display:grid;gap:8px}
+.title{font:400 clamp(1.5rem,6.4vw,2.5rem)/1.1 var(--anton);text-transform:uppercase}
+.bar{height:6px;border:1px solid var(--ink)}.bar i{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);transition:transform .3s ease-out}
+.slot{position:relative;padding-top:32px}
+.q{display:grid;gap:14px;border:0;padding:0;margin:0;min-width:0}
+.q h2,.q legend{font:400 clamp(1.45rem,5.6vw,2rem)/1.25 var(--type);padding:0;margin:0;text-wrap:balance}
+.q legend{margin-bottom:14px}
+.q h2:focus{outline:none}
+.hint{color:#3f3d37;max-width:60ch}
+.field{width:100%;min-height:52px;padding:12px;background:var(--white);border:2px inset var(--line);font:1.15rem/1.6 var(--type)}
+textarea.field{display:block;resize:vertical}
+.field[aria-invalid=true]{border:2px solid var(--red)}
+.count{font:1.15rem/1 var(--vt);text-align:right}
+.opt{display:flex;gap:14px;align-items:flex-start;min-height:52px;padding:13px 14px;background:var(--white);border:2px solid var(--line);cursor:pointer}
+.opt+.opt{margin-top:10px}
+.opt input{appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid var(--ink);background:#fff;display:grid;place-items:center}
+.opt input:checked::after{content:"\00d7";font:700 30px/18px var(--type);color:var(--red)}
+.opt:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.err{color:var(--red);font-weight:600;min-height:1.5em}
+.nav{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+.nav .btn:last-child{margin-left:auto}
+.list{margin:0;border-top:1px solid var(--line)}
+.list div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list dt{font:1.15rem/1.3 var(--vt);text-transform:uppercase;color:#3f3d37}
+.list dd{margin:0;grid-column:1;font-family:var(--type);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.list button{grid-column:2;grid-row:1/3;align-self:start;min-width:56px;min-height:44px;background:none;border:0;text-decoration:underline;cursor:pointer;font:1.2rem/1 var(--vt)}
+.stamp{justify-self:start;display:inline-block;border:4px solid var(--red);color:var(--red);padding:8px 18px 4px;font:2.6rem/1 var(--type);text-transform:uppercase;transform:rotate(-5deg);margin:8px 0 8px 4px}
+.warm{font:1.25rem/1.6 var(--type);max-width:34em}
+
+/* paper feeding through: the old question rides up and away while the new one is already usable */
+.in{animation:feed .3s cubic-bezier(.2,.8,.2,1)}
+.back.in{animation-name:unfeed}
+.leaving{position:absolute;left:0;right:0;top:32px;pointer-events:none;animation:gone .24s ease-in forwards}
+.back.leaving{animation-name:goneback}
+.leaving .stamp{position:absolute;right:0;top:0;font-size:1.5rem;margin:0}
+.thunk{animation:thunk .28s cubic-bezier(.2,1.2,.4,1)}
+@keyframes feed{from{transform:translateY(56px);opacity:.2}}
+@keyframes unfeed{from{transform:translateY(-56px);opacity:.2}}
+@keyframes gone{to{transform:translateY(-90px);opacity:0}}
+@keyframes goneback{to{transform:translateY(90px);opacity:0}}
+@keyframes thunk{from{transform:rotate(-5deg) scale(1.7);opacity:0}}
+@media (min-width:860px){.cap{margin:0;left:32px;bottom:32px;text-align:left}.gate{align-items:center;padding-left:max(48px,8vw);background-position:88% 50%;background-size:auto 92vh}.gate::before{background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px),linear-gradient(90deg,var(--ink) 38%,rgba(7,7,7,.1) 70%)}.paper{padding-top:88px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.leaving{display:none}}

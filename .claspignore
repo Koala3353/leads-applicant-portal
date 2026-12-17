@@ -3,3 +3,5 @@ docs/**
 .git/**
 .impeccable/**
 .preview/**
+# separate public project for docs/write (its own .clasp.json); never part of the portal
+write-api/**

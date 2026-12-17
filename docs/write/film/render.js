@@ -1,0 +1,12 @@
+// node render.js <w> <h> <out.mp4> [fps] [caps 0|1] [crf]     or: node render.js <w> <h> <sheet.jpg> times=1,2,3 cols=4
+// Opens film/index.html in headless Chrome, takes every frame, pipes them to ffmpeg. Needs Google Chrome and ffmpeg.
+const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
+const A = process.argv.slice(2), [w, h, out] = A, opt = k => (A.find(a => a.startsWith(k + '=')) || '').split('=')[1], times = opt('times'), plain = A.filter(a => !a.includes('=')), fps = plain[3] || 30, caps = opt('caps') || plain[4] || 1, crf = plain[5] || 27;
+const root = path.join(__dirname, '../..'), n = times && times.split(',').length, cols = opt('cols') || n;
+const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', fps, '-i', '-', ...(times ? ['-vf', `scale=${opt('sw') || 360}:-2,tile=${cols}x${Math.ceil(n / cols)}`, '-frames:v', '1', '-update', '1'] : ['-c:v', 'libx264', '-preset', 'slow', '-crf', crf, '-pix_fmt', 'yuv420p', '-movflags', '+faststart']), out], { stdio: ['pipe', 'inherit', 'inherit'] });
+const T = { html: 'text/html', js: 'text/javascript', png: 'image/png', jpg: 'image/jpeg' }, prof = fs.mkdtempSync(path.join(os.tmpdir(), 'film-')); let chrome, count = 0;
+const srv = http.createServer((q, s) => {
+  const u = new URL(q.url, 'http://x');
+  if (q.method === 'POST') { const b = []; q.on('data', d => b.push(d)); q.on('end', () => { if (u.pathname === '/frame') { count++; if (ff.stdin.write(Buffer.concat(b))) s.end(); else ff.stdin.once('drain', () => s.end()); } else { s.end(); if (u.searchParams.get('err')) { console.error(u.searchParams.get('err')); process.exitCode = 1; } ff.stdin.end(); ff.on('close', () => { console.log(count + ' frames -> ' + out); srv.close(); srv.closeAllConnections(); }); chrome.kill(); } }); return; }
+  let f = path.join(root, decodeURIComponent(u.pathname)); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', T[f.split('.').pop()] || 'text/plain'); s.end(d); });
+}).listen(0, '127.0.0.1', () => { chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--user-data-dir=' + prof, '--no-first-run', '--enable-unsafe-swiftshader', `http://127.0.0.1:${srv.address().port}/write/film/?render=1&w=${w}&h=${h}&fps=${fps}&caps=${caps}${times ? '&times=' + times : ''}`], { stdio: 'ignore' }); });
