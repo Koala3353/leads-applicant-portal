@@ -7,11 +7,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>Eyes on LEADS // One quiet job</title>
-<meta name="description" content="A new batch is about to start LEADS. We need someone to get a message to them before they go in.">
+<meta name="description" content="A new batch is going into LEADS. We need someone to write them a message that they'll open towards the end.">
 <meta property="og:title" content="I want you for one quiet job">
-<meta property="og:description" content="A new batch is about to start LEADS. We need someone to get a message to them before they go in.">
+<meta property="og:description" content="A new batch is going into LEADS. We need someone to write them a message that they'll open towards the end.">
 <meta name="theme-color" content="#070707">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=Reenie+Beanie&family=Special+Elite&family=VT323&display=swap">
@@ -24,9 +24,9 @@
 <main>
 <section id="gate" class="gate" aria-labelledby="gate-h">
   <div class="gate-in">
-    <p class="vt"><span class="rec" aria-hidden="true"></span>Now recruiting // LEADS 26/27</p>
+    <p class="vt"><span class="rec" aria-hidden="true"></span>Now recruiting // LEADS</p>
     <h1 id="gate-h">We have a job for you.</h1>
-    <p>A new batch is about to start LEADS, and they don't know what's waiting for them. We need somebody on the outside to get a message to them before they go in.</p>
+    <p>A new batch is going into LEADS, and they don't know what's waiting for them. We need somebody on the outside to write them a message, and we'll keep it sealed until they're close to the end.</p>
     <button id="begin" class="btn" type="button">Accept the mission</button>
     <button id="watch" class="link" type="button" hidden>Watch the film first</button>
     <p class="small">It takes about three minutes, and you don't need to sign in.</p>
@@ -40,12 +40,14 @@
   <button id="skip" class="chip skip" type="button">Skip</button>
 </section>
 
+<div id="last" class="last" hidden aria-hidden="true"><canvas></canvas></div>
+
 <div id="paper" class="paper" hidden>
   <div class="lamp" aria-hidden="true"></div>
   <div class="sheet">
     <header class="head">
-      <p class="vt row"><span>Mission 26/27-W</span><span id="fileno">File no. pending</span></p>
-      <p class="title">Message to the incoming batch</p>
+      <p class="vt row"><span>Mission order</span><span id="fileno">File no. pending</span></p>
+      <p class="title">Message to the new batch</p>
       <p class="vt row"><span id="line"></span><span id="saved" role="status"></span></p>
       <div class="bar" aria-hidden="true"><i id="bar"></i></div>
     </header>

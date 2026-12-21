@@ -3,9 +3,11 @@
 <style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
 /* ?at=8.2 freezes a frame; no query plays it; render.js adds ?render=<port path> and takes every frame */
-import { draw, PL, DUR } from './film.js';
+import * as film from './film.js'; import * as fin from './end.js';
+const { PL } = film; let { draw, DUR } = film;   // ?scene=end shows the ending instead
 const q = new URLSearchParams(location.search), c = document.getElementById('c'), g = c.getContext('2d'); c.width = +q.get('w') || innerWidth; c.height = +q.get('h') || innerHeight;
 await Promise.all([...['Anton', '"Special Elite"', 'VT323', '"Reenie Beanie"'].map(f => document.fonts.load('40px ' + f)), ...Object.values(PL).map(i => i.decode())]);
+if (q.get('scene') === 'end') { const p = fin.letter({ to: 'Dear Kate,', text: 'Now that you\'ve made it this far, I want you to know how proud I am of you. I hope you found the people you needed here.', sign: 'Sincerely, Tita Marie' }); DUR = fin.END; draw = (g, W, H, t) => fin.draw(g, W, H, t, p); }
 const o = { caps: q.get('caps') !== '0', bare: q.get('caps') === 'bare' };   // bare = no telescreen either (the gate's picture)
 if (q.has('render')) {
   const list = q.get('times') ? q.get('times').split(',').map(Number) : Array.from({ length: Math.round(DUR * q.get('fps')) }, (_, i) => i / q.get('fps'));

@@ -1,11 +1,11 @@
 """Music and sound for the film and the page, made entirely in code: no recordings, nothing to license. Needs numpy.
    python3 sound.py out.wav [film|calm|room|home]    film = scored to film.js · calm = reduced motion · room = 80 s under the form, loops
-   home = a few warm bars when a letter is delivered.
+   home = the ending (end.js): 7 s of it happening, then the music it leaves behind.
    Every scene has its own players and its own part, so nothing loops (Keene, Dec 17 2026: the first score was too repetitive).
    One beat is .634 s so that the lights (4.34) and the shutter (13.22) both land on one. Move a beat in film.js, move it here."""
 import sys, wave, numpy as np
 MODE = sys.argv[2] if len(sys.argv) > 2 else 'film'; SR, B = 48000, .634; LOOP = 128 * B; PAD = .5
-DUR = {'film': 18.8, 'calm': 14.2, 'room': LOOP, 'home': 6.5}[MODE]; N = int(SR * DUR); R = np.random.default_rng(7); mix = np.zeros((N, 2)); wet = np.zeros((N, 2))
+DUR = {'film': 18.8, 'calm': 14.2, 'room': LOOP, 'home': 13}[MODE]; N = int(SR * DUR); R = np.random.default_rng(7); mix = np.zeros((N, 2)); wet = np.zeros((N, 2))
 def tt(d): return np.arange(int(SR * d)) / SR
 def band(x, lo, hi):
     f = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(np.fft.rfft(x) / np.sqrt((1 + (lo / np.maximum(f, 1)) ** 6) * (1 + (f / hi) ** 6)), len(x))
@@ -109,9 +109,17 @@ elif MODE == 'room':   # under the form: 32 bars in four parts, about 80 seconds
     line(box, t0(16), ((5, 86, .6), (13, 81, .7), (19.5, 88, .5), (27, 80, .7)), .07, 1.3)
     line(piano, t0(24), ((0, 69), (1.5, 71), (2, 72), (4, 74), (6.5, 67), (8, 65), (9, 69), (11, 72), (12, 76), (13.5, 74), (14, 72), (16, 77), (17.5, 76), (19, 74), (20, 72), (22.5, 64), (24, 71), (25, 68), (27, 74), (28, 76), (30, 68)), .12, .8)
     for b in (0, 4, 7.5, 8, 12, 16, 19, 20, 24, 27.5): add(kick(), t0(24) + b * B, .18, 0, .1); add(kick(), t0(24) + (b + .3) * B, .1, 0, .1)
-else:
-    add(strings([38, 50, 57, 66], 2.2, .4, .8, 1000), 0, .3, 0, .5); add(strings([45, 52, 57, 61, 64], 4.6, .7, 2.6, 1000), 1.7, .34, 0, .5)
-    line(piano, .1, ((0, 74), (.5, 78), (1, 81), (2, 79), (2.5, 57), (2.5, 76), (3.5, 73), (5, 69)), .22, .8); line(box, .1, ((3, 85), (4.25, 88), (6, 93)), .09, 1.)
+else:   # the ending, same times as end.js: paper, the stamp, his steps going away, the door, and then something kind
+    rustle = lambda d: noise(d, 1200, 8000) * np.sin(np.pi * np.linspace(0, 1, int(SR * d)) ** .7) ** 2 * (.5 + .5 * np.abs(band(R.standard_normal(int(SR * d)), 5, 30)) * 12).clip(0, 1.4)
+    add(strings([33, 45, 52], 3.4, 1, .8, 500), 0, .22, 0, .4); line(piano, .2, ((0, 69), (1.25, 72), (2.5, 70)), .15, .9)
+    for t, d, v in ((.75, .6, .1), (1.42, .42, .24), (1.78, .38, .24), (2.1, .5, .16), (2.7, .24, .2)): add(rustle(d), t, v, 0, .3)
+    add(boom(), 3., .6, 0, .4); add(knock(), 3., .7, .1, .6)
+    add(strings([33, 40, 47], 3.4, .8, .5, 600), 3.3, .26, 0, .5); add(cello(52, 2.6, 51), 3.7, .16, -.3, .7)
+    for i in range(5): add(step(), 3.7 + i * .5, .42 * .74 ** i, .1 * (-1) ** i, .5 + .25 * i)
+    for i, m in enumerate((76, 75, 72, 70)): add(box(m), 3.95 + i * .55, .08, (-1) ** i * .4, 1.)
+    add(clunk(), 6.5, .42, 0, 1.4); add(boom(), 6.5, .18, 0, .8)
+    add(strings([45, 52, 57, 61], 3, 1., 1., 900), 7.1, .26, 0, .5); add(strings([38, 50, 57, 66], 3.4, .9, 2., 1000), 9.5, .28, 0, .5)
+    line(piano, 7.3, ((0, 69), (.75, 73), (1.5, 76), (2.75, 74), (3.5, 78), (4.25, 81, .8)), .2, .9); line(box, 7.3, ((3, 85), (5.25, 90, .7)), .07, 1.2)
 L = int(SR * 2.6); ir = np.stack([band(R.standard_normal(L), 140, 3600) for _ in '12'], 1) * np.exp(-np.arange(L) / SR * 2.4)[:, None]; ir /= np.sqrt((ir ** 2).sum(0)); n = N if MODE == 'room' else N + L   # a long concrete corridor
 mix += np.stack([np.fft.irfft(np.fft.rfft(wet[:, c], n) * np.fft.rfft(ir[:, c], n), n)[:N] for c in (0, 1)], 1) * .9
 mix = np.tanh(mix * 1.25); mix *= .89 / np.abs(mix).max()

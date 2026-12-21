@@ -84,7 +84,7 @@ function lens(g, x, y, R, form, hole, rec, through) {
 function words(g, c) {   // our own words, printed under the figure
   const [x, y] = to(c, 205, 770), s = c.s, w = 590 * s; if (y > c.H || 590 * s > c.W * 8) return; g.font = F(100, ANTON); const a = g.measureText('I WANT ').width, b = g.measureText('YOU').width, fs = 100 * w / (a + b), base = y + fs * .86;
   txt(g, 'I WANT ', x, base, F(fs, ANTON), INK); txt(g, 'YOU', x + a * fs / 100, base, F(fs, ANTON), RED); const s2 = fitTxt(g, 'FOR ONE QUIET JOB', x, base + 17 * s, w, INK);
-  g.fillStyle = INK; g.fillRect(x, base + 17 * s + s2, w, 2.5 * s); txt(g, 'LEADS 26/27  //  NOW RECRUITING', x, base + 46 * s + s2, F(25 * s, TYPE), INK);
+  g.fillStyle = INK; g.fillRect(x, base + 17 * s + s2, w, 2.5 * s); txt(g, 'LEADS  //  NOW RECRUITING', x, base + 46 * s + s2, F(25 * s, TYPE), INK);
 }
 function corners(g, x, y, bx, by, L, w, seed, f, a = 1) { if (a > 0) for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) brush(g, [[x + i * bx, y + j * by - j * L], [x + i * bx, y + j * by], [x + i * bx - i * L, y + j * by]], w, seed + i + j * 2, RED, a, f); }
 
@@ -96,9 +96,9 @@ function form(g, W, H, t, u) {
   g.fillStyle = PAPER; g.fillRect(x, top, 100 * q, H * 9);
   for (let y = top + q * 4; y < H; y += q * 7) for (const X of [x + q * 2.6, x + q * 97.4]) { g.fillStyle = INK; g.beginPath(); g.arc(X, y, q * 1.1, 0, 7); g.globalAlpha = 1 - span(t, 15.2, 15.9); g.fill(); g.globalAlpha = 1; }
   const L = x + q * 9, n = (s, p) => s.slice(0, Math.max(0, Math.round(s.length * p))), ln = (y, h = .22) => { g.fillStyle = INK; g.fillRect(L, top + q * y, q * 82, q * h); };
-  txt(g, 'MISSION 26/27-W', L, top + q * 11, F(q * 5, VT), INK); txt(g, 'EYES ONLY', x + q * 91, top + q * 11, F(q * 5, VT), INK, { align: 'right' }); ln(14, .5);
+  txt(g, 'MISSION ORDER', L, top + q * 11, F(q * 5, VT), INK); txt(g, 'EYES ONLY', x + q * 91, top + q * 11, F(q * 5, VT), INK, { align: 'right' }); ln(14, .5);
   fitTxt(g, 'YOU HAVE ONE', L, top + q * 18, q * 48, INK); fitTxt(g, 'JOB TO DO', L, top + q * 32.5, q * 36, INK);
-  txt(g, n('FROM:  someone on the outside', (t - 12.5) / .8), L, top + q * 64, F(q * 4.6, TYPE), INK); txt(g, n('TO:    someone about to go in', (t - 13.3) / .7), L, top + q * 73, F(q * 4.6, TYPE), INK); for (const y of [66, 75]) ln(y); g.fillStyle = INK; [[84, 46, 22], [84, 71, 12], [90.5, 9, 41], [90.5, 53, 30], [97, 9, 18], [97, 30, 44], [103.5, 9, 27]].forEach(([y, a, w]) => g.fillRect(x + q * a, top + q * y, q * w, q * 3.6)); txt(g, 'THEY GO IN ON', L, top + q * 87.2, F(q * 4.2, TYPE), INK);
+  txt(g, n('FROM:  someone on the outside', (t - 12.5) / .8), L, top + q * 64, F(q * 4.6, TYPE), INK); txt(g, n('TO:    someone in the new batch', (t - 13.3) / .7), L, top + q * 73, F(q * 4.6, TYPE), INK); for (const y of [66, 75]) ln(y); g.fillStyle = INK; [[84, 57, 17], [84, 77, 9], [90.5, 9, 41], [90.5, 53, 30], [97, 9, 18], [97, 30, 44], [103.5, 9, 27]].forEach(([y, a, w]) => g.fillRect(x + q * a, top + q * y, q * w, q * 3.6)); txt(g, 'DO NOT OPEN UNTIL', L, top + q * 87.2, F(q * 4.2, TYPE), INK);
   const st = span(t, 14.05, 14.17); if (st > 0) { g.save(); g.translate(x + q * 78, top + q * 46); g.rotate(-.2); g.scale(1.7 - .7 * st, 1.7 - .7 * st); g.globalAlpha = .9 * st; g.strokeStyle = RED; g.lineWidth = q * .9; for (const R of [13.5, 10.6]) { g.beginPath(); g.arc(0, 0, q * R, 0, 7); g.stroke(); } txt(g, 'CLEARED', 0, -q * .4, F(q * 5.2, VT), RED, { align: 'center', a: .9 * st }); txt(g, 'FOR DUTY', 0, q * 4, F(q * 5.2, VT), RED, { align: 'center', a: .9 * st }); g.restore(); }
 }
 
