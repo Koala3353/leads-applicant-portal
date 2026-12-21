@@ -3,7 +3,8 @@
  * A separate Apps Script project from the portal: runs as the owner, open to anyone, no sign-in. It only adds rows to
  * the UpperBatchMessages tab and photos to one Drive folder. Nothing here can read letters back (the only thing it
  * returns besides OK is the sender's own rank by time), and there is no doGet.
- * The portal Sheet's ID is in Project Settings > Script Properties > SHEET_ID (this repo is public: never paste it here).
+ * The letters Sheet's ID is in Project Settings > Script Properties > SHEET_ID (this repo is public: never paste it here).
+ * Since Dec 21 2026 that is its own Sheet ("LEADS letters"), made by move_to_own_sheet; before that it was a tab in the portal Sheet.
  * First time, and again after new columns are added: run setup_tab once from the editor. It asks for permission, makes the tab
  * or adds any missing headers at the end, and makes the photo folder (Script Property PHOTO_FOLDER).
  *
@@ -164,4 +165,18 @@ function setup_tab() {
   try { folder = P.getProperty('PHOTO_FOLDER') && DriveApp.getFolderById(P.getProperty('PHOTO_FOLDER')); } catch (err) { folder = null; }
   if (!folder) { folder = DriveApp.createFolder(PHOTOS.folder); folder.setDescription('Photos sent with letters on the Eyes on LEADS message page. Private: share with the core team only.'); P.setProperty('PHOTO_FOLDER', folder.getId()); }
   console.log('Ready: ' + ss.getName() + ' / ' + TAB + ', ' + Math.max(0, sh.getLastRow() - 1) + ' letters. Photos go to ' + folder.getUrl());
+}
+
+/** Run once from the editor (Dec 21 2026): makes a separate "LEADS letters" Sheet in the owner's Drive, copies the letters tab
+ *  (rows, headers, the Status dropdown) into it, and points SHEET_ID at it. The old tab in the portal Sheet is left as it was. */
+function move_to_own_sheet() {
+  const P = PropertiesService.getScriptProperties(), from = SpreadsheetApp.openById(P.getProperty('SHEET_ID'));
+  if (from.getName() === 'LEADS letters') { console.log('Already moved: ' + from.getUrl()); return; }
+  const old = from.getSheetByName(TAB); if (!old) throw new Error('No ' + TAB + ' tab to copy');
+  const to = SpreadsheetApp.create('LEADS letters');
+  const copy = old.copyTo(to).setName(TAB);
+  to.getSheets().filter(s => s.getSheetId() !== copy.getSheetId()).forEach(s => to.deleteSheet(s));
+  to.setActiveSheet(copy); copy.setFrozenRows(1);
+  P.setProperty('SHEET_ID', to.getId()); SpreadsheetApp.flush();
+  console.log('Letters now go to ' + to.getUrl() + ' (' + Math.max(0, copy.getLastRow() - 1) + ' rows copied). Old tab left in ' + from.getName());
 }
