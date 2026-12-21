@@ -8,7 +8,8 @@
  *     payment (proofs in the last 24 h, who still has to pay, the deadline), PNF + D&U, the payment emails, the
  *     results film, the waitlist; errors and issue reports stay.
  *     No email on a day when nothing happened (statusHappened_): the Activity tab gets a "skipped" row instead.
- *     Messages from upper batches (the public message page, tab UpperBatchMessages) are counted once that tab exists.
+ *     Letters from the public message page are counted from tab UpperBatchMessages of the "LEADS letters" Sheet, whose ID is in
+ *     Script Property LETTERS_SHEET_ID (since Dec 21 2026; without it, the old tab in this Sheet).
  *  2. Alert as soon as the same problem happens 3 times in one day (noteIssue_, called from activity_ for every
  *     ERROR, even when the Activity tab can't be written, and from report_issue for every user report): one email
  *     per problem per day, at most ALERT_CAP a day, so a crash loop or fake browser errors can't flood the inbox.
@@ -159,7 +160,8 @@ function statusData_(from, to) {
     ts.forEach(r => { if (r[0]) { out.preleads.total++; if (inWin(asDate(r[0]))) out.preleads.newCount++; } });
   }
   // Messages from upper batches (the public message page writes this tab; no tab yet = nothing to report)
-  const um = ss_().getSheetByName('UpperBatchMessages');
+  let um = null; const lid = PropertiesService.getScriptProperties().getProperty('LETTERS_SHEET_ID');
+  try { um = (lid ? SpreadsheetApp.openById(lid) : ss_()).getSheetByName('UpperBatchMessages'); } catch (e) { console.error('Letters sheet: ' + (e && e.message)); }
   if (um && um.getLastRow() > 1) {
     const v = um.getDataRange().getValues(), head = v[0].map(x => String(x).trim());
     const at = head.indexOf('Timestamp'), name = head.indexOf('Name'), batch = head.indexOf('Batch');
@@ -223,7 +225,7 @@ function statusHtml_(r) {
     (r.flaggedTotal ? '<p style="margin:6px 0 0;color:#666;font-size:12px">' + r.flaggedTotal + ' flagged in total. Applicants › IntegrityFlags; a flag means read it closely, not proof.</p>' : '')) +
     (r.messages.total ? h('Messages from upper batches') + '<p style="margin:0">' + r.messages.newCount + ' new in 24h, ' + r.messages.total + ' in total.' +
       (r.messages.from.length ? '<br>New from: ' + esc(r.messages.from.slice(0, 40).join(', ')) + (r.messages.from.length > 40 ? ' …' : '') : '') +
-      '</p><p style="margin:4px 0 0;color:#666;font-size:12px">Read them in the UpperBatchMessages tab.</p>' : '') +
+      '</p><p style="margin:4px 0 0;color:#666;font-size:12px">Read them in the LEADS letters sheet.</p>' : '') +
     h('Errors on the server') + list(r.errors.groups.map(g => '<li><b>' + g.count + '×</b> ' + esc(g.event) + ' <span style="color:#666">(' + g.people + ' people)</span><br><span style="' + mono + ';font-size:12px;color:#555">' + esc(g.sample) + '</span></li>'), 'No errors.') +
     h('Errors in people\'s browsers') + list(r.client.groups.map(g => '<li><b>' + g.count + '×</b> ' + esc(g.page) + ' <span style="color:#666">(' + g.people + ' people)</span><br><span style="' + mono + ';font-size:12px;color:#555">' + esc(g.sample) + '</span></li>'), 'None.') +
     h('Issues people reported') + list(r.reports.map(x => '<li>' + esc(x.id) + ' from ' + esc(x.who) + ' on ' + esc(x.page) + ' <span style="color:#666">(the full report is in the issue inbox)</span></li>'), 'None reported.') +
