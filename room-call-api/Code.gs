@@ -44,7 +44,7 @@ const PATTERNS = {
 };
 const WHOLE = Array.from({ length: PER_CARD }, (_, i) => i).filter(i => i !== FREE);
 /** How a night goes (night_). Tuned with test/night.js so 80 keys last about 50 minutes at 450 turns of 8 seconds: run that again after changing anything here. */
-const NIGHT = { quiet: .08, last: .2, gap: 33, most: 170, between: [4, 8], deck: 'CCCCCOONNTSSUUBB', pairs: 4, skeleton: .55 };
+const NIGHT = { quiet: .08, last: .2, gap: 33, most: 170, between: [4, 8], deck: 'CCCCCOONNTSSUUBB', pairs: 4, pass: .55 };
 
 function doPost(e) {
   let out; copy_.memo = {}; get_.ahead = null; book_.open = null;
@@ -104,7 +104,7 @@ function phase_(g, won, now) {
 
 /**
  * "I have it." Nothing the page says about marks is believed: the rooms have to count on their own card (held_) when the
- * request arrives, or have counted in the last few seconds: a row wiped while they were pressing the button doesn't take
+ * request arrives, or have counted in the last few seconds: a row redacted while they were pressing the button doesn't take
  * the key away. Three things can be asked:
  *   claim            the shape is whole: one code, and that's their game over
  *   claim, all:true  the whole floor plan is: FLOOR_KEYS codes, or as many as are left
@@ -169,7 +169,7 @@ function claim_(me, g, won, d, now) {
   } finally { lock.releaseLock(); }
 }
 
-/** The turn at which all of `cells` counted on this card, looking back GRACE ms from now. 0 = they don't. A skeleton key ('M') stands in for one room, whichever it is. */
+/** The turn at which all of `cells` counted on this card, looking back GRACE ms from now. 0 = they don't. A clearance pass ('M') stands in for one room, whichever it is. */
 function held_(g, won, card, cells, sign, now) {
   const from = Math.max(1, phase_(g, won, now - GRACE).called);
   for (let n = phase_(g, won, now).called; n >= from; n--) {
@@ -199,7 +199,7 @@ function readWon_(sh, used) {
 /** Refreshed only while holding the claims lock, so an old reading can never cover up a code that was just earned. */
 function won_(mode) { return copy_('w' + mode, FRESH.won, () => LockService.getScriptLock(), () => readWon_(tab_('Codes', mode))); }
 
-/** The do-not-disturb signs, kept in the Claims tab as "SIGN <turn> <game>": { token: [card, how many turns had passed, game] }. The first one counts. */
+/** The floor plans under watch, kept in the Claims tab as "SIGN <turn> <game>": { token: [card, how many turns had passed, game] }. The first one counts. */
 function readSigns_(sh) {
   const out = {};
   rows_(sh).forEach(r => { const m = /^SIGN (\d+) (\w+)$/.exec(String(r.Line)), t = String(r.Token).trim(); if (m && (!out[t] || out[t][2] !== m[2])) out[t] = [Number(r.CardNo), Number(m[1]), m[2]]; });
@@ -212,16 +212,16 @@ function signs_(mode) { return copy_('s' + mode, FRESH.won, () => LockService.ge
 /**
  * The whole night, turn by turn. One turn passes every CALL_INTERVAL seconds, and it is one of these:
  *   17         a room                          [17, 52]   two rooms at once
- *   'W'        housekeeping is on the way: one turn of warning, no room
- *   'C3'       housekeeping wiped row 3 (0 to 4) on every card: its rooms have to be called again
- *   'O16'      somebody left a door open: cell 16 counts on every card, until its row is wiped
+ *   'W'        Oversight is on its way with the files: one turn of warning, no room
+ *   'C3'       row 3 (0 to 4) is redacted on every card: its rooms have to be called again
+ *   'O16'      somebody left a door open: cell 16 counts on every card, until its row is redacted
  *   'T'        the lines are crossed: the next few turns are two rooms each
- *   'N'        a noise complaint: the next turn is three rooms in a row, [16, 17, 18]
+ *   'N'        a report: the next turn is three rooms in a row, [16, 17, 18]
  *   'U17'      room 17 was a mistake: it has to be called again
  *   'S03'      rows 0 and 3 change places on every card, and what's circled goes with them (never the middle row)
  *   'B'        the power is out: the page can't show the last rooms for a few turns. Nothing changes on a card
- *   'M'        a skeleton key for everybody, once a night: from then on it can stand in for one room that hasn't been called
- *   'L'        last call: two rooms a turn until the end, and nothing is taken away any more
+ *   'M'        a clearance pass for everybody, once a night: from then on it can stand in for one room that hasn't been called
+ *   'L'        curfew: two rooms a turn until the end, and nothing is taken away any more
  * Rooms are drawn from all 100 every time, so they come up more than once: never twice within NIGHT.gap rooms, and never
  * much longer than NIGHT.most apart, so nobody waits all night for one that isn't coming. The same thing happens to every
  * card, except the ones with a sign on them (claim_).
@@ -230,12 +230,12 @@ function night_(max, shape) {
   const out = [], seen = {}, cells = PATTERNS[shape], last = max - Math.round(max * NIGHT.last), all = Array.from({ length: BALLS }, (_, i) => i + 1); let drawn = 0;
   const rested = n => !(n in seen) || drawn - seen[n] > NIGHT.gap, take = n => { seen[n] = drawn++; return n; };
   const room = () => { const late = all.filter(n => drawn - (seen[n] || 0) > NIGHT.most), from = late.length ? late : all.filter(rested); return take(from[pick_(from.length)]); };
-  let next = Math.round(max * NIGHT.quiet) + pick_(4), pairs = 0, deck = [], skeleton = Math.round(max * NIGHT.skeleton) + pick_(20);
+  let next = Math.round(max * NIGHT.quiet) + pick_(4), pairs = 0, deck = [], pass = Math.round(max * NIGHT.pass) + pick_(20);
   while (out.length < max) {
     if (out.length >= last) { out.push(out.length === last ? 'L' : [room(), room()]); continue; }
     if (pairs) { pairs--; out.push([room(), room()]); continue; }
     if (out.length > last - 3) { out.push(room()); continue; }
-    if (skeleton && out.length >= skeleton) { out.push('M'); skeleton = 0; next = Math.max(next, out.length + 3); continue; }
+    if (pass && out.length >= pass) { out.push('M'); pass = 0; next = Math.max(next, out.length + 3); continue; }
     if (out.length < next) { out.push(room()); continue; }
     if (!deck.length) deck = shuffle_(NIGHT.deck.split(''));
     const what = deck.pop();
@@ -252,7 +252,7 @@ function night_(max, shape) {
 }
 /**
  * Which of a card's 25 cells count after these turns, in the order the card is in by then. sign = how many turns had passed when
- * its do-not-disturb sign went up (0 = it has none): nothing after that takes anything off it.
+ * it went under watch (0 = it isn't): nothing after that takes anything off it.
  * The page works it out the same way (holds in docs/room-call/rules.js).
  */
 function holds_(card, turns, sign) {

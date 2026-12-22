@@ -94,7 +94,7 @@ ok('no turn before the start, one every CALL_INTERVAL after it, and the plan nev
   a(!/order/.test(JSON.stringify(r)));
 });
 
-ok('the plan of a night: a calm start, everything that can happen, all of it in order, and a last call that takes nothing away', () => {
+ok('the plan of a night: a calm start, everything that can happen, all of it in order, and a curfew that takes nothing away', () => {
   const w = world(3), f = w.app.ctx; w.app.begin();
   for (const shape of Object.keys(CELLS)) for (const max of [60, 300, 450, 600]) for (let k = 0; k < 12; k++) {
     const o = f.night_(max, shape), last = o.indexOf('L'), text = JSON.stringify(o); a.equal(o.length, max); a.equal(last, max - Math.round(max * .2)); a(text.length < 8000, 'fits in one Script Property (9 KB): ' + text.length);
@@ -161,7 +161,7 @@ ok('one room short is not a key: every room has to be out at the moment of the c
 const staged = after => { const w = world(6); w.run('make_tokens'); w.run('deal_cards'); const at = w.scheduled(), t = w.token(1), c = w.post({ do: 'open', t }).cards[0], g = JSON.parse(w.B.props.room.GAME_L), plan = CELLS.KEY.map(i => c[i]).concat(after(c));
   g.order = plan.concat(Array(TURNS - plan.length).fill('W')); w.B.props.room.GAME_L = JSON.stringify(g); w.B.cache = {}; return { w, t, c, turn: (n, ms = 0) => w.go(at + (n - 1) * EVERY + ms), claim: (x = {}) => w.post({ do: 'claim', t, card: 1, ...x }), stay: () => w.post({ do: 'stay', t, card: 1 }), poll: () => w.post({ do: 'poll', t }) }; };
 
-ok('a wiped row has to be called again, an open door counts, and a wipe never beats somebody already reaching for the button', () => {
+ok('a redacted row has to be called again, an open door counts, and a redaction never beats somebody already reaching for the button', () => {
   let s = staged(() => ['W', 'C0', 'W', 'W']); s.turn(12, 9000); a.equal(s.claim().won, true);                                                  // finished before the wipe, called in 9 seconds after it
   s = staged(() => ['W', 'C0', 'W', 'W']); s.turn(12, 11000); a.equal(s.claim().code, 'false');                                                // too long after
   s = staged(c => ['W', 'C0', c[1], c[2], 'W']); s.turn(15, 7000); a.equal(s.claim().code, 'false');                                             // two of its three rooms came back
@@ -171,18 +171,18 @@ ok('a wiped row has to be called again, an open door counts, and a wipe never be
   s = staged(() => ['W', 'C2', 'W', 'W', 'W']); s.turn(14); a.equal(s.claim().code, 'false');                                                      // the middle one is always free, the rooms beside it aren't
 });
 
-ok('a room that was a mistake, rows that change places, and a skeleton key that stands in for one room', () => {
+ok('a room that was a mistake, rows that change places, and a clearance pass that stands in for one room', () => {
   let s = staged(c => ['U' + c[8], 'W', 'W', c[8], 'W']); s.turn(11, 9000); a.equal(s.claim().won, true);                       // still in time after "I got one wrong"
   s = staged(c => ['U' + c[8], 'W', 'W', c[8], 'W']); s.turn(13); a.equal(s.claim().code, 'false'); s.turn(14, 1); a.equal(s.claim().won, true);   // called again
   s = staged(() => ['S04', 'W', 'W', 'W']); s.turn(13); a.equal(s.claim().code, 'false');                                             // the top of the key is at the bottom now
   s = staged(() => ['S04', 'S04', 'W', 'W', 'W']); s.turn(15); a.equal(s.claim().won, true);                                         // and back
   s = staged(c => ['S04', 'O1', 'O2', 'O3', c[2], c[3], 'W', 'W']); s.turn(17); a.equal(s.claim().won, true);                         // the row that came up needs its three doors; the two at the bottom are where 22 and 23 were
   s = staged(() => ['W', 'C3', 'W', 'W', 'M', 'W']); s.turn(14, 7999); a.equal(s.claim().code, 'false'); s.turn(15, 3001); a.equal(s.claim().won, true);   // row 3 holds one room of the key
-  s = staged(() => ['W', 'C1', 'W', 'W', 'M', 'W']); s.turn(16); a.equal(s.claim().code, 'false');                                     // row 1 holds two: one skeleton key isn't enough
+  s = staged(() => ['W', 'C1', 'W', 'W', 'M', 'W']); s.turn(16); a.equal(s.claim().code, 'false');                                     // row 1 holds two: one pass isn't enough
   s = staged(() => ['B', 'N', 'W', 'W']); s.turn(14); a.equal(s.claim().won, true);                                                    // the dark takes nothing away
 });
 
-ok('the whole floor: a sign keeps housekeeping out, three keys at the end of it, and one key any time before that', () => {
+ok('the whole floor: being under watch keeps Oversight out, three keys at the end of it, and one key any time before that', () => {
   const rest = c => WHOLE.filter(i => !CELLS.KEY.includes(i)).map(i => c[i]), codes = s => s.w.read('Codes');
   let s = staged(c => ['W', 'C0', 'U' + c[8], 'S04', ...rest(c), 'W']); s.turn(10, 100); let r = s.stay(); a.equal(r.ok, true); a.deepEqual(r.sign, { card: 1, turn: 10 }); a.equal(r.going, 1); a.equal(r.code, undefined); a.equal(codes(s).length, 0); a.equal(r.left, 20);
   a.deepEqual(s.w.post({ do: 'open', t: s.t }).sign, { card: 1, turn: 10 }); a.equal(s.w.post({ do: 'poll', t: s.w.token(2) }).sign, undefined); a.equal(s.w.post({ do: 'poll', t: s.w.token(2) }).going, 1);   // others hear how many, never who

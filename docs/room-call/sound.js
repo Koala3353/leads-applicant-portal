@@ -57,13 +57,21 @@ export const sound = {
     this.tone(98, 0, 1.5, .2, 'triangle', 41); [62, 65, 69].forEach((m, i) => this.tone(hz(m), .05 + i * .02, 2.4, .035, 'triangle')); if (big) this.toll(.5);
   },
   toll(at = 0) { [[1, .16, 5], [2.01, .09, 3.6], [2.76, .06, 2.6], [5.4, .025, 1.2]].forEach(([m, v, d]) => this.tone(147 * m, at, d, v)); },
-  /** housekeeping coming, a row being wiped, a door, crossed lines, last call */
+  /** the sign going on the handle: a card on a brass knob, swinging */
+  sign() { this.hiss(1100, 1.2, 0, .07, .6); this.tone(520, .02, .5, .05, 'triangle'); [.34, .62, .86, 1.06].forEach((t, i) => this.hiss(1500 - i * 120, 1.6, t, .06, .3 - i * .06)); [62, 69, 74].forEach((m, i) => this.tone(hz(m), .25 + i * .16, 3, .05)); },
+  /** Oversight's cart coming up the hall, a row being redacted, a door left open, two feeds, a report, a correction, two rows trading places, the signal going (and 'back'), a clearance pass, curfew */
   happen(what) {
     if (!this.live) return;
     if (what === 'W') { const p = this.side(.9, .15, 7); for (let i = 0; i < 8; i++) { const v = .03 + i * .011, t = i * .82; this.tone(980, t, .3, v, 'triangle', 1420, p); this.tone(1420, t + .36, .26, v * .8, 'triangle', 1040, p); this.hiss(2300, .7, t + .1, .18, .06 + i * .02, 2, p); this.hiss(170, 1, t + .41, .13, .2 + i * .07, 3, p); } this.tone(87, 0, 7, .06, 'triangle', 92); }
-    if (what === 'C') { const p = this.side(.4, -.9, 3); [0, .42, .84].forEach((t, i) => this.hiss([1500, 1150, 1700][i], .5, t, .5, .34, 1.2, p)); for (let i = 0; i < 4; i++) this.tone(1420, 1.4 + i * .7, .28, .06 - i * .011, 'triangle', 1000, p); this.tone(123, .1, 1.7, .14, 'triangle', 62); }
+    if (what === 'C') { const p = this.side(.4, -.9, 3); for (let i = 0; i < 9; i++) { this.hiss(2700 + Math.sin(i * 2.3) * 300, 6, .04 + i * .055, .08, .9, 2, p); this.tone(2050 + Math.sin(i * 1.7) * 130, .04 + i * .055, .09, .016, 'triangle', undefined, p); } this.hiss(210, 1.1, .78, .14, 1.5, 3, p); this.tone(82, .78, .3, .24, 'triangle', 44, p); for (let i = 0; i < 4; i++) this.tone(1420, 1.4 + i * .7, .28, .06 - i * .011, 'triangle', 1000, p); this.tone(123, .1, 1.7, .14, 'triangle', 62); }
     if (what === 'O') { this.hiss(1300, 2, 0, .05, .5); this.hiss(500, 1.4, .06, .08, .5); for (let i = 0; i < 26; i++) this.hiss(520 + i * 17 + Math.sin(i * 1.9) * 90, 14, .25 + i * (.055 - i * .0007), .06, 1.5, 2); [62, 69, 74, 78].forEach((m, i) => this.tone(hz(m), 1.1 + i * .13, 3, .05)); }
     if (what === 'T') { this.hiss(2600, .4, 0, 1.1, .16, 1); [[697, 1336], [770, 1477], [1209, 941]].forEach((d, i) => d.forEach(f => this.tone(f, .12 + i * .24, .2, .035, 'square', f * .98))); this.tone(425, .9, .7, .03); this.tone(431, .9, .7, .03); }
+    if (what === 'N') { const p = this.side(-.5, -.3, 4); [0, .2, .4, 1.15, 1.35, 1.6, 1.8].forEach((t, i) => { this.hiss(120, 1.3, t, .16, 1.7 + (i % 3) * .3, 3, p); this.tone(74, t, .22, .2, 'triangle', 46, p); }); for (let i = 0; i < 9; i++) this.tone(150 + Math.random() * 90, 2.2 + i * .17, .16, .045, 'triangle', 130 + Math.random() * 60, p); }   // a fist on the wall, then somebody talking through it
+    if (what === 'U') { this.hiss(3000, .8, 0, .2, .34, 1); this.hiss(2300, .8, .24, .22, .34, 1); this.tone(311, .5, .34, .09, 'triangle', 294); this.tone(220, .86, .8, .1, 'triangle', 196); }
+    if (what === 'S') { [[-.8, .3, 0], [.8, -.3, .5]].forEach(([a, b, at]) => { const p = this.side(a, b, 2); for (let i = 0; i < 12; i++) this.hiss(1500 + Math.sin(i * 1.7) * 380 + at * 500, 7, at + i * .07, .08, 1.1, 2, p); this.tone(880 - at * 300, at + .95, .4, .06, 'triangle', undefined, p); this.hiss(400, 1.2, at + .95, .1, .8, 3, p); }); }
+    if (what === 'B') { this.hiss(300, 1, 0, .14, 1.3); this.tone(118, 0, 1.9, .2, 'sawtooth', 26); this.tone(236, .02, 1.5, .06, 'triangle', 40); this.tone(41, 1.4, 5, .12, 'triangle', 39); }
+    if (what === 'back') { this.hiss(420, 1, 0, .1, 1); this.hiss(900, 1, .12, .06, .6); this.tone(34, .1, 1.1, .12, 'sawtooth', 118); }
+    if (what === 'M') { const p = this.side(-.3, 0, 2); this.hiss(1900, .7, 0, .5, .5, .8, p); for (let i = 0; i < 7; i++) this.tone(2300 + (i * 733) % 2100, .42 + i * .07, .5, .05 - i * .005, 'triangle', undefined, p); [62, 69, 74, 81].forEach((m, i) => this.tone(hz(m), .9 + i * .16, 3.4, .055)); }
     if (what === 'L') { this.toll(); this.toll(1.7); this.toll(3.4); this.tone(73, 0, 6, .12, 'triangle', 55); }
   },
   /** A heartbeat under the music. v = 0 (none) to 1 (as fast as it gets) */

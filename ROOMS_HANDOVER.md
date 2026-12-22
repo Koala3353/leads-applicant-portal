@@ -92,6 +92,8 @@ Portal Script Property `ROOM_CALL_SHEET_ID`. Never write the ID in code, because
 | `Flags` | Email, Code, At |
 | `Settings` | Setting, Value, What it does |
 
+Somebody who stayed for three keys has three rows in `Codes` with the same `EarnedBy`, and two of those codes are meant for friends. So go by who **used** a code (`RedeemedBy`), never by who earned it. `Claims` also has rows whose Line starts with `SIGN`: that's a player choosing to stay for three, not a win.
+
 Each of the first five also has a `(rehearsal)` twin. Treat them all as read-only, and keep bookings in a tab of your own, with a rehearsal twin.
 
 Settings you can use: `GAME_START`, `OPEN_ALL_AT`, `CHEAT_DELAY`, `ELIGIBLE_STATUSES`, `REHEARSAL`, `REHEARSAL_OPEN_ALL_AT`. `rooms_data_('L').openAt` gives you `OPEN_ALL_AT` in milliseconds from the cache (`'R'` for the rehearsal).

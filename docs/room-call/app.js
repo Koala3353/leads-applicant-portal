@@ -1,10 +1,11 @@
-/* Eyes on LEADS: Room Call. Pick up → see how many floor plans you get and why → wait on the line → circle the rooms that get called → once the shaded ones make a whole key, call it in → a key with a code on it.
+/* Eyes on LEADS: Room Call. Pick up → see how many floor plans you get and why → wait on the line → circle the rooms that get called → once the shaded ones make a whole key, call it in →
+   take one key with a code on it, or have that plan put under watch and go for the whole floor, which is worth three.
    The service (room-call-api/) decides everything that matters: which rooms have been called, what is on a card, who has won. This page only
    draws it, and slows down anybody who guesses. No libraries. Everything from the service goes in with textContent. */
 import { Hall, Bedside, Door, ringing } from './corridor.js';
 import { sound } from './sound.js';
 import { practice } from './practice.js';
-import { SHAPES, FREE, holds, roomsOf } from './rules.js';
+import { SHAPES, WHOLE, FREE, COLUMN, FLOOR_KEYS, DARK, holds, roomsOf } from './rules.js';
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const API = LOCAL ? '/mock' : 'https://script.google.com/macros/s/AKfycbynnrNPgAdya7UDd3buB9DA10A-O0k-EkqYZuSHdcouthlxz5ZJElH7gNGCqPE__b2m/exec';   // room-call-api's one deployment (its /exec link): update it, never make a new one
 /* The fonts come in behind the page, so a slow font server never leaves anybody looking at nothing */
@@ -15,22 +16,28 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const svg = (tag, at, ...kids) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) n.setAttribute(k, at[k]); n.append(...kids); return n; };
 const say = t => { $('live').textContent = ''; setTimeout(() => { $('live').textContent = t; }, 60); };
 const buzz = p => { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); };   // Android only
-const wait = ms => new Promise(r => setTimeout(r, ms)), name = n => LETTERS[Math.floor((n - 1) / 15)] + n, many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+const wait = ms => new Promise(r => setTimeout(r, ms)), name = n => LETTERS[Math.floor((n - 1) / COLUMN)] + n, list = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1], many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
 const when = ms => new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', weekday: 'long', month: 'long', day: 'numeric' }).format(ms) + ' at ' + new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' }).format(ms).replace(/\s/g, ' ');
 
 /* What the voice says after a room. Every fourth one is about somebody at the door, because every fourth time there is (corridor.js) */
-const SAID = ['The lamp in there is still warm.', 'Somebody left a tap running.', 'That one. Don\'t knock.', 'I can see feet under the door.', 'It\'s been empty since June, or it\'s supposed to be.', 'There\'s a tray outside with two cups on it.', 'The television\'s on with the sound off.', 'Somebody\'s standing right behind that door.',
-  'That door was shut a minute ago.', 'The bed\'s made. The pillow isn\'t.', 'They asked for a room without a mirror.', 'Wait, somebody\'s home.', 'The curtain in there just moved.', 'Housekeeping won\'t go in that one.', 'You\'d like the view from there.', 'There\'s a shadow under that door.', 'Whoever has that one paid in coins.', 'The phone in there has been off the hook all night.', 'I walked past it twice before I saw it.', 'Somebody is listening at that one.',
-  'They checked in with no bags.', 'I\'d remember that number if I were you.', 'It\'s two doors down from yours.', 'Somebody in there just stopped walking.', 'The key for that one never came back.', 'The clock in there runs a little fast.', 'It smells like rain in there.', 'Don\'t look now, but that one\'s awake.', 'The wallpaper in there is newer than the wall.', 'Somebody in there is still up.'];
-const AGAIN = ['Yes, that one again.', 'We\'re back at that door.', 'You\'ve heard that one before.', 'They\'re calling down a second time.', 'It keeps coming up tonight.'], PAIR = ['Take both of them down.', 'They\'re talking over each other.', 'Try to keep up.', 'I heard both, so circle both.'];
+const SAID = ['The lamp in there is still warm.', 'They have that one on tape.', 'That one. Don\'t knock.', 'I can see feet under the door.', 'It\'s been empty since June, or that\'s what the register says.', 'There\'s a tray outside with two cups on it.', 'The mirror in there works both ways.', 'Somebody\'s standing right behind that door.',
+  'That door was shut a minute ago.', 'The bed\'s made. The pillow isn\'t.', 'They asked for a room without a mirror.', 'Wait, somebody\'s home.', 'The curtain in there just moved.', 'Officially, there\'s nobody in that one.', 'Somebody turned the camera in there to the wall.', 'There\'s a shadow under that door.', 'Whoever has that one signed in as somebody else.', 'The phone in there has been off the hook all night.', 'I walked past it twice before I saw it.', 'Somebody is listening at that one.',
+  'They checked in with no bags.', 'I\'d remember that number if I were you.', 'That page of the register is missing.', 'Somebody in there just stopped walking.', 'They get asked the same question in there every night.', 'The clock in there runs a little fast.', 'The file on that one is thicker than yours.', 'Don\'t look now, but that one\'s awake.', 'The wallpaper in there is newer than the wall.', 'It\'s two doors down from yours.', 'They\'ve stopped pretending in there.', 'Somebody in there is still up.'];
+const AGAIN = ['Yes, that one again.', 'We\'re back at that door.', 'You\'ve heard that one before.', 'They\'re calling down a second time.', 'It keeps coming up tonight.'], PAIR = ['Take both of them down.', 'They\'re talking over each other.', 'Try to keep up.', 'I heard both, so circle both.'], THREE = ['That\'s the one that got reported and both of its neighbours.', 'They\'re checking all three of them.', 'You can hear it through the wall on both sides.'];
 const ROWS = ['top row', 'second row', 'middle row', 'fourth row', 'bottom row'];
-/* What the voice says when something happens, and the word that gets stamped on the picture */
+/* What the voice says when something happens, and the word that gets stamped on the picture. The hotel answers to Oversight: they keep the record, and they change it. x = the turn as it came (rules.js) */
+const plural = () => cards.length > 1, spareSign = () => S && S.sign && plural() ? ' They didn\'t touch the plan you have under watch.' : '', left1 = what => [what + ' your plan is under watch, so they left it alone.', 'Under watch'];
 const HAPPENS = {
-  W: () => ['Hold on, housekeeping is on the way up. If you have the whole ' + shape().name + ', call it in now.', 'Housekeeping'],
-  C: k => ['They wiped the ' + ROWS[k] + '. Those rooms have to be called again.', 'Row wiped'],
-  O: k => ['Somebody left a door open: ' + ROWS[Math.floor(k / 5)] + ', under ' + LETTERS[k % 5] + '. ' + (cards.length > 1 ? 'It\'s yours on every floor plan.' : 'That one\'s yours.'), 'Open door'],
-  T: () => ['The lines are crossed. I\'m getting two rooms at a time, so listen closely.', 'Crossed lines'],
-  L: () => ['Last call. It\'s two rooms at a time until the end, and housekeeping has gone home.', 'Last call']
+  W: () => ['Hold on, Oversight is on this floor with the files. ' + (S.sign ? 'They won\'t touch the plan you have under watch.' : 'If you have the whole ' + shape().name + ', call it in now.'), 'Oversight is here'],
+  C: x => S.sign && !plural() ? left1('They came to redact the ' + ROWS[x[1]] + ', but') : ['They redacted the ' + ROWS[x[1]] + '. On paper, those rooms were never called, so they have to come up again.' + spareSign(), 'Row redacted'],
+  O: x => { const k = +x.slice(1); return ['Even Oversight misses things. They left a door open: ' + ROWS[Math.floor(k / 5)] + ', under ' + LETTERS[k % 5] + '. ' + (plural() ? 'It\'s yours on every floor plan.' : 'That one\'s yours.'), 'An oversight']; },
+  T: () => ['They\'ve switched on a second monitor, so I\'m getting two rooms at a time. Listen closely.', 'Two feeds'],
+  N: () => ['Somebody reported their neighbour. They\'re checking that room and the ones on both sides, so get ready for three in a row.', 'Report filed'],
+  U: x => ['The record\'s been corrected. It was never ' + name(+x.slice(1)) + ', and I never said it was, so that one has to be called again.' + spareSign(), 'Record corrected'],
+  S: x => S.sign && !plural() ? left1('They\'re reassigning rows, but') : ['They reassigned two rows. The ' + ROWS[x[1]] + ' and the ' + ROWS[x[2]] + ' have traded places, and your circles moved with them.' + spareSign(), 'Rows reassigned'],
+  B: () => ['We\'ve lost the picture. I can still read you the rooms, but you won\'t see the last ones until it\'s back.', 'Signal lost'],
+  M: () => ['I slid something under your door. It\'s a clearance pass, and it opens any one room on your floor ' + (plural() ? 'plans' : 'plan') + ', called or not.', 'Clearance'],
+  L: () => ['It\'s curfew. From here it\'s two rooms at a time until the end, and they can\'t take anything away from you now.', 'Curfew']
 };
 
 /* ---------- talking to the service ---------- */
@@ -47,14 +54,14 @@ let skew = 0, best = 1e9, ask = net, run = 0, drill = false;   // run goes up wh
 const now = () => Date.now() + (drill ? 0 : skew);
 
 /* ---------- what we know ---------- */
-let S = null, file = '', score = null, told = false, cards = [], marks = [], game = '', view = 'gate', picked = false, timer = 0, miss = 0, holdTo = 0, calling = false, asking = false, shown = 0, bell = 0, left = -1, stand = [], doors = new Set(), saved = [];
+let S = null, file = '', score = null, told = false, cards = [], marks = [], game = '', view = 'gate', picked = false, timer = 0, miss = 0, holdTo = 0, calling = false, asking = false, shown = 0, bell = 0, left = -1, stand = [], live = [], saved = [], skel = null, armed = false;   // stand = what each floor plan looks like and what counts on it · live = the same, without the few seconds of mercy · skel = where the skeleton key is, { i: plan, n: room }
 const shape = () => SHAPES[S && S.shape] || SHAPES.KEY;
 const key = () => KEEP + TOKEN.slice(0, 9) + '-' + game;
-function keep() { if (drill || !game) return; try { localStorage.setItem(key(), JSON.stringify({ marks: marks.map(m => [...m]), hold: holdTo, code: S && S.code || '' })); } catch (e) { /* private window: it lasts as long as the page */ } }
+function keep() { if (drill || !game) return; try { localStorage.setItem(key(), JSON.stringify({ marks: marks.map(m => [...m]), hold: holdTo, skel })); } catch (e) { /* private window: it lasts as long as the page */ } }
 function recall() {
-  marks = cards.map(() => new Set()); saved = []; holdTo = 0; if (drill) return;
+  marks = cards.map(() => new Set()); saved = []; stand = []; skel = null; armed = false; holdTo = 0; if (drill) return;
   try {
-    const s = JSON.parse(localStorage.getItem(key())); if (s) { marks = cards.map((c, i) => new Set((s.marks[i] || []).filter(n => c.includes(n)))); holdTo = Math.min(Number(s.hold) || 0, Date.now() + HOLD); }
+    const s = JSON.parse(localStorage.getItem(key())); if (s) { marks = cards.map((c, i) => new Set((s.marks[i] || []).filter(n => c.includes(n)))); holdTo = Math.min(Number(s.hold) || 0, Date.now() + HOLD); const k = s.skel; if (k && cards[k.i] && cards[k.i].includes(k.n) && k.n) skel = { i: k.i, n: k.n }; }
     Object.keys(localStorage).filter(k => k.startsWith(KEEP + TOKEN.slice(0, 9) + '-') && k !== key()).forEach(k => localStorage.removeItem(k));   // an older game's circles
   } catch (e) { /* nothing kept */ }
 }
@@ -95,7 +102,7 @@ function stage() {
   go('lobby'); lobby();
 }
 function go(v) {
-  if (view === v) return; view = v; for (const id of ['gate', 'bill', 'lobby', 'game', 'end', 'dead']) $(id).hidden = id !== v;
+  if (view === v) return; view = v; choose(null); for (const id of ['gate', 'bill', 'lobby', 'game', 'end', 'dead']) $(id).hidden = id !== v;
   document.body.classList.toggle('playing', v === 'game'); sound.hang(); sound.pulse(0); bedside.stop(); door.stop(); hall.stop(); hall2.stop(); if (v === 'game') hall.play(); if (v === 'end') hall2.play();
   scrollTo(0, 0); $(v + '-h').focus({ preventScroll: true }); if (v === 'lobby' || v === 'bill') sound.music('lobby'); if (v === 'game') sound.music('game'); if (v === 'dead') sound.music('');
 }
@@ -175,7 +182,7 @@ $('told').onclick = () => { told = true; sound.pencil(); stage(); }; $('why').on
 function lobby() {
   if (!S) { $('when').textContent = 'Connecting you now.'; $('clock').hidden = true; return; }
   $('when').textContent = S.phase === 'live' ? 'The game has started. Your floor plans aren\'t here yet, so stay on the line.' : S.start ? 'I\'ll read out the first room on ' + when(S.start) + '. Leave this open, and it starts by itself.' : 'There\'s no time for the call yet. You\'ll get it by email, and it will show up here too.';
-  $('r-every').textContent = many(S.every, 'second'); $('r-of').textContent = S.of; $('r-mins').textContent = Math.max(5, Math.round(S.every * S.max / 300) * 5); document.querySelectorAll('.shape').forEach(n => { n.textContent = shape().name; }); if (S.rehearsal) $('lobby-h').textContent = 'This is a rehearsal.';
+  const mins = Math.max(5, Math.round(S.every * S.max / 300) * 5); $('r-every').textContent = many(S.every, 'second'); $('r-of').textContent = many(S.of, 'key'); $('r-mins').textContent = mins === 60 ? 'an hour' : mins + ' minutes'; document.querySelectorAll('.shape').forEach(n => { n.textContent = shape().name; }); if (S.rehearsal) $('lobby-h').textContent = 'This is a rehearsal.';
   $('plans-p').textContent = cards.length ? 'You get ' + many(cards.length, 'floor plan') + ' for this game. ' + (cards.length > 1 ? 'You only have to finish one of them.' : 'One is all it takes.') : 'They\'re still being drawn up. They\'ll be here before the game starts.';
   clocks();
 }
@@ -197,55 +204,73 @@ setInterval(clocks, 200);
 
 /* ---------- floor plans ---------- */
 const RINGS = ['M52 9C24 5 5 22 6 46c1 26 21 42 47 40 27-2 43-19 41-43C92 20 74 5 45 12', 'M38 11C14 18 3 36 8 57c5 22 27 33 51 29 25-4 38-22 34-45C89 18 66 6 40 9c-8 1-14 4-19 8', 'M61 8C34 3 11 14 6 38 2 63 18 85 44 88c28 3 49-12 51-37C97 26 80 9 52 7', 'M29 14C9 25 1 45 10 65c9 19 33 26 56 19 24-8 33-28 26-49C85 14 60 5 35 11'];
+const cctv = () => svg('svg', { viewBox: '0 0 30 30', 'aria-hidden': 'true' }, svg('use', { href: '#cctv' })), art = (id, box, cls) => svg('svg', { viewBox: box, 'aria-hidden': 'true', focusable: 'false', ...(cls && { class: cls }) }, svg('use', { href: '#' + id }));
+/** which cells matter on plan i: the shape, or everything once there's a sign on it */
+const signOn = i => S && S.sign && S.sign.card === i + 1 ? S.sign.turn : 0, goal = i => signOn(i) ? WHOLE : shape().cells;
+const edges = (cells, k) => { const inside = x => x === FREE || cells.includes(x); return [['t', k < 5 || !inside(k - 5)], ['r', k % 5 === 4 || !inside(k + 1)], ['b', k > 19 || !inside(k + 5)], ['l', k % 5 === 0 || !inside(k - 1)]].filter(x => x[1]).map(x => x[0]); };   // a red pencil line around the outside of it
 function plan(c, i, live) {
-  const p = el(live ? 'section' : 'div', 'plan'), h = el('header'), g = el('div', 'grid'), L = el('div', 'cols'), sh = shape(); p.setAttribute('aria-label', 'Floor plan ' + (i + 1)); if (!live) p.setAttribute('role', 'group');
+  const p = el(live ? 'section' : 'div', 'plan'), h = el('header'), g = el('div', 'grid'), L = el('div', 'cols'); p.setAttribute('aria-label', 'Floor plan ' + (i + 1)); if (!live) p.setAttribute('role', 'group');
   h.append(el('h4', '', 'Floor plan ' + (i + 1)), el('span', 'vt togo', live ? '' : cards.length > 1 ? (i + 1) + ' of ' + cards.length : drill ? 'Practice' : file)); [...LETTERS].forEach(x => L.append(el('span', '', x))); L.setAttribute('aria-hidden', 'true');
-  const inside = k => k === FREE || sh.cells.includes(k), wall = k => [['t', k < 5 || !inside(k - 5)], ['r', k % 5 === 4 || !inside(k + 1)], ['b', k > 19 || !inside(k + 5)], ['l', k % 5 === 0 || !inside(k - 1)]].filter(x => x[1]).map(x => ' ' + x[0]).join('');   // a red pencil line around the outside of the shape
   g.append(...c.map((n, k) => {
-    if (k === FREE) { const f = el('div', 'room free'); f.setAttribute('role', 'img'); f.setAttribute('aria-label', 'Middle room, already yours'); f.append(svg('svg', { viewBox: '0 0 30 30' }, svg('use', { href: '#cctv' }))); return f; }
-    const b = el(live ? 'button' : 'div', 'room' + (sh.cells.includes(k) ? ' want' + wall(k) : ''), n); if (live) { b.type = 'button'; b.dataset.n = n; b.dataset.c = i; b.dataset.k = k; b.setAttribute('aria-pressed', 'false'); label(b); } return b;
+    if (k === FREE) { const f = el('div', 'room free'); f.setAttribute('role', 'img'); f.setAttribute('aria-label', 'Middle room, already yours'); f.append(cctv()); return f; }
+    const b = el(live ? 'button' : 'div', 'room', n); if (live) { b.type = 'button'; b.dataset.n = n; b.dataset.c = i; b.dataset.k = k; b.setAttribute('aria-pressed', 'false'); } else if (shape().cells.includes(k)) b.classList.add('want', ...edges(shape().cells, k)); return b;
   }));
-  p.append(h, L, g);
-  if (live) { const b = el('button', 'btn call'); b.type = 'button'; b.dataset.c = i; b.append(svg('svg', { viewBox: '0 0 28 28', 'aria-hidden': 'true' }, svg('path', { d: 'M7 3l5 1 1 6-3 2c1 3 3 5 6 6l2-3 6 1 1 5c0 2-2 4-4 4C11 25 3 17 3 7c0-2 2-4 4-4z', fill: 'currentColor' })), el('span', '', 'Call it in')); p.append(b); }
-  return p;
+  p.append(h, L, g); if (!live) return p;
+  const btn = (cls, text, ...kids) => { const b = el('button', cls); b.type = 'button'; b.dataset.c = i; b.append(...kids, el('span', '', text)); return b; };
+  p.append(btn('btn call', 'Call it in', svg('svg', { viewBox: '0 0 28 28', 'aria-hidden': 'true' }, svg('path', { d: 'M7 3l5 1 1 6-3 2c1 3 3 5 6 6l2-3 6 1 1 5c0 2-2 4-4 4C11 25 3 17 3 7c0-2 2-4 4-4z', fill: 'currentColor' }))));
+  const one = btn('btn take', 'Take one key instead'); one.hidden = true; p.append(one, art('watch', '0 0 60 104', 'watch')); return p;
 }
-function label(b) { const k = +b.dataset.k; b.setAttribute('aria-label', name(+b.dataset.n) + (shape().cells.includes(k) ? ', part of the ' + shape().name : '') + (doors.has(k) ? ', door open, already yours' : '')); }
+function label(b, i) { const k = +b.dataset.k, sk = skel && skel.i === i && skel.n === +b.dataset.n; b.setAttribute('aria-label', name(+b.dataset.n) + (signOn(i) ? '' : shape().cells.includes(k) ? ', part of the ' + shape().name : '') + (stand[i].doors.has(k) ? ', door open, already yours' : sk ? ', opened with your clearance pass' : '')); }
 function build() {
   $('plans').replaceChildren(...cards.map((c, i) => plan(c, i, true))); $('preview').replaceChildren(...cards.map((c, i) => plan(c, i, false))); $('plans').dataset.n = $('preview').dataset.n = cards.length; $('preview').classList.add('still');
   settle();
 }
-/* A room counts if it's circled and the call still stands, or if its door was left open. A finished plan stays finished for a few seconds after housekeeping gets to it (the service allows the same) */
-const has = (i, k) => k === FREE || doors.has(k) || marks[i].has(cards[i][k]), togo = i => shape().cells.filter(k => !has(i, k)).length, spared = i => (saved[i] || 0) > now(), full = i => spared(i) || !togo(i);
+/* A room counts if it's circled and the call still stands, if its door was left open, or if their clearance pass is on it. When something gets taken off a finished plan, the plan stays the way it was for
+   a few more seconds, so whoever is already reaching for the button still makes it (the service allows the same) */
+const had = (i, h, k) => k === FREE || h.doors.has(k) || (h.on[k] && marks[i].has(h.card[k])) || (!!skel && skel.i === i && skel.n === h.card[k]), missing = (i, h = stand[i], cells = goal(i)) => cells.filter(k => !had(i, h, k));
+const togo = i => missing(i).length, full = i => !togo(i), spared = i => (saved[i] || 0) > now(), given = () => !!S && S.calls.includes('M'), inHand = () => given() && !skel;
 let sparing = 0;
-/** After the calls changed: rub out the circles that no longer count, open the doors that are open, and draw it all. wiped = the row housekeeping just did, if it should be seen */
-function settle(wiped, fresh) {
-  if (!cards.length) return; const T = S ? S.calls : [], last = T.reduce((a, x, i) => x[0] === 'C' ? i : a, -1), until = last < 0 ? 0 : S.start + last * S.every * 1000 + SPARE, was = cards.map((c, i) => full(i)); clearTimeout(sparing);
-  stand = cards.map(c => holds(c, T)); const next = stand[0].doors;
+/** After the calls changed: work out every plan again, rub out the circles that no longer count, and draw it all. news = the turns that just came in, if they should be seen happening */
+function settle(news = [], fresh) {
+  if (!cards.length) return; const T = S ? S.calls : [], last = T.reduce((a, x, i) => typeof x === 'string' && 'CUS'.includes(x[0]) ? i : a, -1), until = last < 0 ? 0 : S.start + last * S.every * 1000 + SPARE; clearTimeout(sparing); if (skel && !given()) skel = null;
   cards.forEach((c, i) => {
-    const gone = [...marks[i]].filter(n => !stand[i].on[c.indexOf(n)]), shut = [...doors].some(k => !next.has(k));
-    if (was[i] && (gone.length || shut) && until > now()) { saved[i] = until; return; } if (!spared(i)) gone.forEach(n => marks[i].delete(n));
+    const sign = signOn(i), h = live[i] = holds(c, T, sign); saved[i] = 0;
+    if (until > now() && !(sign && last >= sign)) { const before = holds(c, T.slice(0, last), sign); if (!missing(i, before).length && missing(i, h).length) { saved[i] = until; stand[i] = before; return; } }
+    stand[i] = h; [...marks[i]].forEach(n => { if (!h.on[h.card.indexOf(n)]) marks[i].delete(n); });
   });
-  doors = next; keep(); if (cards.some((c, i) => spared(i))) sparing = setTimeout(() => settle(), until - now() + 60);
-  paintMarks(fresh, wiped);
+  if (!inHand()) armed = false; keep(); if (cards.some((c, i) => spared(i))) sparing = setTimeout(() => settle(news.filter(x => x[0] !== 'O')), until - now() + 60);
+  paintMarks(fresh, news);
 }
-function paintMarks(fresh, wiped) {
-  $('plans').querySelectorAll('.room[data-n]').forEach(b => {
-    const i = +b.dataset.c, k = +b.dataset.k, on = marks[i].has(+b.dataset.n), ajar = doors.has(k); if (b.classList.toggle('ajar', ajar) !== (b.dataset.ajar === '1')) { b.dataset.ajar = ajar ? 1 : 0; label(b); if (ajar) b.append(el('span', 'open', 'Open')); else b.querySelector('.open').remove(); }
-    if (on === (b.getAttribute('aria-pressed') === 'true')) return; b.setAttribute('aria-pressed', on);
-    if (!on) { const old = b.querySelector('.ring:not(.gone)'); if (!old) return; if (wiped == null || calm.matches) return old.remove(); old.classList.add('gone'); old.style.animationDelay = .12 + k % 5 * .11 + 's'; setTimeout(() => old.remove(), 1300); return; }
-    b.append(svg('svg', { viewBox: '0 0 100 95', preserveAspectRatio: 'none', class: 'ring' + (fresh ? ' new' : ''), 'aria-hidden': 'true' }, svg('path', { d: RINGS[(+b.dataset.n * 7 + i) % 4], pathLength: 1, 'vector-effect': 'non-scaling-stroke' })));
-  });
-  let best = 99;
+const DRAWN = 'M8 5C34 3 68 4 93 6C97 34 95 67 95 93C68 97 33 96 6 95C3 66 4 33 6 7';   // the pencil line around a whole floor
+/** the rooms in the order they're in by now; when two rows trade places, they're seen doing it */
+function arrange(p, i, moving) {
+  const g = p.querySelector('.grid'), free = g.querySelector('.free'), at = {}, cells = goal(i), seenAt = moving && !calm.matches; g.querySelectorAll('.room[data-n]').forEach(b => { at[b.dataset.n] = b; }); const was = seenAt ? Object.fromEntries(Object.entries(at).map(([n, b]) => [n, b.offsetTop])) : null;
+  stand[i].card.forEach((n, k) => { const b = k === FREE ? free : at[n]; if (g.children[k] !== b) g.insertBefore(b, g.children[k]); if (k === FREE) return; b.dataset.k = k; b.classList.remove('want', 't', 'r', 'b', 'l'); if (cells.includes(k)) b.classList.add('want', ...edges(cells, k)); });
+  if (was) Object.entries(at).forEach(([n, b]) => { const d = was[n] - b.offsetTop; if (d && b.animate) { b.classList.add('moving'); b.animate([{ transform: `translateY(${d}px)` }, { transform: `translate(${d > 0 ? 5 : -5}px,${d * .5}px)` }, { transform: 'none' }], { duration: 1100, delay: b.dataset.k % 5 * 60, fill: 'backwards', easing: 'cubic-bezier(.6,0,.25,1)' }).onfinish = () => b.classList.remove('moving'); } });
+}
+function paintMarks(fresh, news = []) {
+  $('plans').classList.toggle('armed', armed); let best = 99;
   [...$('plans').children].forEach((p, i) => {
-    const n = togo(i), ok = full(i), had = p.classList.contains('ready'), tag = p.querySelector('.togo'), text = ok ? 'Call it in' : n + ' to go'; best = Math.min(best, ok ? 0 : n);
-    if (tag.textContent !== text) { tag.textContent = text; tag.classList.remove('bump'); void tag.offsetWidth; if (fresh) tag.classList.add('bump'); } p.classList.toggle('near', !ok && n <= 3); p.classList.toggle('one', !ok && n === 1);
-    p.querySelectorAll('.want').forEach(b => b.classList.toggle('last', !ok && n === 1 && !has(i, +b.dataset.k)));
-    if (wiped != null && !calm.matches) { const m = el('i', 'mop'); m.style.top = wiped * 20 + '%'; p.querySelector('.grid').append(m); setTimeout(() => m.remove(), 1500); }
+    const sign = signOn(i), mine = news.filter(x => typeof x === 'string' && !(sign && S.calls.lastIndexOf(x) >= sign)), wiped = mine.filter(x => x[0] === 'C').map(x => +x[1]).pop(), was = [...p.querySelectorAll('.room')].map(b => +b.dataset.n || 0).join(), hung = p.classList.contains('signed');
+    if (was !== stand[i].card.join() || hung !== !!sign || !p.querySelector('.want')) arrange(p, i, was !== stand[i].card.join() && mine.some(x => x[0] === 'S')); p.classList.toggle('signed', !!sign); p.querySelector('.take').hidden = !sign; if (sign && !hung) { const old = p.querySelector('.strike'); if (old) old.remove(); p.classList.remove('ready'); }
+    p.querySelectorAll('.room[data-n]').forEach(b => {
+      const n = +b.dataset.n, k = +b.dataset.k, on = marks[i].has(n), ajar = stand[i].doors.has(k), opened = !!skel && skel.i === i && skel.n === n, tag = ajar ? 'Open' : opened ? 'Yours' : '', old = b.querySelector('.open'); b.classList.toggle('ajar', ajar || opened); b.classList.toggle('skel', opened && !ajar);
+      if ((old ? old.textContent : '') !== tag) { if (old) old.remove(); if (tag) b.append(el('span', 'open', tag)); } label(b, i);
+      if (on === (b.getAttribute('aria-pressed') === 'true')) return; b.setAttribute('aria-pressed', on);
+      if (!on) { const ring = b.querySelector('.ring:not(.gone)'); if (!ring) return; if (!news.length || calm.matches) return ring.remove(); ring.classList.add('gone'); ring.style.animationDelay = (wiped == null ? 0 : .12 + k % 5 * .11) + 's'; setTimeout(() => ring.remove(), 1300); return; }
+      b.append(svg('svg', { viewBox: '0 0 100 95', preserveAspectRatio: 'none', class: 'ring' + (fresh ? ' new' : ''), 'aria-hidden': 'true' }, svg('path', { d: RINGS[(n * 7 + i) % 4], pathLength: 1, 'vector-effect': 'non-scaling-stroke' })));
+    });
+    const lack = missing(i), n = lack.length, ok = !n, had = p.classList.contains('ready'), tag = p.querySelector('.togo'), text = ok ? 'Call it in' : n + ' to go'; best = Math.min(best, n);
+    if (tag.textContent !== text) { tag.textContent = text; tag.classList.remove('bump'); void tag.offsetWidth; if (fresh) tag.classList.add('bump'); } p.classList.toggle('near', !ok && n <= 3); p.classList.toggle('one', n === 1);
+    p.querySelectorAll('.want').forEach(b => b.classList.toggle('last', n === 1 && lack[0] === +b.dataset.k));
+    if (wiped != null && !calm.matches && !spared(i)) { const m = el('i', 'redact', 'Redacted'); m.setAttribute('aria-hidden', 'true'); m.style.top = wiped * 20 + '%'; p.querySelector('.grid').append(m); setTimeout(() => m.remove(), 2300); }
     if (ok === had) return; p.classList.toggle('ready', ok); if (!ok) return p.querySelector('.strike').remove();
-    p.querySelector('.grid').append(svg('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', class: 'strike', 'aria-hidden': 'true' }, svg('path', { d: shape().draw, pathLength: 1 })));
-    if (fresh) { sound.line(); buzz([20, 40, 20, 40, 60]); say('That\'s the whole ' + shape().name + ' on floor plan ' + (i + 1) + '. Call it in.'); }
+    p.querySelector('.grid').append(svg('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', class: 'strike', 'aria-hidden': 'true' }, svg('path', { d: sign ? DRAWN : shape().draw, pathLength: 1 })));
+    if (fresh) { sound.line(); buzz([20, 40, 20, 40, 60]); say(sign ? 'That\'s every room on floor plan ' + (i + 1) + '. Call it in.' : 'That\'s the whole ' + shape().name + ' on floor plan ' + (i + 1) + '. Call it in.'); }
     if (fresh && innerWidth < 760) p.querySelector('.call').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
   });
+  const b = $('skel'); b.hidden = !inHand() || view !== 'game' || S.phase !== 'live'; b.classList.toggle('on', armed); b.setAttribute('aria-pressed', armed); $('skel-t').textContent = armed ? 'Tap the room you want to open' : 'Use your clearance pass'; $('game').classList.toggle('holding', !b.hidden);
+  if (choice && (choice.what === 'pick' || !signOn(choice.i)) && !full(choice.i)) { choose(null); note('They got to that plan before you picked, so keep going.'); }
   heat(best);
 }
 /** How fast the heart beats: it goes up as the keys run out and as you get close */
@@ -254,13 +279,19 @@ function heat(best) {
   sound.pulse(v); $('game').style.setProperty('--heat', v.toFixed(2)); $('game').classList.toggle('hot', v >= .5);
 }
 $('plans').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || !S || calling) return; const i = +b.dataset.c;
-  if (Date.now() < holdTo) return; if (b.classList.contains('call')) return claim(i);
-  const n = +b.dataset.n, k = +b.dataset.k; if (marks[i].has(n) || doors.has(k)) return;
-  if (!stand[i].on[k]) return hold(HOLD, name(n) + (roomsOf(S.calls).includes(n) ? ' was called before they wiped that row, so it has to come up again. Hold still for a second.' : ' hasn\'t been called. Hold still for a second, they heard that.'));
+  const b = e.target.closest('button'); if (!b || !S || calling || choice) return; const i = +b.dataset.c;
+  if (Date.now() < holdTo) return; if (b.classList.contains('call')) return callIn(i); if (b.classList.contains('take')) return choose('one', i);
+  const n = +b.dataset.n, k = +b.dataset.k, on = stand[i].on[k] || live[i].on[live[i].card.indexOf(n)], mine = skel && skel.i === i && skel.n === n; if (marks[i].has(n) || stand[i].doors.has(k)) return;
+  if (mine) { skel = null; if (!on) { sound.latch(); note('You took your clearance pass back, so you can use it on another room.'); keep(); return paintMarks(true); } }   // it's been called by now: circle it, and the pass is free again
+  if (!on && armed) { skel = { i, n }; armed = false; keep(); sound.happen('O'); buzz([15, 40, 15]); say(name(n) + ' is open.'); return paintMarks(true); }
+  if (!on) return hold(HOLD, name(n) + why(n) + ' Hold still for a second' + (roomsOf(S.calls).includes(n) ? '.' : ', they heard that.'));
   marks[i].add(n); keep(); sound.pencil(); buzz(12); paintMarks(true);
 });
+/** why a room that isn't out can't be circled */
+function why(n) { const T = S.calls, at = T.reduce((a, x, i) => typeof x !== 'string' && [].concat(x).includes(n) ? i : a, -1); return at < 0 ? ' hasn\'t been called.' : T.lastIndexOf('U' + n) > at ? ' was taken off the record, so it has to come up again.' : ' was called before they redacted that row, so it has to come up again.'; }
+$('skel').onclick = () => { armed = !armed && inHand(); sound.pencil(); paintMarks(); };
 $('plans').addEventListener('keydown', e => {   // arrow keys walk the floor plan
+  if (e.key === 'Escape' && armed) { armed = false; return paintMarks(); }
   const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[e.key], b = e.target.closest('.room'); if (!d || !b) return; e.preventDefault();
   let k = +b.dataset.k + d; if (k === FREE) k += d; if (k < 0 || k > 24 || (Math.abs(d) === 1 && Math.floor(k / 5) !== Math.floor(b.dataset.k / 5))) return; b.parentNode.children[k].focus();
 });
@@ -279,16 +310,16 @@ const seen = () => view === 'game' && !document.hidden;   // is anybody looking 
 function rooms() {
   const T = S.calls, n = T.length; $('cam').textContent = drill ? 'Practice' : S.rehearsal ? 'Rehearsal' : 'Cam 05'; $('leave').hidden = !drill; rack();
   if (!n) { $('said').textContent = 'Here we go. Have your pencil ready.'; $('past').textContent = ''; if (!bell) { bell = 1; sound.ring(); } return; }
-  if (n === shown) return; const first = !shown, news = T.slice(shown), jump = first ? n > 1 : news.length > 2, x = T[n - 1], what = typeof x === 'string', all = roomsOf(T), here = what ? [] : [].concat(x); shown = n;
-  const wiped = jump ? null : news.filter(v => v[0] === 'C').map(v => +v[1]).pop(); settle(wiped); $('game').classList.toggle('last', T.includes('L')); hall.red = T.includes('L');
+  if (n === shown) return; const first = !shown, news = T.slice(shown), jump = first ? n > 1 : news.length > 2, x = T[n - 1], what = typeof x === 'string', all = roomsOf(T), here = what ? [] : [].concat(x), cut = T.lastIndexOf('B'), dark = cut >= 0 && n - 1 - cut <= DARK; shown = n;
+  settle(jump ? [] : news); $('game').classList.toggle('last', T.includes('L')); hall.red = T.includes('L'); if (dark !== hall.cut) { hall.power(dark, jump); $('game').classList.toggle('cut', dark); if (!dark && !jump) sound.happen('back'); }
   hall.show(all.map(name), jump, here.length || 1);
-  const before = all.slice(0, all.length - here.length), again = here.some(v => before.includes(v));
-  const [text, stamp] = what ? HAPPENS[x[0]](+x.slice(1)) : [here.map(name).join(' and ') + '. ' + (here.length > 1 ? PAIR[n % PAIR.length] : again ? AGAIN[n % AGAIN.length] : SAID[(n - 1) % SAID.length])];
+  const before = all.slice(0, all.length - here.length), again = here.some(v => before.includes(v)), of = a => a[n % a.length];
+  const [text, stamp] = what ? HAPPENS[x[0]](x) : [list(here.map(name)) + '. ' + (here.length > 2 ? of(THREE) : here.length > 1 ? of(PAIR) : again ? of(AGAIN) : SAID[(n - 1) % SAID.length])];
   $('said').textContent = text; $('said').classList.toggle('news', what);
-  $('past').replaceChildren(...(before.length ? [el('span', '', what ? 'Last rooms' : 'Before that'), ...before.slice(-PAST).reverse().map(v => el('b', '', name(v)))] : [el('span', '', 'The first room')]));
-  if (first && n > PAST + 1) note([...marks].some(m => m.size) ? 'There you are. Your circles are where you left them, but I only repeat the last four rooms, so check those first.' : 'You came in late, and ' + many(all.length, 'room') + ' have already gone by. They do come up again, so listen closely from here.');
-  if (!jump) news.slice(0, -1).filter(v => typeof v === 'string' && v !== 'W').forEach(v => note(HAPPENS[v[0]](+v.slice(1))[0]));   // two turns came in together: the first one still gets said
-  if (what && !jump) { if (stamp) flash(stamp); hall.happen(x[0], S.every); sound.happen(x[0]); if (seen()) buzz(x[0] === 'C' ? [60, 40, 60] : 40); }
+  $('past').replaceChildren(...(dark ? [el('span', '', 'No picture on this floor')] : before.length ? [el('span', '', what ? 'Last rooms' : 'Before that'), ...before.slice(-PAST).reverse().map(v => el('b', '', name(v)))] : [el('span', '', 'The first room')]));
+  if (first && n > PAST + 1) note([...marks].some(m => m.size) || S.sign ? 'There you are. Your circles are where you left them, but I only repeat the last four rooms, so check those first.' : 'You came in late, and ' + many(all.length, 'room') + ' have already gone by. They do come up again, so listen closely from here.' + (inHand() ? ' There\'s also a clearance pass at the bottom of your screen, and it opens any one room.' : ''));
+  if (!jump) news.slice(0, -1).filter(v => typeof v === 'string' && v !== 'W' && v !== 'N').forEach(v => note(HAPPENS[v[0]](v)[0]));   // two turns came in together: the first one still gets said
+  if (what && !jump) { if (stamp) flash(stamp); hall.happen(x[0], S.every, x[0] === 'U' ? name(+x.slice(1)) : ''); sound.happen(x[0]); if (seen()) buzz(x[0] === 'C' || x[0] === 'S' ? [60, 40, 60] : 40); }
   if (here.length && (!first || !jump)) { here.forEach((v, i) => sound.room(name(v)[0], i * 1.1)); if (seen()) buzz(30); }
   say(text); if (Date.now() < holdTo && $('hold').hidden) held('Hold still. You were in the middle of something.');
 }
@@ -297,12 +328,12 @@ const COUNT = { 40: 'Forty keys left', 20: 'Twenty keys left', 10: 'Ten keys lef
 function rack() {
   const box = $('rack'), of = Math.min(120, S.of), up = Math.ceil(S.left * of / Math.max(1, S.of)); if (box.children.length !== of) box.replaceChildren(...Array.from({ length: of }, () => el('i')));
   const was = left, k = was - S.left, show = was >= 0 && k > 0 && seen(); [...box.children].forEach((n, i) => { const off = i >= up; if (off && !n.classList.contains('off')) n.style.transitionDelay = show ? Math.min(1.4, (up + Math.round(k * of / S.of) - 1 - i) * .14) + 's' : '0s'; n.classList.toggle('off', off); });
-  if (S.left === was) return; left = S.left; $('keys').hidden = false; $('keys').classList.toggle('few', S.left <= 10); const b = $('left'); b.textContent = S.left; $('left-t').textContent = S.left === 1 ? 'key left' : 'keys left';
+  const were = going; going = Math.max(0, (S.going || 0) - (S.sign ? 1 : 0)); if (choice) choiceSay(); if (S.left === was) { if (was >= 0 && going > were && seen()) flash('Somebody\'s staying'); return; } left = S.left; $('keys').hidden = false; $('keys').classList.toggle('few', S.left <= 10); const b = $('left'); b.textContent = S.left; $('left-t').textContent = S.left === 1 ? 'key left' : 'keys left';
   if (!show) return; b.classList.remove('drop'); void b.offsetWidth; b.classList.add('drop');
-  const mark = Object.keys(COUNT).map(Number).sort((x, y) => x - y).find(m => S.left <= m && was > m && m < S.of); flash(mark === S.left ? COUNT[mark] : k === 1 ? 'Somebody got a key' : k + ' keys just went', true); if (mark === S.left) say(COUNT[mark]);
+  const mark = Object.keys(COUNT).map(Number).sort((x, y) => x - y).find(m => S.left <= m && was > m && m < S.of); flash(mark === S.left ? COUNT[mark] : k === 1 ? 'Somebody got a key' : k >= FLOOR_KEYS && going < were ? 'Somebody got three' : k + ' keys just went', true); if (mark === S.left) say(COUNT[mark]);
   hall.run(Math.min(3, k)); sound.taken(Math.min(3, k), mark === S.left); buzz([25, 50, 25]); const g = $('game'); g.classList.remove('hit'); void g.offsetWidth; g.classList.add('hit');
 }
-let flashes = [], flashT = 0; new ResizeObserver(() => $('game').style.setProperty('--cap', $('said').offsetHeight + 'px')).observe($('said'));
+let going = 0, flashes = [], flashT = 0; new ResizeObserver(() => { $('game').style.setProperty('--cap', $('said').offsetHeight + 'px'); hall.cap = $('hall').getBoundingClientRect().bottom - $('said').getBoundingClientRect().top; }).observe($('said'));
 /** One thing at a time gets stamped across the picture. If they pile up, only the newest waits */
 function flash(text, key) {
   if (document.hidden) return; if (flashT) { flashes = [[text, key]]; return; }
@@ -313,43 +344,77 @@ let noteT = 0;
 function note(t) { const n = $('note'); clearTimeout(noteT); n.textContent = t || ''; n.hidden = !t; if (t) noteT = setTimeout(() => { if (!miss) n.hidden = true; }, 14000); }
 
 /* ---------- calling it in ---------- */
-async function claim(i) {
+function callIn(i) {
+  const lack = missing(i); if (lack.length === 1 && inHand()) { skel = { i, n: stand[i].card[lack[0]] }; armed = false; keep(); sound.latch(); paintMarks(true); note('You were one room short, so I used your clearance pass on ' + name(skel.n) + '.'); }
   if (!full(i)) return hold(HOLD, 'You\'re not there yet. That plan still needs ' + many(togo(i), 'room') + ', so hold still for a second.');
-  calling = true; const mine = run, b = $('plans').children[i].querySelector('.call'), label = b.lastChild; b.setAttribute('aria-disabled', 'true'); label.textContent = 'Calling it in'; sound.dial(); say('Calling it in.');
-  let r = null; for (let k = 0; k < 8 && mine === run; k++) {   // asking twice is safe: the service gives one player one key
-    if (k) { label.textContent = 'Still ringing'; await wait(1200 + Math.random() * 1600); } r = await ask({ do: 'claim', t: TOKEN, card: i + 1 }); if (r && (r.ok || !['busy', 'server'].includes(r.code))) break;
+  if (!missing(i, stand[i], WHOLE).length) return claim(i, true);   // every room on it: that's the three
+  if (S.sign) return choose('one', i);
+  if (S.left <= FLOOR_KEYS) return claim(i); choose('pick', i);     // with the last few going, there's no time for the long way round
+}
+/* One key now, or the whole floor for three. The calls go on behind it, so it stays short, and it stays clear of the picture */
+let choice = null, back = null;
+function choose(what, i) {
+  if (!what && !choice) return; const box = $('choice'); choice = what ? { what, i } : null; box.hidden = !what; $('plans').inert = !!what; $('game').classList.toggle('choosing', !!what); if (!what) { if (back && back.isConnected && view === 'game') back.focus({ preventScroll: true }); back = null; return; }
+  back = document.activeElement; const rest = missing(i, stand[i], WHOLE).length, pick = what === 'pick';
+  $('choice-h').textContent = pick ? 'That\'s a whole ' + shape().name + '.' : 'Take one key?'; $('choice-p').textContent = pick ? 'Nothing\'s yours until you pick, and I\'m still reading out rooms.' : 'You\'ll have one key, and that\'s your game finished.';
+  $('one-t').textContent = pick ? 'Take my key' : 'Take one key'; $('one-p').textContent = pick ? 'You get one key, and that\'s your game finished.' : 'It gets you into room signups early.';
+  $('stay-t').textContent = pick ? 'Stay for three' : 'Keep going'; $('stay-p').textContent = pick ? 'Circle the other ' + many(rest, 'room') + ' on this plan and you get three keys, so two friends get in early with you. I\'ll put it under watch, and nobody can redact it or move it after that.' : 'You still need ' + many(missing(S.sign.card - 1, stand[S.sign.card - 1], WHOLE).length, 'room') + ' on floor plan ' + S.sign.card + ' for all three.';
+  choiceSay(); box.scrollTop = 0; $('choice-h').focus({ preventScroll: true }); sound.pencil();
+}
+function choiceSay() { const others = going; $('choice-n').textContent = (S.left === 1 ? 'There\'s only one key left.' : 'There are ' + S.left + ' keys left' + (others > 0 ? ', and ' + (others === 1 ? 'one other person is' : others + ' other people are') + ' staying for three.' : '.')) + (choice.what === 'pick' ? ' If you stay, you can still change your mind and take one, but only while there are some left.' : ''); }
+$('one').onclick = () => { const c = choice; if (!c || calling) return; choose(null); claim(c.i); };
+$('stay').onclick = () => { const c = choice; if (!c || calling) return; choose(null); if (c.what === 'pick') stay(c.i); };
+$('not').onclick = () => choose(null);
+$('choice').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); return choose(null); } if (e.key !== 'Tab') return; const all = [...$('choice').querySelectorAll('button')], a = document.activeElement, end = e.shiftKey ? all[0] : all[all.length - 1];
+  if (a === end || !all.includes(a)) { e.preventDefault(); (e.shiftKey ? all[all.length - 1] : all[0]).focus(); }
+});
+/** ask until somebody picks up. Asking twice is safe: the service gives the same answer to the same player */
+async function dial(i, o, busy) {
+  calling = true; const mine = run, b = $('plans').children[i].querySelector('.call'), label = b.lastChild; b.setAttribute('aria-disabled', 'true'); label.textContent = busy; sound.dial(); say(busy + '.');
+  let r = null; for (let k = 0; k < 8 && mine === run; k++) {
+    if (k) { label.textContent = 'Still ringing'; await wait(1200 + Math.random() * 1600); } r = await ask({ t: TOKEN, card: i + 1, ...o }); if (r && (r.ok || !['busy', 'server'].includes(r.code))) break;
   }
-  calling = false; if (mine !== run) return; b.removeAttribute('aria-disabled'); label.textContent = 'Call it in';
-  if (r && r.ok && r.won) { S = r; keep(); clearTimeout(timer); return finish(true); }
-  if (!r || ['busy', 'server', 'bad'].includes(r.code)) return note('Nobody picked up. Your circles are safe, so press Call it in again.');
-  if (r.code === 'over') { S = { ...r, ok: true }; return finish(false); }
-  if (r.code === 'token' || r.code === 'nowhere') return dead(r.code);
-  if (r.code === 'limit') return hold(Math.min(r.wait, 60000), 'You\'ve called too many times. Give the line a minute.');
-  again(0);   // this phone may have missed something, like a row that got wiped, so look again right away
-  hold(Math.min(r.wait || HOLD, HOLD), 'They checked, and that isn\'t the whole ' + shape().name + '. Hold still for a second.');
+  calling = false; if (mine !== run) return null; b.removeAttribute('aria-disabled'); label.textContent = 'Call it in';
+  if (r && r.ok) return r;
+  if (!r || ['busy', 'server', 'bad'].includes(r.code)) note('Nobody picked up. Your circles are safe, so press Call it in again.');
+  else if (r.code === 'over') { S = { ...r, ok: true }; finish(false); }
+  else if (r.code === 'token' || r.code === 'nowhere') dead(r.code);
+  else if (r.code === 'limit') hold(Math.min(r.wait, 60000), 'You\'ve called too many times. Give the line a minute.');
+  else { again(0); hold(Math.min(r.wait || HOLD, HOLD), 'They checked, and that isn\'t the whole ' + (o.all ? 'floor' : shape().name) + '. Hold still for a second.'); }   // this phone may have missed something, like a row that got redacted, so look again right away
+  return null;
+}
+async function claim(i, all) { const r = await dial(i, { do: 'claim', ...(all && { all: true }) }, 'Calling it in'); if (!r) return; S = r; if (!r.code) return stage(); keep(); clearTimeout(timer); finish(true); }
+async function stay(i) {
+  const r = await dial(i, { do: 'stay' }, 'Hanging the sign'); if (!r) return; S = r; if (r.code) return finish(true); if (!r.sign || r.phase !== 'live') return stage();
+  settle(); rooms(); sound.sign(); buzz([20, 60, 20]); flash('Under watch'); const p = r.sign.card; note('Floor plan ' + p + ' is under watch, so nobody can redact it or move it now. You need ' + many(togo(p - 1), 'more room') + ' for all three keys.');
 }
 
 /* ---------- how it ends ---------- */
 let done = '';
+const codes = () => S.codes || (S.code ? [S.code] : []);
 function finish(won) {
-  const all = S.openAll, open = all && all <= now(), as = game + won + open + (S.code || ''); if (view === 'end' && done === as) return; const from = view, played = from === 'game', was = hall.rooms.length ? hall.rooms : roomsOf(S.calls).map(name); done = as; opened = open; sleepy();
-  $('end-tag').textContent = drill ? 'Practice' : S.rehearsal ? 'Rehearsal' : won ? 'Room signups' : 'Line closed'; $('fob').hidden = !won; $('end-clock').hidden = true; $('end-l').textContent = won && !drill && !open && all ? 'Everybody else gets in when this runs out:' : ''; $('end').querySelector('.wrap').classList.toggle('won', won);
-  $('copy').hidden = !won || drill; $('desk').hidden = drill; $('desk').className = won ? 'btn ghost' : 'btn'; $('desk').textContent = !won && open ? 'Go to room signups' : 'Go to the front desk'; $('desk').href = '../go/?page=rooms'; $('again').hidden = !drill; $('back').hidden = !(drill && real);
+  const got = codes(), some = got.length > 1;
+  const all = S.openAll, open = all && all <= now(), as = game + won + open + codes().join(); if (view === 'end' && done === as) return; const from = view, played = from === 'game', was = hall.rooms.length ? hall.rooms : roomsOf(S.calls).map(name); done = as; opened = open; sleepy();
+  $('end-tag').textContent = drill ? 'Practice' : S.rehearsal ? 'Rehearsal' : won ? 'Room signups' : 'Line closed'; $('fobs').hidden = !won; $('fobs').dataset.n = got.length; $('end-clock').hidden = true; $('end-l').textContent = won && !drill && !open && all ? 'Everybody else gets in when this runs out:' : ''; $('end').querySelector('.wrap').classList.toggle('won', won);
+  $('copy').hidden = !won || drill; $('copy').textContent = copyText(); $('desk').hidden = drill; $('desk').className = won ? 'btn ghost' : 'btn'; $('desk').textContent = !won && open ? 'Go to room signups' : 'Go to the front desk'; $('desk').href = '../go/?page=rooms'; $('again').hidden = !drill; $('back').hidden = !(drill && real);
   if (won) {
-    $('end-h').textContent = drill ? 'That\'s how you do it.' : 'You got a key.'; $('code').textContent = S.code.slice(0, 4) + '\n' + S.code.slice(4);
-    $('end-p').textContent = drill ? 'In the real game, there\'s a code here that gets you into room signups early. This one doesn\'t open anything.' : open ? 'Room signups are open to everybody now, so you can walk straight in.' : 'Type this code at the front desk and you\'re into room signups before everybody else. It works once, for whoever uses it first, so keep it to yourself.';
-    $('end-s').textContent = drill ? '' : 'The front desk asks you to sign in, so use the Ateneo account you applied with. If you close this page, your link will always bring you back to this key.';
+    $('end-h').textContent = drill ? 'That\'s how you do it.' : some ? 'You got ' + (got.length === 2 ? 'two' : 'three') + ' keys.' : 'You got a key.';
+    $('fobs').replaceChildren(...got.map((c, i) => { const f = el('div', 'fob'), p = el('p'), o = el('output', '', c.slice(0, 4) + '\n' + c.slice(4)); o.setAttribute('aria-label', some ? 'Code ' + (i + 1) + ' of ' + got.length : 'Your code'); p.append(el('span', 'vt', some ? i ? 'For a friend' : 'For you' : 'Eyes on LEADS'), o, ...(some ? [] : [el('span', 'tiny', 'If found, leave it where it is')])); f.append(art('fob-art', '0 0 260 400'), p); return f; }));
+    $('end-p').textContent = drill ? some ? 'In the real game, there\'s a different code on each of these, one for you and two for friends. These don\'t open anything.' : 'In the real game, there\'s a code here that gets you into room signups early. This one doesn\'t open anything.' : open ? 'Room signups are open to everybody now, so you can walk straight in.' : some ? 'Keep one and send ' + (got.length === 2 ? 'the other' : 'each of the others') + ' to a friend who\'s coming to the Offsite too. Each code gets one person into room signups before everybody else, and it only works once.' + (got.length < FLOOR_KEYS ? ' It would have been three, but those were the last ones on the rack.' : '') : 'Type this code at the front desk and you\'re into room signups before everybody else. It works once, for whoever uses it first, so keep it to yourself.';
+    $('end-s').textContent = drill ? '' : 'The front desk asks ' + (some ? 'everybody to sign in, so each of you should use the Ateneo account you applied with. If you close this page, your link will always bring you back to these keys.' : 'you to sign in, so use the Ateneo account you applied with. If you close this page, your link will always bring you back to this key.');
   } else {
     $('end-h').textContent = drill ? 'Nobody called it in.' : S.left ? 'That was the last room.' : 'The keys are all gone.';
-    $('end-p').textContent = drill ? 'The other people on the line were faster this time. It\'s only practice, so go again.' : open ? 'Room signups are open to everybody now, and you don\'t need a key.' : all ? 'Room signups open to everybody on ' + when(all) + '. You won\'t need a key then, so come back and pick yours.' : 'Room signups open to everybody soon. We\'ll tell you when, and you won\'t need a key.'; $('end-s').textContent = drill ? '' : 'When you go, sign in with the Ateneo account you applied with.';
+    $('end-p').textContent = (!drill && S.sign && !open ? 'You stayed for three, and they ran out first. ' : '') + (drill ? 'The other people on the line were faster this time. It\'s only practice, so go again.' : open ? 'Room signups are open to everybody now, and you don\'t need a key.' : all ? 'Room signups open to everybody on ' + when(all) + '. You won\'t need a key then, so come back and pick yours.' : 'Room signups open to everybody soon. We\'ll tell you when, and you won\'t need a key.'); $('end-s').textContent = drill ? '' : 'When you go, sign in with the Ateneo account you applied with.';
   }
   hall2.reset(); hall2.show(was, true); go('end'); $('end').querySelector('.wrap').classList.toggle('come', played);
   if (won) hall2.open(); else hall2.lightsOut(); if (played) sound.once(won ? 'win' : 'over', won ? .85 : .7); else sound.music('lobby');
-  if (played && won) buzz([40, 60, 40, 60, 90]); say($('end-h').textContent + (won && !drill ? ' Your code is ' + S.code.split('').join(' ') + '.' : '')); clocks();
+  if (played && won) buzz([40, 60, 40, 60, 90]); say($('end-h').textContent + (won && !drill ? (some ? ' Your codes are ' : ' Your code is ') + list(got.map(c => c.split('').join(' '))) + '.' : '')); clocks();
 }
+const copyText = () => codes().length > 1 ? 'Copy the codes' : 'Copy the code';
 $('copy').onclick = async () => {
-  const b = $('copy'); let ok = false; try { await navigator.clipboard.writeText(S.code); ok = true; } catch (e) { const r = document.createRange(); r.selectNodeContents($('code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }   // some in-app browsers don't allow it: select it instead
-  b.textContent = ok ? 'Copied' : 'Hold the code to copy it'; say(b.textContent); setTimeout(() => { b.textContent = 'Copy the code'; }, 2600);
+  const b = $('copy'); let ok = false; try { await navigator.clipboard.writeText(codes().join('\n')); ok = true; } catch (e) { const r = document.createRange(); r.selectNodeContents($('fobs').querySelector('output')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }   // some in-app browsers don't allow it: select it instead
+  b.textContent = ok ? 'Copied' : 'Hold the code to copy it'; say(b.textContent); setTimeout(() => { b.textContent = copyText(); }, 2600);
 };
 function dead(why) {
   const D = { token: TOKEN ? ['This line isn\'t connected.', 'The link you used doesn\'t belong to a player. Check that you copied all of it, or open your own from the email we sent you or your card in the portal.'] : ['You need your own line.', 'Room Call works through a personal link. Yours is in the email we sent you, and on your card in the portal.'], nowhere: ['The phones aren\'t in yet.', 'Room Call hasn\'t been switched on. You can still see how it works with a practice round.'], lost: ['Nobody\'s picking up.', 'We can\'t reach the front desk from here. Check your connection and try the line again. Your circles are safe.'] }[why];
@@ -361,9 +426,9 @@ $('redo').onclick = () => { miss = 0; $('dead-p').textContent = 'Dialling again.
 let real = null, realFile = '', realCards = [], realScore = null;
 function drillStart() {
   if (!drill) { real = S; realFile = file; realCards = cards; realScore = score; } if (!sound.muted && !sound.on) { sound.set(true); chip(); }
-  run++; drill = true; ask = practice(); S = null; cards = []; game = ''; miss = 0; bell = 0; left = -1; done = ''; note(''); clearTimeout(timer); asking = false; beat().then(() => note('This is practice. It\'s a lot shorter than the real thing, and nothing here counts.'));
+  run++; drill = true; ask = practice(); S = null; cards = []; game = ''; miss = 0; bell = 0; left = -1; going = 0; done = ''; hall.cut = false; $('game').classList.remove('cut'); note(''); clearTimeout(timer); asking = false; beat().then(() => note('This is practice. It\'s a lot shorter than the real thing, and nothing here counts.'));
 }
-function drillStop() { run++; drill = false; ask = net; S = real; file = realFile; cards = realCards; score = realScore; game = ''; miss = 0; bell = 0; left = -1; done = ''; asking = false; clearTimeout(timer); if (S) { const s = S; S = null; take(s); beat(); } else if (TOKEN) beat(); else dead('token'); }
+function drillStop() { run++; drill = false; ask = net; S = real; file = realFile; cards = realCards; score = realScore; game = ''; miss = 0; bell = 0; left = -1; going = 0; done = ''; choose(null); hall.cut = false; $('game').classList.remove('cut'); asking = false; clearTimeout(timer); if (S) { const s = S; S = null; take(s); beat(); } else if (TOKEN) beat(); else dead('token'); }
 $('try').onclick = $('try2').onclick = $('again').onclick = () => { picked = true; drillStart(); }; $('leave').onclick = $('back').onclick = drillStop;
 
 /* ---------- the phone itself ---------- */

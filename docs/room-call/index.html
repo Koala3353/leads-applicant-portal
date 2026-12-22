@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Eyes on LEADS: Room Call. A live game of bingo down a hotel phone line; the first people to circle a whole key win a code for early room signups.
+<!-- Eyes on LEADS: Room Call. A live game of bingo down a hotel phone line. Circle a whole key and you get a code for early room signups; circle a whole floor plan and you get three.
      app.js = the page · corridor.js = the drawings · sound.js + sound/ = the sound · rules.js = what counts · practice.js = the practice round (never touches the server)
      room-call-api/ (repo root) = the service it talks to. Each player opens it with their own ?t=… link. -->
 <html lang="en">
@@ -89,20 +89,32 @@
         <div class="ticks"><dt class="sr">Marked</dt><dd><span class="tick on">Telephoned</span><span class="tick">Came to see you</span><span class="tick on">Will call again</span></dd></div>
       </dl>
       <div class="msg">
-        <p>When it starts, I'll read out a room every <span id="r-every">8 seconds</span>, for <span id="r-mins">45</span> minutes at most. If it's on one of your floor plans, circle it.</p>
-        <p>The shaded rooms on each plan make up a <span class="shape">key</span>. Once you've circled every shaded room on one of them, press <b>Call it in</b>. The first <span id="r-of">80</span> people who do each get a key.</p>
+        <p>When it starts, I'll read out a room every <span id="r-every">8 seconds</span>, for <span id="r-mins">an hour</span> at most. If it's on one of your floor plans, circle it.</p>
+        <p>The shaded rooms on each plan make up a <span class="shape">key</span>. Once you've circled every shaded room on one of them, press <b>Call it in</b> and you get a key. There are <span id="r-of">80 keys</span>, and I hang up when the last one's gone.</p>
         <p>Only circle rooms I've actually called. If you guess, or call in too early, you'll be holding still for three seconds.</p>
         <p>I only repeat the last four rooms, but they do come up again later on. If you lose the line, open this link again, and everything you circled will still be there.</p>
       </div>
       <p class="pen">don't be late</p>
     </article>
     <p class="acts"><button id="try" class="btn" type="button">Try a practice round</button></p>
-    <h3>It's a busy floor</h3>
+    <h3>One key or three</h3>
+    <div class="offer">
+      <article><svg class="mini" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5 5h18v18h-18z"/><path d="M23 5h18v18h-18z" class="w"/><path d="M41 5h18v18h-18z" class="w"/><path d="M59 5h18v18h-18z" class="w"/><path d="M77 5h18v18h-18z"/><path d="M5 23h18v18h-18z"/><path d="M23 23h18v18h-18z" class="w"/><path d="M41 23h18v18h-18z"/><path d="M59 23h18v18h-18z" class="w"/><path d="M77 23h18v18h-18z"/><path d="M5 41h18v18h-18z"/><path d="M23 41h18v18h-18z" class="w"/><path d="M41 41h18v18h-18z" class="f"/><path d="M59 41h18v18h-18z" class="w"/><path d="M77 41h18v18h-18z"/><path d="M5 59h18v18h-18z"/><path d="M23 59h18v18h-18z"/><path d="M41 59h18v18h-18z" class="w"/><path d="M59 59h18v18h-18z"/><path d="M77 59h18v18h-18z"/><path d="M5 77h18v18h-18z"/><path d="M23 77h18v18h-18z"/><path d="M41 77h18v18h-18z" class="w"/><path d="M59 77h18v18h-18z" class="w"/><path d="M77 77h18v18h-18z"/><path class="o" d="M5 5h90v90H5z"/></svg><div><h4>Take one</h4><p>Circle every shaded room on one of your floor plans, call it in and take your key. It gets you into room signups early, and that's your game finished.</p></div></article>
+      <article><svg class="mini" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5 5h18v18h-18z" class="w"/><path d="M23 5h18v18h-18z" class="w"/><path d="M41 5h18v18h-18z" class="w"/><path d="M59 5h18v18h-18z" class="w"/><path d="M77 5h18v18h-18z" class="w"/><path d="M5 23h18v18h-18z" class="w"/><path d="M23 23h18v18h-18z" class="w"/><path d="M41 23h18v18h-18z" class="w"/><path d="M59 23h18v18h-18z" class="w"/><path d="M77 23h18v18h-18z" class="w"/><path d="M5 41h18v18h-18z" class="w"/><path d="M23 41h18v18h-18z" class="w"/><path d="M41 41h18v18h-18z" class="f"/><path d="M59 41h18v18h-18z" class="w"/><path d="M77 41h18v18h-18z" class="w"/><path d="M5 59h18v18h-18z" class="w"/><path d="M23 59h18v18h-18z" class="w"/><path d="M41 59h18v18h-18z" class="w"/><path d="M59 59h18v18h-18z" class="w"/><path d="M77 59h18v18h-18z" class="w"/><path d="M5 77h18v18h-18z" class="w"/><path d="M23 77h18v18h-18z" class="w"/><path d="M41 77h18v18h-18z" class="w"/><path d="M59 77h18v18h-18z" class="w"/><path d="M77 77h18v18h-18z" class="w"/><path class="o" d="M5 5h90v90H5z"/><use href="#watch" transform="translate(66 -6) rotate(7 15 26) scale(.5)"/></svg><div><h4>Stay for three</h4><p>Or tell me you're staying when you call it in. I'll put that plan under watch, and nobody can redact it or move it after that. Circle every other room on it and you get three keys, so two friends get in early with you.</p></div></article>
+    </div>
+    <p class="dim">You can change your mind and take one key, but only while there are some left. If they run out before you finish the floor, you leave with nothing.</p>
+    <h3>Oversight has this floor</h3>
+    <p class="dim">The hotel answers to Oversight. They keep the record of who's been called, and they change it when it suits them. I can't tell you when any of this will happen, but some of it helps you.</p>
     <ul class="happen">
-      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 9h22v21H7zM7 16h22M7 23h22M29 12h5M10 9V6h7v3M19 9V5h7v4"/><circle cx="11" cy="34" r="2.6"/><circle cx="25" cy="34" r="2.6"/></svg><p><b>Housekeeping.</b> They wipe a whole row on everybody's plans, and those rooms have to be called again. You'll hear the trolley first, so call it in if you can.</p></li>
-      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 35V5h22v30M9 5l14 5v30L9 35M19 23v2M4 35h32"/></svg><p><b>An open door.</b> Somebody forgot to lock up. One of the shaded rooms is yours without being called.</p></li>
-      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 10c12 0 22 20 34 20M3 30c12 0 22-20 34-20M31 5l6 5-6 5M31 25l6 5-6 5"/></svg><p><b>Crossed lines.</b> I'll be hearing two rooms at a time for a while.</p></li>
-      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 29h24c-3-3-3-6-3-11 0-6-4-10-9-10s-9 4-9 10c0 5 0 8-3 11zM17 33a3 3 0 0 0 6 0M20 8V4"/></svg><p><b>Last call.</b> It's two rooms at a time until the end, and housekeeping goes home.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 5h26v30H7zM12 11h16M12 30h16"/><path d="M11 16h18v8H11z" fill="currentColor"/></svg><p><b>A redaction.</b> They black out a whole row on everybody's plans, and those rooms have to be called again. You'll hear their cart first, so call it in if you can.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 35V5h22v30M9 5l14 5v30L9 35M19 23v2M4 35h32"/></svg><p><b>An oversight.</b> Even they miss things. One of the shaded rooms gets left open, and it's yours without being called.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 5h19v13H3zM12 18v4M8 22h9M18 23h19v11H18zM27 34v3M23 37h9"/></svg><p><b>Two feeds.</b> They'll have two monitors running, so I'll be reading out two rooms at a time for a while.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9h22v26H9zM16 5h8v7h-8zM14 17h7v8h-7zM14 30h12M25 19h2M25 23h2"/></svg><p><b>Clearance.</b> It comes once a night, and everybody gets a pass. Use it on any one room, even if I haven't called it. You can take it back and use it somewhere else.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34V13h8v21M16 34V6h8v28M28 34V13h8v21M2 34h36M21 20v2"/></svg><p><b>A report.</b> Somebody tells on their neighbour. They check that room and the ones on both sides, so I'll read out three in a row.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 9h28M6 20h28M6 31h17M4 25l32-10"/></svg><p><b>A correction.</b> Sometimes a room turns out never to have been called. If you circled it, your circle goes too, until I call it again.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 9h30v8H5zM5 24h30v8H5zM13 17v7M10 21l3 3 3-3M27 24v-7M24 20l3-3 3 3"/></svg><p><b>A reassignment.</b> Two rows trade places. Your circles move with them, so check whether they're still in the shaded part.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h30v20H5zM20 28v6M13 34h14M6 33L34 4"/></svg><p><b>A lost signal.</b> The picture goes, and you can't see the last four rooms until it's back. I'll still be reading them out, so listen closely.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M29 25A13 13 0 1 1 17 6a10 10 0 0 0 12 19zM29 7v6M26 10h6"/></svg><p><b>Curfew.</b> It's two rooms at a time until the end, and nothing gets taken away from you any more.</p></li>
     </ul>
     <h3 id="plans-h">Your floor plans</h3>
     <p id="plans-p" class="dim"></p>
@@ -128,6 +140,19 @@
     <div id="plans" class="plans"></div>
     <p class="acts"><button id="leave" class="btn ghost" type="button" hidden>Leave the practice round</button></p>
   </div>
+  <button id="skel" class="skelbar" type="button" aria-pressed="false" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9h22v26H9zM16 5h8v7h-8zM14 17h7v8h-7zM14 30h12M25 19h2M25 23h2"/></svg><span id="skel-t">Use your clearance pass</span></button>
+  <div id="choice" class="choice" role="dialog" aria-modal="true" aria-labelledby="choice-h" aria-describedby="choice-p" hidden>
+    <div>
+      <h3 id="choice-h" tabindex="-1"></h3>
+      <p id="choice-p"></p>
+      <div class="picks">
+        <button id="one" type="button"><svg viewBox="0 0 60 104" aria-hidden="true" focusable="false"><use href="#onekey"/></svg><b id="one-t"></b><span id="one-p"></span></button>
+        <button id="stay" type="button"><svg viewBox="0 0 60 104" aria-hidden="true" focusable="false"><use href="#watch"/></svg><b id="stay-t"></b><span id="stay-p"></span></button>
+      </div>
+      <p id="choice-n"></p>
+      <button id="not" type="button">Not yet</button>
+    </div>
+  </div>
   <div id="hold" class="hold" hidden><p id="hold-t"></p><div aria-hidden="true"><i id="hold-b"></i></div></div>
 </section>
 
@@ -136,10 +161,7 @@
   <div class="wrap">
     <p class="vt"><span class="rec" aria-hidden="true"></span><span id="end-tag"></span></p>
     <h2 id="end-h" tabindex="-1"></h2>
-    <div id="fob" class="fob" hidden>
-      <svg viewBox="0 0 260 400" aria-hidden="true" focusable="false"><use href="#fob-art"/></svg>
-      <p><span class="vt">Eyes on LEADS</span><output id="code" aria-label="Your code"></output><span class="tiny">If found, leave it where it is</span></p>
-    </div>
+    <div id="fobs" class="fobs" hidden></div>
     <p id="end-p" class="said"></p>
     <p id="end-l" class="dim"></p>
     <div id="end-clock" class="flip" role="timer" aria-live="off" hidden></div>
@@ -167,6 +189,8 @@
     <path d="M130 62c5 0 8 3 11 8l94 146c5 8 5 16 0 24l-94 138c-3 5-6 8-11 8s-8-3-11-8L25 240c-5-8-5-16 0-24L119 70c3-5 6-8 11-8z" fill="none" stroke="#e9e6dc" stroke-width="2.5"/>
     <circle cx="130" cy="80" r="9" fill="#070707" stroke="#c9c5b6" stroke-width="3"/>
   </g>
+  <g id="watch"><path d="M9 2h42a7 7 0 0 1 7 7v86a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V9a7 7 0 0 1 7-7zM30 11a13 13 0 1 0 0 26 13 13 0 0 0 0-26z" fill="#b80000" fill-rule="evenodd"/><path d="M10 6h40a4 4 0 0 1 4 4v84a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z" fill="none" stroke="#e9e6dc" stroke-width="1.4"/><g fill="#fff" font-family="Anton,Impact,sans-serif" font-size="15" text-anchor="middle"><text x="30" y="54">UNDER</text><text x="30" y="70">WATCH</text></g><use href="#cctv" transform="translate(18 72) scale(.82)" color="#fff"/></g>
+  <g id="onekey" fill="none" stroke="currentColor" stroke-width="7"><circle cx="30" cy="24" r="16"/><path d="M30 40v58M30 72h15v12M30 94h18"/></g>
   <g id="cctv"><path d="M3 12l17-7 4 9-17 7z" fill="currentColor"/><path d="M22 9l5-2 2 5-5 2z" fill="currentColor"/><path d="M12 19v5H5M5 20v8" fill="none" stroke="currentColor" stroke-width="2.6"/></g>
 </defs></svg>
 <p id="live" class="sr" aria-live="polite"></p>
