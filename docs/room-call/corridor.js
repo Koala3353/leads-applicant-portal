@@ -1,0 +1,142 @@
+/* The hotel, drawn live and printed in the film's halftone: greys go in, ink dots come out. Two sets:
+     bedside()  the phone that rings on the first screen (behind it, the hall from the film)
+     Hall       the fifth floor: the camera tracks along a wall of doors, and stops where the latest room was called
+   Everything here is decoration. The page says the same things in real text. Without WebGL it is drawn in plain greys. */
+const PAPER = '#e9e6dc', INK = '#070707', RED = '#e50000';
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sp = (t, a, b) => clamp((t - a) / (b - a)), es = x => x * x * (3 - 2 * x), lerp = (a, b, k) => a + (b - a) * k;
+const grey = (v, a = 1) => { const k = Math.round(255 * clamp(v)); return `rgba(${k},${k},${k},${a})`; };
+const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // the same door always looks the same
+
+/* ---------- the printer ---------- */
+class Print {
+  constructor(canvas, cell) { this.canvas = canvas; this.out = canvas.getContext('2d'); this.cell = cell; this.src = document.createElement('canvas'); this.g = this.src.getContext('2d'); this.W = this.H = 0; this.start(); }
+  start() {
+    const c = this.glc = document.createElement('canvas'), gl = this.gl = c.getContext('webgl', { preserveDrawingBuffer: true, antialias: false }); if (!gl) return;
+    c.addEventListener('webglcontextlost', () => { this.gl = null; });
+    const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform sampler2D g;uniform vec2 R;uniform float cell;
+      void main(){vec2 q=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float a=texture2D(g,q/R).r;vec2 u=vec2(q.x+q.y,q.y-q.x)*.70710678*6.2831853/cell;
+        float th=.5+.25*(cos(u.x)+cos(u.y)),d=clamp((a*1.06-.03-(1.-th))*(cell*.42)+.5,0.,1.);gl_FragColor=vec4(mix(vec3(.0275),vec3(.914,.902,.863),d),1.);}`));
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.gl = null; return; }
+    gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const at = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    this.uR = gl.getUniformLocation(p, 'R'); this.uCell = gl.getUniformLocation(p, 'cell');
+  }
+  /** true when there is something to draw on. Keeps the bitmap the size of the box on screen. */
+  fit() {
+    const b = this.canvas.getBoundingClientRect(), k = this.k = Math.min(devicePixelRatio || 1, 2), W = Math.round(b.width * k), H = Math.round(b.height * k); if (!W || !H) return false;
+    if (W !== this.W || H !== this.H) {
+      this.W = W; this.H = H; for (const c of [this.canvas, this.src, this.glc]) { c.width = W; c.height = H; }
+      if (this.gl) { this.gl.viewport(0, 0, W, H); this.gl.uniform2f(this.uR, W, H); this.gl.uniform1f(this.uCell, this.cell * k); }
+    }
+    return true;
+  }
+  press() {
+    const gl = this.gl; if (gl) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.src); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    this.out.drawImage(gl ? this.glc : this.src, 0, 0); return this.out;
+  }
+}
+/* one loop for a scene: draw(seconds) at `fps` while it is on screen, once if the person asked for less motion */
+class Scene {
+  constructor(canvas, cell) { this.P = new Print(canvas, cell); this.fps = 12; this.on = false; this.t0 = performance.now(); this.last = 0; this.tick = this.tick.bind(this); this.redo = () => { if (this.on) this.paint(); }; }
+  play() { if (this.on) return; this.on = true; addEventListener('resize', this.redo); this.raf = requestAnimationFrame(this.tick); this.paint(); }
+  stop() { this.on = false; cancelAnimationFrame(this.raf); removeEventListener('resize', this.redo); }
+  get now() { return (performance.now() - this.t0) / 1000; }
+  tick(ms) { if (!this.on) return; if (!calm.matches || this.busy) { if (ms - this.last > 1000 / this.fps - 4) { this.last = ms; this.paint(); } } this.raf = requestAnimationFrame(this.tick); }
+  paint() { if (this.P.fit()) this.draw(this.now); }
+}
+const box = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+const down = (g, y0, y1, ...s) => { const q = g.createLinearGradient(0, y0, 0, y1); s.forEach(([k, v]) => q.addColorStop(k, grey(v))); return q; };
+const across = (g, x0, x1, ...s) => { const q = g.createLinearGradient(x0, 0, x1, 0); s.forEach(([k, v, a]) => q.addColorStop(k, grey(v, a))); return q; };
+const glow = (g, x, y, r, v, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, grey(v, a)); q.addColorStop(.35, grey(v, a * .45)); q.addColorStop(1, grey(v, 0)); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
+
+/* ---------- the phone by the bed ---------- */
+/* a push-button hotel phone, seen from the front. Centre of its foot at 0,0; one unit = its width. shake = the bell, lift = the handset in somebody's hand */
+function phone(g, shake, lift) {
+  g.fillStyle = 'rgba(0,0,0,.75)'; g.beginPath(); g.ellipse(0, .012, .58, .045, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(-.47, -.02); g.quadraticCurveTo(-.48, .01, -.44, .012); g.lineTo(.44, .012); g.quadraticCurveTo(.48, .01, .47, -.02); g.lineTo(.355, -.45); g.quadraticCurveTo(.345, -.5, .3, -.5); g.lineTo(-.3, -.5); g.quadraticCurveTo(-.345, -.5, -.355, -.45); g.closePath();
+  g.fillStyle = down(g, -.5, .012, [0, .82], [.12, .56], [.8, .4], [.93, .28], [1, .12]); g.fill(); g.fillStyle = across(g, -.48, .48, [0, 0, .55], [.18, 0, 0], [.7, 0, .05], [1, 0, .7]); g.fill();
+  g.strokeStyle = grey(.85, .7); g.lineWidth = .006; g.beginPath(); g.moveTo(-.3, -.495); g.lineTo(.3, -.495); g.stroke();
+  box(g, -.18, -.415, .36, .36, .02); g.fillStyle = grey(.05); g.fill();                       // the keys
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { const x = -.158 + c * .112, y = -.395 + r * .085; box(g, x, y + .008, .092, .062, .012); g.fillStyle = grey(.24); g.fill(); box(g, x, y, .092, .06, .012); g.fillStyle = down(g, y, y + .06, [0, 1], [1, .72]); g.fill(); }
+  box(g, -.345, -.2, .12, .1, .008); g.fillStyle = grey(.92); g.fill(); g.fillStyle = grey(.1); for (let i = 0; i < 3; i++) g.fillRect(-.33, -.177 + i * .024, [.09, .07, .05][i], .008);   // the card with the numbers on it
+  box(g, .245, -.395, .06, .032, .012); g.fillStyle = grey(0); g.fill();                        // the message lamp's hole (the lamp is red, so it goes on after printing)
+  for (const s of [-1, 1]) { box(g, s * .235 - .06, -.56, .12, .075, .02); g.fillStyle = down(g, -.56, -.485, [0, .55], [1, .16]); g.fill(); }
+  // the cord: a coil from the left of the handset to the foot of the phone
+  const hx = -.42, hy = -.6 - lift, coil = (w, v) => { g.strokeStyle = grey(v); g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 260; i++) { const k = i / 260, u = 1 - k, x = u * u * u * hx + 3 * u * u * k * (-.72) + 3 * u * k * k * (-.74) + k * k * k * (-.45), y = u * u * u * (hy + .1) + 3 * u * u * k * (hy + .42 + lift * .4) + 3 * u * k * k * .02 + k * k * k * (-.05), a = k * 6.283 * 21, b = .021 * Math.min(1, k * 8, u * 8); i ? g.lineTo(x + Math.cos(a) * b, y + Math.sin(a) * b) : g.moveTo(x, y); } g.stroke(); };
+  g.lineJoin = 'round'; coil(.024, .02); coil(.011, .62);
+  g.save(); g.translate(shake * .01, -.6 - lift - Math.abs(shake) * .012); g.rotate(shake * .022 - Math.min(lift, 1) * .16);   // the handset
+  g.beginPath(); g.moveTo(-.52, .085); g.quadraticCurveTo(-.53, -.06, -.42, -.082); g.quadraticCurveTo(0, -.13, .42, -.082); g.quadraticCurveTo(.53, -.06, .52, .085); g.quadraticCurveTo(.41, .118, .3, .085); g.quadraticCurveTo(.3, .03, .235, .016); g.quadraticCurveTo(0, -.018, -.235, .016); g.quadraticCurveTo(-.3, .03, -.3, .085); g.quadraticCurveTo(-.41, .118, -.52, .085); g.closePath();
+  g.fillStyle = down(g, -.12, .11, [0, 1], [.22, .82], [.6, .46], [1, .12]); g.fill(); g.fillStyle = across(g, -.53, .53, [0, 0, .5], [.2, 0, 0], [.75, 0, 0], [1, 0, .65]); g.fill();
+  g.strokeStyle = grey(1, .8); g.lineWidth = .008; g.beginPath(); g.moveTo(-.4, -.07); g.quadraticCurveTo(0, -.116, .36, -.076); g.stroke(); g.restore();
+}
+/* the ring: two short bursts, then quiet. The page's bell follows the same clock, so ear and eye agree */
+export const RING = { every: 4.2, bursts: [[0, .85], [1.15, 2]] };
+const ringing = t => { const k = t % RING.every; return RING.bursts.some(b => k >= b[0] && k < b[1]); };
+export class Bedside extends Scene {
+  constructor(canvas) { super(canvas, 3.7); this.fps = 30; this.hall = new Image(); this.hall.onload = this.redo; this.hall.src = '../write/film/hall.jpg'; this.up = 0; }
+  answer() { this.up = performance.now(); this.busy = 1; }
+  draw(t) {
+    const { g, W, H, k } = this.P, wide = W > H * 1.05, lift = this.up ? (performance.now() - this.up) / 1000 : 0, still = calm.matches, ring = !this.up && !still && ringing(t);
+    const flick = still ? 1 : clamp(.93 + .07 * Math.sin(t * 9) - (rnd(Math.floor(t * 11)) > .955 ? .4 : 0));
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const im = this.hall, top = wide ? 0 : -H * .02, ih = wide ? H * 1.25 : H * .78, iw = ih * 2 / 3, ix = wide ? W * .7 - iw / 2 : (W - iw * 1.0) / 2, s = Math.max(1, wide ? W * .62 / iw : W / iw);
+    if (im.complete && im.naturalWidth) g.drawImage(im, ix - iw * (s - 1) / 2, top - (wide ? H * .16 : 0), iw * s, ih * s);
+    g.fillStyle = grey(0, 1 - .62 * flick); g.fillRect(0, 0, W, H);
+    const w = wide ? Math.min(W * .36, H * .62) : Math.min(W * .74, H * .4), px = wide ? W * .7 : W * .53, py = wide ? H * .82 : H * .5;
+    g.fillStyle = down(g, py - w * .07, H, [0, .34], [.02, .2], [.3, .05], [1, 0]); g.fillRect(0, py - w * .055, W, H); g.fillStyle = grey(.8, .7); g.fillRect(0, py - w * .055, W, Math.max(1, k));   // the table
+    glow(g, px, py - w * .34, w * .82, 0, .95); g.fillStyle = down(g, py - w * .02, py + w * .3, [0, ring ? .3 : .22], [1, 0]); g.beginPath(); g.ellipse(px, py + w * .05, w * .72, w * .1, 0, 0, 7); g.fill();   // the dark behind it, and its light on the table
+    g.save(); g.translate(px, py); g.scale(w, w); phone(g, ring ? Math.sin(t * 62) : 0, es(sp(lift, 0, .8)) * 1.7); g.restore();
+    const o = this.P.press(), lit = this.up ? 0 : still ? 1 : ring || t % 1.4 < .7 ? 1 : .15, lx = px + w * .275, ly = py - w * .379;
+    if (lit > .2) { const q = o.createRadialGradient(lx, ly, 0, lx, ly, w * .2); q.addColorStop(0, 'rgba(229,0,0,.75)'); q.addColorStop(1, 'rgba(229,0,0,0)'); o.fillStyle = q; o.fillRect(lx - w * .2, ly - w * .2, w * .4, w * .4); }
+    o.fillStyle = lit > .2 ? RED : '#4a0b0b'; box(o, lx - w * .026, ly - w * .012, w * .052, w * .024, w * .01); o.fill();
+  }
+}
+
+/* ---------- the fifth floor ---------- */
+export class Hall extends Scene {
+  constructor(canvas) { super(canvas, 3.4); this.rooms = []; this.cam = this.from = this.to = 0; this.moved = -9; this.fps = 12; this.opened = 0; this.dark = 0; this.feet = -99; }
+  /** every room called so far, newest last: ["L7", "S61", …] */
+  show(rooms, jump) {
+    const n = rooms.length, was = this.rooms.length; this.rooms = rooms.slice(); if (n === was) return;
+    this.from = jump || calm.matches ? n - 1 : this.cam; this.to = n - 1; this.moved = this.now; this.busy = 1; if (jump || calm.matches || n < was) { this.cam = this.to; this.moved = -9; }
+    if (n % 4 === 3 && !jump) this.feet = this.now + 4.5;   // now and then, somebody is standing on the other side of the door
+    this.paint();
+  }
+  open() { this.opened = this.now; this.busy = 1; this.fps = 30; }          // the door they won
+  lightsOut() { this.dark = this.now; this.busy = 1; this.fps = 30; }
+  reset() { this.rooms = []; this.cam = this.from = this.to = 0; this.opened = this.dark = 0; this.feet = -99; }
+  draw(t) {
+    const { g, W, H, k } = this.P, still = calm.matches, move = sp(t - this.moved, 0, 1.5); this.cam = lerp(this.from, this.to, es(move)); this.fps = move < 1 || this.opened || this.dark ? 30 : 12; if (move >= 1 && !this.opened && !this.dark) this.busy = 0;
+    const tall = H > W * .9, dh = tall ? H * .5 : H * .8, dw = dh * (tall ? .5 : .52), fl = tall ? H * .72 : H * .93, pitch = Math.max(dw * 2.5, tall ? W * .92 : dw * 2.5), X = i => W / 2 + (i - this.cam) * pitch, first = Math.floor(this.cam - W / pitch / 2 - 1), last = Math.ceil(this.cam + W / pitch / 2 + 1);
+    const o = this.opened ? still ? 1 : es(sp(t - this.opened, .15, 1.5)) : 0, out = i => this.dark ? 1 - (still ? 1 : sp(t - this.dark, .5 + Math.abs(i - this.cam) * -.35 + 1.4, 1.5 + Math.abs(i - this.cam) * -.35 + 1.4)) : 1;
+    g.fillStyle = down(g, 0, fl, [0, .03], [.4, .13], [1, .09]); g.fillRect(0, 0, W, fl); g.fillStyle = down(g, fl, H, [0, .12], [1, .02]); g.fillRect(0, fl, W, H - fl);
+    for (let x = -((this.cam * pitch) % (dw * .14)) - dw; x < W + dw; x += dw * .14) { g.fillStyle = grey(.0, .28); g.fillRect(x, 0, dw * .05, fl); }   // striped wallpaper
+    for (let i = first; i <= last; i++) {
+      const x = X(i), here = Math.abs(i - this.cam) < .5, called = i >= 0 && i < this.rooms.length, newest = i === this.rooms.length - 1, up = fl - dh;
+      const on = (newest ? es(sp(t - this.moved, .9, 1.3)) || (this.moved < 0 ? 1 : 0) : called ? .34 : .16) * out(i) * (still ? 1 : 1 - (rnd(i * 7 + Math.floor(t * 12)) > .93 ? .28 : 0) - .04 * Math.sin(t * 7 + i));
+      glow(g, x, up - dh * .1, dh * .95, 1, .62 * on); g.fillStyle = grey(1, .16 * on); g.beginPath(); g.moveTo(x - dw * .2, up - dh * .06); g.lineTo(x + dw * .2, up - dh * .06); g.lineTo(x + dw * 1.0, H); g.lineTo(x - dw * 1.0, H); g.fill();
+      box(g, x - dw * .16, up - dh * .13, dw * .32, dh * .055, dh * .02); g.fillStyle = grey(.2 + .8 * on); g.fill();                 // the lamp over the door
+      g.fillStyle = grey(.02); g.fillRect(x - dw * .6, up - dw * .1, dw * 1.2, dh + dw * .1); g.fillStyle = grey(.18 + .34 * on); g.fillRect(x - dw * .56, up - dw * .06, dw * 1.12, dh + dw * .06); g.fillStyle = grey(0); g.fillRect(x - dw * .5, up, dw, dh);
+      const mine = here && newest ? o : 0; if (mine) { g.fillStyle = grey(1, mine); g.fillRect(x - dw * .5, up, dw, dh); glow(g, x, up + dh * .5, dh * 2.2, 1, .85 * mine); }
+      const leaf = dw * (1 - mine * .86), v = .1 + .5 * on, L = x - dw * .5;                                                     // the door itself; it opens away from the camera, hinged on the left
+      g.fillStyle = across(g, L, L + leaf, [0, v * .75], [.5, v], [1, v * .8]); g.fillRect(L + dw * .012, up + dw * .012, leaf - dw * .024, dh - dw * .02);
+      for (const [a, b] of [[.05, .37], [.47, .94]]) for (const [m, h] of [[.13, .57], [.61, .87]].slice(0, 1).concat([])) { const px = L + leaf * m, pw = leaf * .74, py = up + dh * a, ph = dh * (b - a); g.fillStyle = grey(v * .45); g.fillRect(px, py, pw, ph); g.fillStyle = grey(v * 1.25); g.fillRect(px + leaf * .03, py + leaf * .035, pw - leaf * .045, ph - leaf * .05); g.fillStyle = grey(v * .86); g.fillRect(px + leaf * .045, py + leaf * .05, pw - leaf * .09, ph - leaf * .1); }
+      g.fillStyle = grey(.05); g.beginPath(); g.arc(L + leaf * .9, up + dh * .54, dw * .055, 0, 7); g.fill(); g.fillStyle = grey(.4 + .6 * on); g.beginPath(); g.arc(L + leaf * .89, up + dh * .535, dw * .035, 0, 7); g.fill();
+      if (called && out(i) > .3 && !mine) {                                                                                     // the strip of light under it, and whoever is in the way
+        const gap = Math.max(2 * k, dh * .02); g.fillStyle = grey(1, .9 * Math.max(on, .3)); g.fillRect(x - dw * .47, fl - gap, dw * .94, gap); g.fillStyle = grey(1, .1 * on); g.fillRect(x - dw * .5, fl, dw, H - fl);
+        if (newest && !still) { const f = t - this.feet, w = sp(f, 0, .5) * (1 - sp(f, 5.4, 6.4)); if (w > 0) { const sx = x + dw * (.08 + .5 * es(sp(f, 4.4, 6))); g.fillStyle = grey(0, w); g.fillRect(sx - dw * .19, fl - gap, dw * .13, gap); g.fillRect(sx + dw * .05, fl - gap, dw * .13, gap); } }
+      }
+    }
+    g.fillStyle = grey(.01); g.fillRect(0, fl, W, Math.max(1, dh * .012));
+    const c = this.P.press();
+    for (let i = Math.max(0, first, this.rooms.length - 5); i <= Math.min(last, this.rooms.length - 1); i++) {                                          // the number plates (this room and the four before it), on top of the print so they stay sharp
+      const x = X(i), newest = i === this.rooms.length - 1, s = newest && this.moved > 0 ? es(sp(t - this.moved, .85, 1.15)) : 1, a = s * out(i) * (newest ? 1 - o : 1); if (a <= 0) continue;
+      const pw = dw * (tall ? .74 : .94), ph = pw * .6, py = fl - dh * .75; c.globalAlpha = a; c.fillStyle = INK; c.fillRect(x - pw / 2 - 3 * k, py - ph / 2 - 3 * k, pw + 6 * k, ph + 6 * k); c.fillStyle = newest ? PAPER : '#8d897d'; c.fillRect(x - pw / 2, py - ph / 2, pw, ph);
+      c.fillStyle = INK; c.font = `400 ${ph * .8}px Anton, Impact, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(this.rooms[i], x, py + ph * .06, pw * .92); c.globalAlpha = 1;
+    }
+  }
+}

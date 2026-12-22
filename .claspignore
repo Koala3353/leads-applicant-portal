@@ -5,3 +5,5 @@ docs/**
 .preview/**
 # separate public project for docs/write (its own .clasp.json); never part of the portal
 write-api/**
+# the bingo game's service (docs/room-call), another separate project
+room-call-api/**

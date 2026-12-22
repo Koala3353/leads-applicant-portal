@@ -371,6 +371,37 @@ const BRAND = {
     findingLabel: 'Finding',
     exhibit: 'Exhibit A // CAM 03'
   },
+  /* ---------- the front desk, ?page=rooms (Rooms.html, RoomsApi.gs). {when} = Manila date and time ---------- */
+  rooms: {
+    file: 'FRONT_DESK.EXE', eyebrow: 'Room signups', title: 'The front desk',
+    lead: 'This is where you pick your room for the Offsite. A few people get in early with a key from Room Call, and the desk opens to everybody after that.',
+    codeTitle: 'Got a key?', codeText: 'Type the code from your key tag and hand it over. It only works once, so use it yourself.',
+    codeLabel: 'The 8 characters on your key tag', hand: 'Hand it over', handing: 'Checking the book',
+    waitTitle: 'No key?', waitText: 'You don\'t need one if you can wait. The desk opens to everybody on {when}.', waitTba: 'You don\'t need one if you can wait. The core team hasn\'t set the opening time yet, and it will show up here when they do.',
+    short: 'A code has 8 characters, and this one is missing some.',
+    unknown: 'That code isn\'t one of ours. Check it against your key tag and try again.',
+    busy: 'There\'s a line at the desk. Your code is fine, so hand it over again in a moment.',
+    slow: 'That\'s a lot of codes in a row. Give it ten minutes, then try again.',
+    real: 'You\'re core team without a participant\'s file, so I didn\'t use up a real code. Turn REHEARSAL on in the room call Sheet to test this.',
+    cheatTitle: 'We\'ve had an eye on you.', cheatText: 'Somebody had already used that key by the time you handed it over. Maybe a friend passed it along and meant well, so there are no hard feelings. You\'ll still get a room, just a little after everybody else.',
+    cheatWhen: 'Your turn comes on {when}.', cheatTba: 'Your new time will show up here once the core team sets it.', cheatHelp: 'If you think the desk got this wrong, message the core team and they\'ll look at the tape.',
+    inTitle: { code: 'That\'s your key. Come on in.', open: 'The desk is open. Come on in.', late: 'There you are. Come on in.' },
+    boardError: 'You\'re in, but the room board didn\'t load. Your spot is safe, so try again in a moment.',
+    opening: 'It\'s time. Somebody is coming to the desk.',
+    noteligible: 'Room signups are for participants, once results are out. If you\'ve been accepted and you still see this, message the core team.',
+    closed: 'The front desk isn\'t set up yet. Come back in a few days.',
+    peek: 'Core team: you\'re seeing what somebody without a key sees.', peekRehearsal: 'Rehearsal: this is the practice desk, with practice codes and times. Participants can\'t see it.', peekBoard: 'Look at the board anyway', peekIn: 'Core team: you\'re only looking, so nothing you do here is saved.',
+    iris: { code: ['nervous', 'If you have a key, I would use it soon.'], cheat: ['wink', 'I saw that. I am not angry. I am only taking notes.'], in: ['happy', 'You are in. I have already checked under the beds.'], unknown: ['thinking', 'I looked twice. That key is not in the book.'] }
+  },
+  // Home's Room Call card: the bingo game that wins a key (renderRoomCall in Home.html). {when} = Manila date and time
+  roomCall: {
+    k: 'Room Call', soon: 'Your room phone rings on {when}.', tba: 'Your room phone is going to ring.', live: 'Your room phone is ringing.', over: 'The calls are over.', open: 'Room signups are open.',
+    text: 'It\'s a live game. The first few people to finish a line win a key, and a key gets you into room signups before everybody else. The link is yours alone.',
+    textTba: 'It\'s a live game, and winning it gets you into room signups before everybody else. The time will show up here once it\'s set.',
+    textLive: 'Pick up before the keys run out. If you\'re late you can still join.', textOver: 'If you won a key, take it to the front desk. Everybody else gets in on {when}.', textOverTba: 'If you won a key, take it to the front desk. Everybody else gets in a little later.', textOpen: 'You don\'t need a key anymore, so go and pick your room.',
+    go: 'Open my line', goLive: 'Pick up', desk: 'Go to the front desk', have: 'I already have a code', sample: 'Preview: this opens a practice round, never their real link.'
+  },
+
   // the thin strip above the cards for ACCEPTED applicants, once results are out ({date} = Manila date and time)
   /* ---------- the accepted dossier on Home (results phase, ACCEPTED / CONFIRMED only; renderDossier in Home.html) ---------- */
   dossier: {
@@ -589,7 +620,7 @@ const BRAND = {
       home: 'nervous',
       apply: 'thinking',
       game: 'nervous',
-      pay: 'thinking', reqs: 'thinking', ga: 'happy', room: 'nervous'
+      pay: 'thinking', reqs: 'thinking', ga: 'happy', room: 'nervous', rooms: 'nervous'
     },
     hello: {                               // first line on each page
       home:  ['nervous', 'Camera 01 is on. You are being observed. Please continue as normal.'],
@@ -598,7 +629,8 @@ const BRAND = {
       pay:   ['thinking', 'Scan the code. Pay. Upload the proof. I will keep a copy in your file.'],
       reqs:  ['thinking', 'These are the forms we need from you. Fill in each one. Take your time. I will wait.'],
       ga:    ['happy', 'Your first assembly. Put it on your calendar. We will be counting heads.'],
-      room:  ['nervous', 'Rooms are being arranged. You will not be sleeping alone.']
+      room:  ['nervous', 'Rooms are being arranged. You will not be sleeping alone.'],
+      rooms: ['nervous', 'This is the front desk. Every key that crosses it goes in my book.']
     },
     guest: ['thinking', "I can't see who you are. Sign in with your Ateneo account and I can find your file."],
     admin: ['wink', 'Core team detected. The Sheet is in the top bar.'],

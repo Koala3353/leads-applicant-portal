@@ -66,6 +66,7 @@ function home_getContext_(view) {
     revealUrl: admin ? revealUrl_() : '',   // the core team can preview it with ?reveal=1
     progress: p,
     preleads: { date: String(s.PreLeadsDate || ''), time: String(s.PreLeadsTime || ''), venue: String(s.PreLeadsVenue || '') },   // the Home banner
+    roomCall: a ? rooms_homeCard_(email, a.Status, released, !!view) : null,   // the bingo game's card (RoomsApi.gs); null = no card
     referral: found && !released && !view ? safeReferral_(found) : null,   // own code + counts (never names); hidden once results are out
     sheetUrl: admin ? sheetUrl_() : ''   // the core team gets a link to the Sheet
   };

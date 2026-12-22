@@ -7,6 +7,8 @@
  *   .../exec?page=apply    -> Apply.html  the application form (Member A), then ?page=game (Game.html) submits it
  *   .../exec?page=pay | reqs | ga | room -> Steps.html (StepsApi.gs): proof of payment, requirements, 1st GA,
  *                             room booking. Each is locked until its Settings switch is on (see progress_ in Utils.gs).
+ *   .../exec?page=rooms    -> Rooms.html  the front desk (RoomsApi.gs): a Room Call code gets you into room signups early.
+ *                             What's behind it is RoomsBoard.html + RoomsBoardApi.gs.
  * The core team: the Sheet (AdminMenu.gs).
  *
  * FILE NAMES: Apps Script won't let a .gs and an .html share a name (Home.gs + Home.html = error),
@@ -23,7 +25,8 @@ const PAGES = {
   pay:   'Steps',   // 02 proof of payment
   reqs:  'Steps',   // 03 requirements
   ga:    'Steps',   // 04 1st GA
-  room:  'Steps'    // 05 room booking
+  room:  'Steps',   // 05 room booking
+  rooms: 'Rooms'    // the front desk: room signups, early with a Room Call code (RoomsApi.gs, ROOMS_HANDOVER.md)
 };
 
 function doGet(e) {
@@ -65,7 +68,8 @@ function doGet(e) {
 let PAGE_BOOT_ = null;
 const BOOT_CALLS = {
   home: ['home_getContext'], apply: ['apply_getForm'], game: ['game_getInit'], preleads: ['preleads_getForm'], 'pre-leads': ['preleads_getForm'],
-  pay: ['steps_get', 'pay'], reqs: ['steps_get', 'reqs'], ga: ['steps_get', 'ga'], room: ['steps_get', 'room']
+  pay: ['steps_get', 'pay'], reqs: ['steps_get', 'reqs'], ga: ['steps_get', 'ga'], room: ['steps_get', 'room'],
+  rooms: ['rooms_get']
 };
 function pageBoot_(key) {
   const c = BOOT_CALLS[key];

@@ -53,7 +53,7 @@ function activityBusy_() {
 // (Extensions › Apps Script › Executions), unless Settings › ActivityVerbose is ticked. Failures and slow calls
 // (over SLOW_MS) still get a row. Submits, uploads, referrals and every CHANGE are always written.
 const ROUTINE_EVENTS = ['page_view', 'apply_getForm', 'apply_lookupMember', 'game_getInit', 'game_saveProgress', 'game_getSounds',
-  'home_getContext', 'preleads_getForm', 'steps_get', 'client_info', 'apply_saveDraft', 'apply_referralSearch'];
+  'home_getContext', 'preleads_getForm', 'steps_get', 'client_info', 'apply_saveDraft', 'apply_referralSearch', 'rooms_get'];
 const SLOW_MS = 8000;
 
 function activity_(event, details, opts) {

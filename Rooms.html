@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<?!= include_('Styles') ?>
+<?!= brand_css_() ?>
+<!-- Rooms.html  (Keene owns this file) The front desk, ?page=rooms: a Room Call code gets you into room signups early,
+     everybody else gets in at OPEN_ALL_AT. Server: RoomsApi.gs. Copy: BRAND.rooms. What opens behind it: RoomsBoard.html
+     (the room booking builder's), shown in #board. ROOMS_HANDOVER.md has the whole contract.
+     Never write a real scriptlet tag in a comment: Apps Script runs scriptlets even inside comments. -->
+<style>
+  .state{display:none}
+  .state.show{display:block}
+  .s-card{--py:20px;--px:22px}
+  .s-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+  .fd-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 18px;padding:9px 14px;border:1.5px dashed var(--sky);font:400 .82rem/1.45 var(--mono)}
+  .fd-note p{flex:1 1 18em;margin:0}
+  .fd-note button{min-height:44px;padding:0 12px;border:0;background:var(--win);color:#000;box-shadow:var(--bevel-out);font:400 1.1rem/1 var(--os)}
+
+  /* ---------- the desk: a hotel lobby at night, printed in dots ---------- */
+  .desk{--red:#c01212;position:relative;isolation:isolate;overflow:hidden;padding-bottom:0}
+  .lobby{position:relative;margin:-14px calc(3px - var(--px)) 0;padding:18px 16px 26px;background:
+      radial-gradient(70% 90% at 50% 0,rgba(233,230,220,.2),transparent 70%),#0b0a09}
+  .lobby::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.62) 0 .9px,transparent 1.35px) 0 0/4px 4px}
+  /* the sign over the desk */
+  .sign{position:relative;z-index:1;display:flex;justify-content:center;gap:.34em;width:max-content;max-width:100%;margin:0 auto 18px;padding:9px 16px 7px;border:2px solid #3b3833;background:#050505;
+    font:400 clamp(1.25rem,6vw,2rem)/1 var(--display);letter-spacing:.09em;text-transform:uppercase}
+  .sign span{color:#2f1512;text-shadow:none}
+  .sign .on{color:#ff6a55;text-shadow:0 0 6px rgba(255,60,40,.8),0 0 22px rgba(255,40,20,.55)}
+  .is-code .sign .no{animation:neon 7s linear infinite}
+  .is-cheat .sign .no{animation:neon 2.6s linear infinite}
+  @keyframes neon{0%,41%,44%,71%,73%,100%{opacity:1}42%,43%,72%{opacity:.3}}
+  /* the key rack: some hooks are empty, because some people already checked in */
+  .rack{position:relative;z-index:1;display:grid;grid-template-columns:repeat(8,1fr);gap:8px 4px;max-width:760px;margin:0 auto;padding:14px 10px 12px;list-style:none;border:6px solid #2b241b;background:repeating-linear-gradient(0deg,#171310 0 47px,#0d0a08 47px 49px);box-shadow:inset 0 0 40px #000}
+  .rack li{position:relative;height:46px}
+  .rack li::before{content:"";position:absolute;left:50%;top:2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#c9c5b6;box-shadow:0 2px 0 #000}
+  .rack b{position:absolute;left:50%;top:6px;width:30px;height:38px;margin-left:-15px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 46%,50% 100%,0 46%);background:#8f8b80;color:#0b0a09;font:400 .88rem/1 var(--os);transform-origin:50% 0}
+  .rack li:nth-child(5n+2) b{rotate:5deg}.rack li:nth-child(7n+3) b{rotate:-6deg}
+  .rack .gone b{display:none}
+  @media (min-width:720px){.rack{grid-template-columns:repeat(12,1fr)}.rack .wide{display:block}}
+  @media (max-width:719px){.rack .wide,.rack .second{display:none}.lobby{padding-bottom:18px}}
+
+  /* ---------- the counter ---------- */
+  .counter{position:relative;margin:0 calc(3px - var(--px));padding:0 var(--px) 30px;background:linear-gradient(#5b4632 0 3px,#32261a 3px 15px,#0a0807 15px 17px,#15110d 17px);color:var(--text)}
+  .counter h2{margin:0 0 .35em;font:400 clamp(1.6rem,6vw,2.2rem)/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}
+  .counter p{margin:0 0 14px;max-width:34em;font:400 1.02rem/1.55 var(--type)}
+  .hand{display:grid;gap:16px 44px;grid-template:"ask" "tag" "act" / minmax(0,1fr);padding-top:34px}
+  .ask{grid-area:ask}.act{grid-area:act}.tag{grid-area:tag;justify-self:center}
+  .ask p{margin:0}
+  @media (min-width:760px){.hand{grid-template:"tag ask" 1fr "tag act" 1fr / auto minmax(0,1fr);padding-top:44px}.ask{align-self:end}}
+
+  /* the key tag. The real input lies over it, invisible; the letters you see are the eight slots */
+  .tag{--w:min(264px,72vw);position:relative;display:block;width:var(--w);aspect-ratio:260/436;cursor:text}
+  .tag svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 9px 0 rgba(0,0,0,.5))}
+  .tag .inner{position:absolute;left:0;right:0;top:35%;display:grid;gap:8px;justify-items:center;color:#fff;text-align:center;pointer-events:none}
+  .tag small{max-width:9em;font:400 1rem/1.05 var(--os);letter-spacing:.06em;text-transform:uppercase}
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px 6px;width:calc(var(--w)*.6)}
+  .slots i{display:grid;place-items:center;height:calc(var(--w)*.185);border-bottom:3px solid rgba(255,255,255,.75);font:400 calc(var(--w)*.17)/1 var(--display)}
+  .slots i.next{border-color:#ffe45c;background:rgba(0,0,0,.28)}
+  .tag input{position:absolute;left:14%;top:32%;width:72%;height:38%;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:text;z-index:2}
+  .tag:not(:focus-within) .next{border-color:rgba(255,255,255,.75);background:none}
+  .tag:focus-within .slots{outline:2px dotted #fff;outline-offset:9px}
+  .tag:focus-within .next{animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{50%{background:none}}
+  .tag.no{animation:no .45s ease-out}
+  @keyframes no{20%{transform:translateX(-9px) rotate(-2deg)}50%{transform:translateX(8px) rotate(2deg)}80%{transform:translateX(-4px)}}
+  .tag.going{animation:going .55s cubic-bezier(.5,0,.8,.4) forwards}
+  @keyframes going{to{transform:translateY(-46%) scale(.42);opacity:0}}
+  .say{min-height:3em;margin:12px 0 0!important;padding:0;font:400 1rem/1.5 var(--type)}
+  .say:not(:empty){padding:9px 12px;border-left:5px solid var(--red);background:var(--paper);color:var(--paper-ink)}
+  .bell{display:inline-flex;min-height:52px;gap:.55em}
+  .bell svg{width:26px;height:26px;flex:none;transform-origin:50% 90%}
+  .bell.ring svg{animation:ding .5s ease-out 2}
+  @keyframes ding{25%{transform:rotate(-14deg)}75%{transform:rotate(12deg)}}
+
+  /* what happens to everybody else: the lobby clock */
+  .later{margin-top:30px;padding-top:24px;border-top:2px dashed #4d463b}
+  .flip{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 0}
+  .flip span{display:grid;gap:7px;justify-items:center;font:400 1rem/1 var(--os);letter-spacing:.1em;text-transform:uppercase;color:#d9d5c8}
+  .flip b{position:relative;min-width:74px;padding:9px 10px 7px;border-radius:5px;background:linear-gradient(#cfcaba 50%,#e9e6dc 50%);color:#0b0a09;text-align:center;font:400 2.5rem/1 var(--display);box-shadow:0 5px 0 #000}
+  .flip b::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#0b0a09}
+  .flip b.turn{animation:turn .32s ease-out}
+  @keyframes turn{from{transform:perspective(300px) rotateX(-50deg)}}
+  @media (max-width:400px){.flip{gap:6px}.flip b{min-width:min(62px,16vw);padding-inline:6px;font-size:2rem}}
+
+  /* ---------- a used key: the tape from the camera over the desk ---------- */
+  .tape{position:relative;max-width:560px;margin:0 auto;aspect-ratio:16/10;overflow:hidden;border:10px solid #23211e;border-radius:14px;background:radial-gradient(80% 90% at 50% 30%,#8d897d,#2a2824 75%,#0b0a09);box-shadow:inset 0 0 60px #000,0 6px 0 #000}
+  .tape svg{position:absolute;inset:0;width:100%;height:100%}
+  .tape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.42) 0 1px,transparent 1px 3px),radial-gradient(circle,rgba(0,0,0,.5) 0 .9px,transparent 1.3px) 0 0/4px 4px}
+  .tape p{position:absolute;z-index:1;margin:0;padding:3px 7px 1px;background:#050505;color:#f0ede2;font:400 1.1rem/1.1 var(--os);letter-spacing:.05em}
+  .tape .cam{left:10px;top:10px}.tape .time{right:10px;bottom:10px}
+  .tape .ring{fill:none;stroke:#e01b1b;stroke-width:6;stroke-linecap:round;stroke-dasharray:760;animation:pencil 1.1s .5s ease-out backwards}
+  @keyframes pencil{from{stroke-dashoffset:760}to{stroke-dashoffset:0}}
+
+  /* ---------- in: the lift doors open on the room board ---------- */
+  .inside{position:relative;min-height:320px}
+  .inside h2{margin:0 0 18px;font:400 clamp(1.6rem,6vw,2.4rem)/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}
+  .doors{position:absolute;inset:0;z-index:3;display:flex;overflow:hidden;pointer-events:none}
+  .doors i{flex:1;background:repeating-linear-gradient(90deg,#8b877c 0 2px,#a19d91 2px 7px,#96927f 7px 12px);box-shadow:inset 0 0 70px rgba(0,0,0,.75);transition:transform 1.25s cubic-bezier(.7,0,.2,1)}
+  .doors i:first-child{border-right:2px solid #0b0a09}.doors i:last-child{border-left:2px solid #0b0a09}
+  .doors.open i:first-child{transform:translateX(-101%)}.doors.open i:last-child{transform:translateX(101%)}
+  @media (prefers-reduced-motion:reduce){.doors{display:none}}
+  html.calm .desk *{animation:none}
+</style>
+</head>
+<body data-loader-wait>
+<?!= include_('Loader') ?>
+<?!= includeOptional_('Mascot', { BRAND: BRAND, page: page }) ?>
+<? var R = BRAND.rooms; ?>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="fob">
+    <g transform="rotate(-60 130 34)"><path d="M130 40v150m0-62h30v14h-13v13h13v14h-30" fill="none" stroke="#8d897d" stroke-width="13"/><path d="M130 40v150m0-62h30v14h-13v13h13v14h-30" fill="none" stroke="#d8d4c6" stroke-width="7"/><circle cx="130" cy="62" r="27" fill="#d8d4c6" stroke="#8d897d" stroke-width="3"/><circle cx="130" cy="48" r="7" fill="#070707"/></g>
+    <circle cx="130" cy="34" r="25" fill="none" stroke="#4a473f" stroke-width="7"/><circle cx="130" cy="34" r="25" fill="none" stroke="#c9c5b6" stroke-width="3.5"/>
+    <path d="M130 50c9 0 14 4 19 12l97 150c7 11 7 21 0 32l-97 142c-5 8-10 12-19 12s-14-4-19-12L14 244c-7-11-7-21 0-32L111 62c5-8 10-12 19-12z" fill="#b80000"/>
+    <path d="M130 62c5 0 8 3 11 8l94 146c5 8 5 16 0 24l-94 138c-3 5-6 8-11 8s-8-3-11-8L25 240c-5-8-5-16 0-24L119 70c3-5 6-8 11-8z" fill="none" stroke="#e9e6dc" stroke-width="2.5"/>
+    <circle cx="130" cy="80" r="9" fill="#070707" stroke="#c9c5b6" stroke-width="3"/>
+  </g>
+</defs></svg>
+<div class="wrap">
+  <?!= includeTemplate_('PageTop', { BRAND: BRAND, baseUrl: baseUrl }) ?>
+  <section class="page-head">
+    <p class="eyebrow"><?= R.eyebrow ?></p>
+    <h1 class="rgb"><?= R.title ?></h1>
+    <p><?= R.lead ?></p>
+  </section>
+
+  <div class="fd-note" id="peek" hidden><p id="peekText"></p><button type="button" id="peekBtn"><?= R.peekBoard ?></button></div>
+
+  <div class="card s-card state show" id="state-loading" role="status"><p class="mono">[REC] Looking for somebody at the desk…</p></div>
+
+  <div class="card s-card state" id="state-error" role="alert">
+    <div class="winbar red"><span>ERROR.EXE</span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
+    <p id="errorMsg"></p>
+    <div class="s-actions"><button class="btn ghost" type="button" id="retry">Try again</button></div>
+  </div>
+
+  <div class="card s-card state" id="state-locked">
+    <div class="winbar off"><span><?= R.file ?></span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
+    <p class="stamp-ink big"><?= BRAND.steps.locked ?></p>
+    <p id="lockedMsg"></p>
+    <div class="s-actions"><a class="btn ghost" href="<?= baseUrl ?>">Back to the hub</a></div>
+  </div>
+
+  <div class="card s-card state desk is-code" id="state-desk">
+    <div class="winbar"><span><?= R.file ?></span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
+    <div class="lobby" aria-hidden="true">
+      <p class="sign"><span class="no on">No</span><span class="yes on">vacancy</span></p>
+      <ul class="rack" id="rack">
+        <? for (var k = 0; k < 24; k++) { var L = 'LEADS'.charAt(k % 5), gone = [2, 5, 6, 11, 13, 17, 20, 21].indexOf(k) >= 0; ?><li class="<?= (gone ? 'gone' : '') + (k > 15 ? ' wide' : k > 7 ? ' second' : '') ?>"><b><?= L + (k % 5 * 15 + 1 + k * 4 % 15) ?></b></li><? } ?>
+      </ul>
+    </div>
+
+    <div class="counter" id="part-code">
+      <form class="hand" id="form" novalidate>
+        <label class="tag" id="tag" for="code">
+          <svg viewBox="0 0 260 436" aria-hidden="true"><use href="#fob"/></svg>
+          <span class="inner" aria-hidden="true"><small>Eyes on LEADS</small><span class="slots" id="slots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+          <input id="code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" enterkeyhint="done" aria-label="<?= R.codeLabel ?>" aria-describedby="say">
+        </label>
+        <div class="ask"><h2><?= R.codeTitle ?></h2><p><?= R.codeText ?></p></div>
+        <div class="act">
+          <button class="btn bell" id="hand" type="submit"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 20h20v3H3zM5 18a8 8 0 0 1 16 0zM12 6h2v4h-2zM10 4h6v2h-6z" fill="currentColor"/></svg><span id="handText"><?= R.hand ?></span></button>
+          <p class="say" id="say" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="later"><h2><?= R.waitTitle ?></h2><p id="waitText"></p><div class="flip" id="waitClock" role="timer" aria-live="off" hidden></div></div>
+    </div>
+
+    <div class="counter" id="part-cheat" hidden>
+      <div style="height:34px"></div>
+      <div class="tape" aria-hidden="true">
+        <svg viewBox="0 0 560 330"><path d="M0 236h560v94H0z" fill="#1b1916"/><path d="M0 236h560v7H0z" fill="#c9c5b6"/><use href="#fob" transform="translate(96 74) scale(.42)"/><use href="#fob" transform="translate(330 74) scale(.42)"/><path class="ring" d="M392 40c-72 2-104 60-98 122 6 60 54 94 112 86 60-8 92-62 84-122-8-58-52-92-116-84"/></svg>
+        <p class="cam">CAM 05 / FRONT DESK</p><p class="time" id="tapeTime"></p>
+      </div>
+      <h2 style="margin-top:24px" id="cheatH" tabindex="-1"><?= R.cheatTitle ?></h2>
+      <p><?= R.cheatText ?></p>
+      <p><b id="cheatWhen"></b></p>
+      <div class="flip" id="cheatClock" role="timer" aria-live="off" hidden></div>
+      <p style="margin-top:22px;font-size:.95rem"><?= R.cheatHelp ?></p>
+    </div>
+  </div>
+
+  <div class="card s-card state" id="state-in">
+    <div class="winbar"><span>ROOMS.EXE</span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
+    <div class="inside">
+      <div class="doors" id="doors" aria-hidden="true"><i></i><i></i></div>
+      <h2 id="inH" tabindex="-1"></h2>
+      <div id="boardError" role="alert" hidden><p><?= R.boardError ?></p><div class="s-actions"><button class="btn ghost" type="button" id="boardRetry">Try again</button></div></div>
+      <div id="board"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BRAND = <?!= brand_json_() ?>;
+  const T = BRAND.rooms, SIZE = 8;
+  const $ = id => document.getElementById(id);
+  const kuya = say => { try { window.Iris && window.Iris.say(say); } catch (e) { /* no mascot, no problem */ } };
+  const when = ms => new Date(ms).toLocaleString('en-US', { timeZone: 'Asia/Manila', weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let S = null, skew = 0, asked = 0, busy = false, due = 0, again = 0;   // S = the last answer; due = when to ask again
+  const now = () => Date.now() + skew;
+
+  function show(name) {
+    document.querySelectorAll('.state').forEach(el => el.classList.toggle('show', el.id === 'state-' + name));
+    if (window.Loader) Loader.hide();
+  }
+
+  /* ---------- asking the server ---------- */
+  function load(quiet, peek) {
+    if (busy) return;
+    busy = true; if (!quiet) show('loading');
+    const booted = !!window.__BOOT;
+    (peek ? runServer('rooms_get', true) : runServer('rooms_get')).then(d => { busy = false; render(d, booted); }).catch(err => {
+      busy = false;
+      if (quiet && S) { due = now() + 15000 + Math.random() * 15000; return; }   // keep what's on screen and try later
+      $('errorMsg').textContent = (err && err.message) || 'Nobody answered at the desk. Try again.';
+      show('error');
+    });
+  }
+  $('retry').addEventListener('click', () => load());
+  $('boardRetry').addEventListener('click', () => load());
+  $('peekBtn').addEventListener('click', () => load(false, true));
+
+  function render(d, booted) {
+    const before = S && S.state;
+    S = d; asked = Date.now();
+    skew = d.now - Date.now();
+    if (booted && skew < 0 && skew > -15000) skew = 0;   // printed into the page a few seconds ago, not a slow clock
+    due = 0;
+    const words = d.state === 'in' ? (d.preview ? T.peekIn : '') : T.peek;
+    $('peek').hidden = !d.admin || (!d.rehearsal && !words); $('peekText').textContent = d.rehearsal ? T.peekRehearsal : words; $('peekBtn').hidden = d.state !== 'code' && d.state !== 'cheat';
+    if (d.state === 'in') return inside(d, before);
+    if (d.state === 'code' || d.state === 'cheat') return desk(d, before);
+    $('peek').hidden = true;
+    $('lockedMsg').textContent = { guest: BRAND.steps.guest, nofile: BRAND.steps.noFile }[d.state] || T[d.state] || T.closed;
+    show('locked');
+  }
+
+  function desk(d, before) {
+    const cheat = d.state === 'cheat', box = $('state-desk');
+    box.classList.toggle('is-cheat', cheat); box.classList.toggle('is-code', !cheat);
+    $('part-code').hidden = cheat; $('part-cheat').hidden = !cheat;
+    if (cheat) {
+      $('cheatWhen').textContent = d.until ? T.cheatWhen.replace('{when}', when(d.until)) : T.cheatTba;
+      $('tapeTime').textContent = new Date(now()).toLocaleTimeString('en-GB', { timeZone: 'Asia/Manila' });
+    } else $('waitText').textContent = d.until ? T.waitText.replace('{when}', when(d.until)) : T.waitTba;
+    show('desk'); tick();
+    if (before !== d.state) { kuya(T.iris[d.state]); if (cheat && before) { box.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); $('cheatH').focus({ preventScroll: true }); } }
+  }
+
+  /* ---------- the key tag ---------- */
+  const typed = () => $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, SIZE);
+  function slots() {
+    const v = typed();
+    Array.from($('slots').children).forEach((el, i) => { el.textContent = v[i] || ''; el.classList.toggle('next', i === Math.min(v.length, SIZE - 1)); });
+  }
+  $('code').addEventListener('input', () => { const v = typed(); if ($('code').value !== v) $('code').value = v; slots(); say(''); });
+  ['focus', 'click'].forEach(e => $('code').addEventListener(e, () => { const n = $('code').value.length; try { $('code').setSelectionRange(n, n); } catch (err) { /* fine */ } }));
+  function say(text) { $('say').textContent = text; }
+  function wobble() { const t = $('tag'); t.classList.remove('no'); void t.offsetWidth; t.classList.add('no'); }
+
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (busy) return;
+    const v = typed();
+    if (v.length < SIZE) { say(T.short); wobble(); $('code').focus(); return; }
+    busy = true; say(''); $('hand').setAttribute('aria-disabled', 'true'); $('hand').classList.add('ring'); $('handText').textContent = T.handing; $('code').readOnly = true;
+    const back = () => { busy = false; $('hand').removeAttribute('aria-disabled'); $('hand').classList.remove('ring'); $('handText').textContent = T.hand; $('code').readOnly = false; };
+    // a line at the desk, or Google turning people away: wait a little and try again, up to five times
+    const later = left => new Promise(r => setTimeout(r, 1500 + Math.random() * 3000)).then(() => hand(left - 1));
+    const hand = left => runServer('rooms_redeem', v).then(d => d.said === 'busy' && left ? later(left) : d,
+      err => { if (left && /too many|simultaneous|timed out|timeout|unavailable|server error|network/i.test(String(err && err.message || err))) return later(left); throw err; });
+    hand(5).then(d => {
+      back();
+      if (d.state === 'code') { S = d; say(T[d.said] || T.unknown); wobble(); if (d.said === 'unknown') kuya(T.iris.unknown); $('code').focus(); return; }
+      $('code').value = ''; slots();
+      if (d.state === 'in' && !calm) { $('tag').classList.add('going'); setTimeout(() => { $('tag').classList.remove('going'); render(d); }, 520); } else render(d);
+    }).catch(err => { back(); say((err && err.message) || 'Nobody answered at the desk. Try again.'); });
+  });
+
+  /* ---------- in ---------- */
+  function inside(d, before) {
+    $('inH').textContent = T.inTitle[d.how] || T.inTitle.open;
+    const ok = !!d.board;
+    $('boardError').hidden = ok;
+    mount(d.board || '');
+    show('in');
+    const doors = $('doors'); doors.classList.remove('open'); doors.hidden = calm;
+    if (!calm) { void doors.offsetWidth; setTimeout(() => doors.classList.add('open'), 350); setTimeout(() => { doors.hidden = true; }, 1900); }
+    if (before && before !== 'in') { $('state-in').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); $('inH').focus({ preventScroll: true }); }
+    if (ok) kuya(T.iris.in);
+  }
+  /** Puts the board's HTML in its container. Scripts set through innerHTML never run, so each one is made again. */
+  function mount(html) {
+    const box = $('board'); box.innerHTML = html;
+    box.querySelectorAll('script').forEach(old => {
+      const s = document.createElement('script');
+      Array.from(old.attributes).forEach(a => s.setAttribute(a.name, a.value));
+      s.async = false; s.textContent = old.textContent;
+      old.replaceWith(s);
+    });
+  }
+
+  /* ---------- the clock ---------- */
+  function flip(box, ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), parts = [[d, d === 1 ? 'day' : 'days'], [Math.floor(s / 3600) % 24, 'hrs'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'sec']].slice(d ? 0 : 1);
+    if (box.children.length !== parts.length) box.replaceChildren(...parts.map(() => { const c = document.createElement('span'); c.append(document.createElement('b'), document.createElement('em')); c.lastChild.style.fontStyle = 'normal'; return c; }));
+    parts.forEach(([n, name], i) => {
+      const b = box.children[i].firstChild, t = String(n).padStart(2, '0');
+      if (b.textContent !== t) { b.textContent = t; b.classList.remove('turn'); void b.offsetWidth; b.classList.add('turn'); }
+      box.children[i].lastChild.textContent = name;
+    });
+    box.hidden = false;
+  }
+  function tick() {
+    if (!S || (S.state !== 'code' && S.state !== 'cheat')) return;
+    const cheat = S.state === 'cheat', box = $(cheat ? 'cheatClock' : 'waitClock'), left = S.until ? S.until - now() : 0;
+    if (!S.until) { box.hidden = true; if (Date.now() - asked > 600000 && !document.hidden) load(true); return; }
+    if (left > 0) { flip(box, left); again = 0; if (Date.now() - asked > 600000 && !document.hidden) load(true); return; }
+    // time's up. Everybody's clock runs out at the same moment, so spread the asking over a few seconds
+    flip(box, 0); $(cheat ? 'cheatWhen' : 'waitText').textContent = T.opening;
+    if (!due) due = now() + (again++ ? 8000 + Math.random() * 7000 : Math.random() * 5000);
+    else if (now() >= due) { due = 0; load(true); }
+  }
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S && (S.state === 'code' || S.state === 'cheat') && Date.now() - asked > 60000) load(true); });
+
+  slots(); load();
+</script>
+</body>
+</html>
