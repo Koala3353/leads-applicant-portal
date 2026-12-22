@@ -1,7 +1,8 @@
 /**
  * Deal.gs: the "Room Call" menu in the LEADS room call Sheet, for the core team.
  *   Make tokens   a personal link for everybody accepted. Run it again whenever more people are accepted: it only adds.
- *   Deal cards    the one-time score snapshot, then 1 to 3 cards each. Players who have cards keep them, always.
+ *   Deal cards    the one-time score snapshot, then 1 to 3 cards each. Players who have cards keep them. The one exception is a card
+ *                 that can't be played any more (dealt when there were 75 rooms): it gets new numbers, before the game only.
  * With Settings › REHEARSAL on ON, everything here works on the "(rehearsal)" tabs and the players are the core team.
  * The portal Sheet and the Participant Tracker are only ever read.
  */
@@ -98,8 +99,9 @@ function deal_cards() {
     const sh = tab_('Players', mode), head = head_(sh), all = rows_(sh).filter(r => TOKEN.test(String(r.Token).trim()) && String(r.Cards).trim() !== '0');
     if (!all.length) return 'There are no players yet. Run Make tokens first.';
     const cs = tab_('Cards', mode), old = rows_(cs), has = {}; old.forEach(r => { has[r.Token] = (has[r.Token] || 0) + 1; });
-    const isNew = r => String(r.Cards).trim() === '', due = all.filter(isNew);
-    if (!due.length) return 'Everybody already has their cards. Cards never change once they are dealt.';
+    const isNew = r => String(r.Cards).trim() === '', due = all.filter(isNew), redone = redeal_(mode, cs, old);
+    if (redone == null) return null; if (redone.stop) return redone.stop;
+    if (!due.length) return redone.text || 'Everybody already has their cards. Cards never change once they are dealt.';
     if (!ask_('Deal cards' + (mode === 'R' ? ' (rehearsal)' : ''), 'This takes the score snapshot and deals cards to ' + plural_(due.length, 'player') + '. It can\'t be redone for them later. Go ahead?')) return null;
 
     const score = mode === 'R' ? madeUp_(all) : scores_(all);
@@ -127,10 +129,25 @@ function deal_cards() {
     let when = '';
     if (mode === 'R') when = rehearsalTimes_(s);
     refresh_(mode);
-    return [plural_(due.length, 'player') + ' dealt: ' + count[3] + ' with 3 cards, ' + count[2] + ' with 2, ' + count[1] + ' with 1.',
+    return [redone.text, plural_(due.length, 'player') + ' dealt: ' + count[3] + ' with 3 cards, ' + count[2] + ' with 2, ' + count[1] + ' with 1.',
       lost.length ? 'Not found in the AddReq Tracker, so they got 1 card: ' + lost.join(', ') + '.' : '',
       high.length ? 'More than ' + ADDREQ_MOST + ' points, worth a look in the tracker: ' + high.join(', ') + '.' : '', when];
   });
+}
+
+/**
+ * Cards from before there were 100 rooms: the same players keep the same number of cards, points and place, and only the
+ * numbers on them are new. null = they said no.
+ */
+function redeal_(mode, cs, old) {
+  const bad = old.filter(r => TOKEN.test(String(r.Token).trim()) && !numbers_(r.Numbers)); if (!bad.length) return { text: '' };
+  const g = game_(mode); if (g && g.start && Date.now() >= g.start) return { stop: plural_(bad.length, 'card') + ' can\'t be played, and the game has already started, so nothing was changed. Set a new GAME_START first.' };
+  const who = {}; bad.forEach(r => { who[r.Token] = 1; });
+  if (!ask_('Deal cards' + (mode === 'R' ? ' (rehearsal)' : ''), plural_(bad.length, 'card') + ' from before the rooms went up to ' + BALLS + ' can\'t be played any more. This puts new numbers on them, for ' + plural_(Object.keys(who).length, 'player') + '. How many cards they have, their points and their places stay the same. Go ahead?')) return null;
+  const taken = {}; old.forEach(r => { const n = numbers_(r.Numbers); if (n) taken[n.join(',')] = 1; });
+  bad.forEach(r => { r.Numbers = newCard_(taken); });
+  const col = head_(cs).indexOf('Numbers') + 1, first = old[0]._row; cs.getRange(first, col, old.length, 1).setValues(old.map(r => [text_(String(r.Numbers))])); refresh_(mode);
+  return { text: plural_(bad.length, 'card') + ' got new numbers, for ' + plural_(Object.keys(who).length, 'player') + '.' };
 }
 
 /** Clears the rehearsal tabs and nothing else. */
@@ -144,7 +161,7 @@ function reset_rehearsal() {
     set_('REHEARSAL_START', ''); set_('REHEARSAL_OPEN_ALL_AT', '');
     PropertiesService.getScriptProperties().deleteProperty('GAME_R');
     SpreadsheetApp.flush();
-    ['r', 'k', 'g', 'w'].forEach(k => forget_(k + 'R'));
+    ['r', 'k', 'g', 'w', 's'].forEach(k => forget_(k + 'R'));
     return 'The rehearsal is empty again. Run Make tokens to start another, or set REHEARSAL to OFF.';
   });
 }
@@ -227,10 +244,10 @@ function id_(v) { return String(v == null ? '' : v).trim().toUpperCase(); }
 
 /* ---------------- cards ---------------- */
 
-/** One card nobody else has: five from each column (L 1-15, E 16-30, A 31-45, D 46-60, S 61-75), 0 in the middle. */
+/** One card nobody else has: five from each column (L 1-20, E 21-40, A 41-60, D 61-80, S 81-100), 0 in the middle. */
 function newCard_(taken) {
   for (;;) {
-    const cols = [0, 1, 2, 3, 4].map(c => shuffle_(Array.from({ length: 15 }, (_, i) => c * 15 + i + 1)).slice(0, 5));
+    const cols = [0, 1, 2, 3, 4].map(c => shuffle_(Array.from({ length: COLUMN }, (_, i) => c * COLUMN + i + 1)).slice(0, 5));
     const n = Array.from({ length: PER_CARD }, (_, i) => i === FREE ? 0 : cols[i % 5][Math.floor(i / 5)]).join(',');
     if (!taken[n]) { taken[n] = 1; return n; }
   }
@@ -251,10 +268,10 @@ function menu_(title, fn) {
 }
 /** New rows count at once: the fresh copies replace the old ones, so nobody playing has to wait for them. */
 function refresh_(mode) { SpreadsheetApp.flush(); put_('r' + mode, readRoster_(mode)); put_('k' + mode, readCards_(mode)); }
-/** Three minutes to get everybody's phones out, then a fast game, and signups for all a quarter of an hour after that. */
+/** Three minutes to get everybody's phones out, then a fast game, and signups for all a few minutes after the latest it can end. */
 function rehearsalTimes_(s) {
   if (s.REHEARSAL_START > Date.now()) return 'The rehearsal starts ' + when_text_(s.REHEARSAL_START) + '.';
-  const start = Math.ceil((Date.now() + 180000) / 60000) * 60000, open = start + 900000, f = t => Utilities.formatDate(new Date(t), 'Asia/Manila', 'yyyy-MM-dd HH:mm');
+  const start = Math.ceil((Date.now() + 180000) / 60000) * 60000, open = start + Math.ceil((REHEARSAL.every * REHEARSAL.max * 1000 + 300000) / 60000) * 60000, f = t => Utilities.formatDate(new Date(t), 'Asia/Manila', 'yyyy-MM-dd HH:mm');
   set_('REHEARSAL_START', f(start)); set_('REHEARSAL_OPEN_ALL_AT', f(open));
   return 'The rehearsal starts at ' + f(start).slice(11) + ' and signups open to all at ' + f(open).slice(11) + '. Both are in Settings if you want other times.';
 }

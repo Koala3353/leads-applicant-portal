@@ -6,10 +6,16 @@ console.log = (l => (...x) => /^Ready: /.test(x[0]) || l(...x))(console.log);
 const quiet = f => { const e = console.error, w = console.warn; console.error = console.warn = () => {}; try { return f(); } finally { console.error = e; console.warn = w; } };
 // what counts on a card, worked out a different way from the server on purpose (backwards: the last thing that happened to a cell decides)
 const CELLS = { KEY: [1, 2, 3, 6, 8, 11, 13, 17, 22, 23], CROSS: [0, 4, 6, 8, 16, 18, 20, 24], FRAME: [0, 1, 2, 3, 4, 5, 9, 10, 14, 15, 19, 20, 21, 22, 23, 24] };
-const counts = (card, turns, i) => { if (i === 12) return true; for (let k = turns.length - 1; k >= 0; k--) { const x = turns[k]; if (x === 'C' + Math.floor(i / 5)) return false; if (x === 'O' + i || x === card[i] || (Array.isArray(x) && x.includes(card[i]))) return true; } return false; };
-const keyOf = (cards, turns, shape = 'KEY') => { const c = cards.findIndex(k => CELLS[shape].every(i => counts(k, turns, i))); return c < 0 ? null : { card: c + 1 }; };
-const EVERY = 8000, TURNS = 340;   // the defaults in Settings
-module.exports = { CELLS, counts, keyOf, EVERY, TURNS };
+const at = (turns, i, sign) => { for (let k = turns.length - 1; k >= 0; k--) { const x = turns[k]; if (x[0] !== 'S' || (sign && k >= sign)) continue; const r = Math.floor(i / 5), [p, q] = [+x[1], +x[2]]; if (r === p) i += (q - p) * 5; else if (r === q) i += (p - q) * 5; } return i; };   // where on the dealt card this square's room was printed
+const counts = (card, turns, i, sign = 0) => {
+  if (i === 12) return true; const n = card[at(turns, i, sign)];
+  for (let k = turns.length - 1; k >= 0; k--) { const x = turns[k], safe = sign && k >= sign; if (x === n || (Array.isArray(x) && x.includes(n)) || x === 'O' + i) return true; if (safe) continue;
+    if (x === 'C' + Math.floor(i / 5) || x === 'U' + n) return false; if (x[0] === 'S') { const r = Math.floor(i / 5), [p, q] = [+x[1], +x[2]]; if (r === p) i += (q - p) * 5; else if (r === q) i += (p - q) * 5; } }
+  return false; };
+const whole = (card, turns, cells, sign) => { let spare = turns.includes('M') ? 1 : 0; for (const i of cells) if (!counts(card, turns, i, sign) && --spare < 0) return false; return true; }, WHOLE = Array.from({ length: 25 }, (_, i) => i).filter(i => i !== 12);
+const keyOf = (cards, turns, shape = 'KEY') => { const c = cards.findIndex(k => whole(k, turns, CELLS[shape])); return c < 0 ? null : { card: c + 1 }; };
+const EVERY = 8000, TURNS = 450;   // the defaults in Settings
+module.exports = { CELLS, WHOLE, counts, whole, keyOf, EVERY, TURNS };
 if (require.main !== module) return;
 if (process.argv[2] === 'serve') return require('./serve')();
 let checks = 0; const ok = (name, f) => { f(); checks++; console.log('  ok  ' + name); };
@@ -41,7 +47,7 @@ ok('cards: the snapshot follows the tracker and the referral rule, and never cha
   a.equal(p[id(2)].Cards, 3); a.equal(p[id(3)].Cards, 3); a.equal(p[id(8)].Cards, 1);
   const cards = w.read('Cards'); for (const x of w.players()) a.equal(cards.filter(c => c.Token === x.Token).length, x.Cards);
   a.equal(new Set(cards.map(c => c.Numbers)).size, cards.length);
-  for (const c of cards) { const n = c.Numbers.split(',').map(Number); a.equal(n.length, 25); a.equal(n[12], 0); a.equal(new Set(n).size, 25); n.forEach((x, i) => i === 12 || a(x > (i % 5) * 15 && x <= (i % 5) * 15 + 15)); }
+  for (const c of cards) { const n = c.Numbers.split(',').map(Number); a.equal(n.length, 25); a.equal(n[12], 0); a.equal(new Set(n).size, 25); n.forEach((x, i) => i === 12 || a(x > (i % 5) * 20 && x <= (i % 5) * 20 + 20)); }
   const was = [w.players(), cards]; w.B.tab('TRACK', '[01] AddReq Tracker').rows[9][6] = 23; w.run('deal_cards'); a.deepEqual([w.players(), w.read('Cards')], was);
   w.B.tab('PORTAL', 'Applicants').rows.find(r => r[0] === 'APP-9002')[4] = 'ACCEPTED'; w.run('make_tokens'); w.run('deal_cards');   // accepted later: only they get cards
   a.deepEqual(w.players().slice(0, 9), was[0]); a.equal(w.players()[9].Cards, 1); a.deepEqual(w.read('Cards').slice(0, cards.length), cards);
@@ -88,21 +94,24 @@ ok('no turn before the start, one every CALL_INTERVAL after it, and the plan nev
   a(!/order/.test(JSON.stringify(r)));
 });
 
-ok('the plan of a night: a calm start, warned wipes, doors and crossed lines in between, and a last call that takes nothing away', () => {
+ok('the plan of a night: a calm start, everything that can happen, all of it in order, and a last call that takes nothing away', () => {
   const w = world(3), f = w.app.ctx; w.app.begin();
-  for (const shape of Object.keys(CELLS)) for (const max of [60, 240, 340, 600]) for (let k = 0; k < 12; k++) {
-    const o = f.night_(max, shape), last = o.indexOf('L'), text = JSON.stringify(o); a.equal(o.length, max); a.equal(last, max - Math.round(max * .2)); a(text.length < 8000, 'fits in one Script Property (9 KB)');
-    a(o.slice(0, Math.round(max * .1)).every(x => typeof x === 'number')); a(o.slice(last + 1).every(x => Array.isArray(x)));
+  for (const shape of Object.keys(CELLS)) for (const max of [60, 300, 450, 600]) for (let k = 0; k < 12; k++) {
+    const o = f.night_(max, shape), last = o.indexOf('L'), text = JSON.stringify(o); a.equal(o.length, max); a.equal(last, max - Math.round(max * .2)); a(text.length < 8000, 'fits in one Script Property (9 KB): ' + text.length);
+    a(o.slice(0, Math.round(max * .08)).every(x => typeof x === 'number')); a(o.slice(last + 1).every(x => Array.isArray(x) && x.length === 2)); a(o.filter(x => x === 'M').length <= 1);
     let ago = {}, n = 0; o.forEach((x, i) => {
-      if (typeof x === 'string') { a(/^(W|T|L|C[0-4]|O\d{1,2})$/.test(x), x); a.equal(x[0] === 'C', o[i - 1] === 'W'); if (x[0] === 'O') a(CELLS[shape].includes(+x.slice(1))); if (x === 'T') a(o.slice(i + 1, i + 5).every(y => Array.isArray(y) || y === 'L')); return; }
-      for (const y of [].concat(x)) { a(Number.isInteger(y) && y >= 1 && y <= 75); if (y in ago) a(n - ago[y] > 25, 'not the same room again so soon'); a(n - (ago[y] || 0) < 130 + 40, 'nobody waits all night for a room'); ago[y] = n++; } });
-    if (max >= 340) { a(/"C/.test(text) && /"O/.test(text) && /"T"/.test(text)); a.equal(Object.keys(ago).length, 75, 'every room gets its turn'); }
+      if (typeof x === 'string') {
+        a(/^(W|T|L|N|B|M|C[0-4]|O\d{1,2}|U\d{1,3}|S(01|03|04|13|14|34))$/.test(x), x); a.equal(x[0] === 'C', o[i - 1] === 'W'); if (x[0] === 'O') a(CELLS[shape].includes(+x.slice(1))); if (x === 'T') a(o.slice(i + 1, i + 5).every(y => Array.isArray(y) || y === 'L'));
+        if (x[0] === 'U') a(n - ago[+x.slice(1)] < 14, 'only a room they still remember'); if (x === 'B') a(o.slice(i + 1, i + 5).every(y => typeof y !== 'string' || y === 'M' || y === 'L'), 'nothing else happens in the dark'); return; }
+      if (x.length === 3) { a.equal(o[i - 1], 'N'); a(x[1] === x[0] + 1 && x[2] === x[0] + 2); }
+      for (const y of [].concat(x)) { a(Number.isInteger(y) && y >= 1 && y <= 100); if (y in ago && x.length !== 3) a(n - ago[y] > 33, 'not the same room again so soon'); a(n - (ago[y] || 0) < 170 + 50, 'nobody waits all night for a room'); ago[y] = n++; } });
+    if (max >= 300) for (const e of 'COTNUSBM') a(o.some(x => x[0] === e), 'every kind of thing happens: ' + e + ' ' + max); if (max >= 450) a.equal(Object.keys(ago).length, 100, 'every room gets its turn');
   }
 });
 
 ok('what counts on a card: the server and a second way of working it out always agree', () => {
   const w = world(12), f = w.app.ctx; w.run('make_tokens'); w.run('deal_cards'); w.app.begin(); const cards = w.read('Cards').map(c => String(c.Numbers).split(',').map(Number)); let wiped = 0;
-  for (let k = 0; k < 40; k++) { const o = f.night_(340, 'KEY'); for (const n of [0, 1, 40, 90, 170, 260, 340]) for (const c of cards.slice(0, 6)) { const on = f.holds_(c, o.slice(0, n)); a.equal(on.length, 25); on.forEach((v, i) => a.equal(v, counts(c, o.slice(0, n), i))); if (n > 90 && on.some(v => !v)) wiped++; } }
+  for (let k = 0; k < 40; k++) { const o = f.night_(450, 'KEY'); for (const n of [0, 1, 40, 90, 170, 260, 350, 450]) for (const c of cards.slice(0, 6)) for (const sign of [0, 60, 200]) { const on = f.holds_(c, o.slice(0, n), sign); a.equal(on.length, 25); on.forEach((v, i) => a.equal(v, counts(c, o.slice(0, n), i, sign), [n, i, sign].join())); if (n > 90 && on.some(v => !v)) wiped++; } }
   a(wiped > 100);
 });
 
@@ -111,7 +120,7 @@ ok('nobody plays without a token, and a token only ever shows its own player', (
   for (const x of [undefined, '', 'k', 5, {}, 'k' + 'a'.repeat(27), t.slice(0, -1), t.toUpperCase(), '__proto__', 'r' + t.slice(1)]) { const r = w.post({ do: 'open', t: x }); a.equal(r.ok, false); a.equal(r.code, 'token'); a.equal(Object.keys(r).length, 2); }
   for (const x of ['', '{', '[]', 'null', '"x"', JSON.stringify({ do: 'open', t, pad: 'x'.repeat(400) }), JSON.stringify({ do: 'toString', t }), JSON.stringify({ t })]) a.equal(w.post(x).code, 'bad');
   const mine = w.post({ do: 'open', t }), text = JSON.stringify(mine); a.equal(mine.file, id(1)); a(!/@/.test(text)); w.players().slice(1).forEach(p => { a(!text.includes(p.ApplicantID)); a(!text.includes(p.Token)); });
-  a.deepEqual(Object.keys(mine).sort(), ['calls', 'cards', 'every', 'file', 'game', 'left', 'max', 'now', 'of', 'ok', 'openAll', 'phase', 'score', 'shape', 'start']);
+  a.deepEqual(Object.keys(mine).sort(), ['calls', 'cards', 'every', 'file', 'game', 'going', 'left', 'max', 'now', 'of', 'ok', 'openAll', 'phase', 'score', 'shape', 'start']);
   a(w.players()[0].JoinedAt instanceof Date); a.equal(w.players()[1].JoinedAt, '');
   const first = +w.players()[0].JoinedAt; w.tick(60000); w.post({ do: 'open', t }); a.equal(+w.players()[0].JoinedAt, first);
 });
@@ -132,9 +141,9 @@ ok('claims: false ones are refused, logged and cost 3 seconds; marks the page se
 
 ok('the page and the server agree on what counts: the same shapes, and the same squares after every turn', () => {
   const fs = require('fs'), path = require('path'), src = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'), w = world(3), f = w.app.ctx; w.app.begin();
-  const page = new Function(src('docs/room-call/rules.js').replace(/^export /gm, '') + '; return { SHAPES, holds, roomsOf, FREE }')(), theirs = new Function('return ' + /const PATTERNS = (\{[\s\S]*?\n\});/.exec(src('room-call-api/Code.gs'))[1])();
-  a.deepEqual(Object.fromEntries(Object.entries(page.SHAPES).map(([k, v]) => [k, v.cells])), theirs); a.equal(page.FREE, 12);
-  for (const shape in theirs) for (let g = 0; g < 4; g++) { const night = f.night_(TURNS, shape), c = Array.from({ length: 25 }, (_, i) => i === 12 ? 0 : i % 5 * 15 + 1 + (Math.floor(i / 5) * 3 + g) % 15); for (let n = 0; n <= night.length; n += 1 + n % 3) a.deepEqual(page.holds(c, night.slice(0, n)).on, [...f.holds_(c, night.slice(0, n))]); }
+  const page = new Function(src('docs/room-call/rules.js').replace(/^export /gm, '') + '; return { SHAPES, holds, roomsOf, FREE, COLUMN, FLOOR_KEYS, WHOLE }')(), theirs = new Function('return ' + /const PATTERNS = (\{[\s\S]*?\n\});/.exec(src('room-call-api/Code.gs'))[1])();
+  a.deepEqual(Object.fromEntries(Object.entries(page.SHAPES).map(([k, v]) => [k, v.cells])), theirs); a.equal(page.FREE, 12); a.deepEqual([page.COLUMN * 5, page.FLOOR_KEYS], new Function(/const FLOOR_KEYS = \d+;/.exec(src('room-call-api/Code.gs'))[0] + ' return [100, FLOOR_KEYS]')()); a.deepEqual([...page.WHOLE], WHOLE);
+  for (const shape in theirs) for (let g = 0; g < 4; g++) { const night = f.night_(TURNS, shape), c = Array.from({ length: 25 }, (_, i) => i === 12 ? 0 : i % 5 * 20 + 1 + (Math.floor(i / 5) * 3 + g) % 20); for (let n = 0; n <= night.length; n += 1 + n % 3) for (const sign of [0, 100]) a.deepEqual(page.holds(c, night.slice(0, n), sign).on, [...f.holds_(c, night.slice(0, n), sign)]); }
 });
 
 ok('one room short is not a key: every room has to be out at the moment of the claim', () => {
@@ -150,7 +159,7 @@ ok('one room short is not a key: every room has to be out at the moment of the c
 
 /** Somebody with one whole card, in a night we write ourselves: the key's ten rooms, then whatever comes after. */
 const staged = after => { const w = world(6); w.run('make_tokens'); w.run('deal_cards'); const at = w.scheduled(), t = w.token(1), c = w.post({ do: 'open', t }).cards[0], g = JSON.parse(w.B.props.room.GAME_L), plan = CELLS.KEY.map(i => c[i]).concat(after(c));
-  g.order = plan.concat(Array(TURNS - plan.length).fill('W')); w.B.props.room.GAME_L = JSON.stringify(g); w.B.cache = {}; return { w, t, c, turn: (n, ms = 0) => w.go(at + (n - 1) * EVERY + ms), claim: () => w.post({ do: 'claim', t, card: 1 }) }; };
+  g.order = plan.concat(Array(TURNS - plan.length).fill('W')); w.B.props.room.GAME_L = JSON.stringify(g); w.B.cache = {}; return { w, t, c, turn: (n, ms = 0) => w.go(at + (n - 1) * EVERY + ms), claim: (x = {}) => w.post({ do: 'claim', t, card: 1, ...x }), stay: () => w.post({ do: 'stay', t, card: 1 }), poll: () => w.post({ do: 'poll', t }) }; };
 
 ok('a wiped row has to be called again, an open door counts, and a wipe never beats somebody already reaching for the button', () => {
   let s = staged(() => ['W', 'C0', 'W', 'W']); s.turn(12, 9000); a.equal(s.claim().won, true);                                                  // finished before the wipe, called in 9 seconds after it
@@ -162,6 +171,45 @@ ok('a wiped row has to be called again, an open door counts, and a wipe never be
   s = staged(() => ['W', 'C2', 'W', 'W', 'W']); s.turn(14); a.equal(s.claim().code, 'false');                                                      // the middle one is always free, the rooms beside it aren't
 });
 
+ok('a room that was a mistake, rows that change places, and a skeleton key that stands in for one room', () => {
+  let s = staged(c => ['U' + c[8], 'W', 'W', c[8], 'W']); s.turn(11, 9000); a.equal(s.claim().won, true);                       // still in time after "I got one wrong"
+  s = staged(c => ['U' + c[8], 'W', 'W', c[8], 'W']); s.turn(13); a.equal(s.claim().code, 'false'); s.turn(14, 1); a.equal(s.claim().won, true);   // called again
+  s = staged(() => ['S04', 'W', 'W', 'W']); s.turn(13); a.equal(s.claim().code, 'false');                                             // the top of the key is at the bottom now
+  s = staged(() => ['S04', 'S04', 'W', 'W', 'W']); s.turn(15); a.equal(s.claim().won, true);                                         // and back
+  s = staged(c => ['S04', 'O1', 'O2', 'O3', c[2], c[3], 'W', 'W']); s.turn(17); a.equal(s.claim().won, true);                         // the row that came up needs its three doors; the two at the bottom are where 22 and 23 were
+  s = staged(() => ['W', 'C3', 'W', 'W', 'M', 'W']); s.turn(14, 7999); a.equal(s.claim().code, 'false'); s.turn(15, 3001); a.equal(s.claim().won, true);   // row 3 holds one room of the key
+  s = staged(() => ['W', 'C1', 'W', 'W', 'M', 'W']); s.turn(16); a.equal(s.claim().code, 'false');                                     // row 1 holds two: one skeleton key isn't enough
+  s = staged(() => ['B', 'N', 'W', 'W']); s.turn(14); a.equal(s.claim().won, true);                                                    // the dark takes nothing away
+});
+
+ok('the whole floor: a sign keeps housekeeping out, three keys at the end of it, and one key any time before that', () => {
+  const rest = c => WHOLE.filter(i => !CELLS.KEY.includes(i)).map(i => c[i]), codes = s => s.w.read('Codes');
+  let s = staged(c => ['W', 'C0', 'U' + c[8], 'S04', ...rest(c), 'W']); s.turn(10, 100); let r = s.stay(); a.equal(r.ok, true); a.deepEqual(r.sign, { card: 1, turn: 10 }); a.equal(r.going, 1); a.equal(r.code, undefined); a.equal(codes(s).length, 0); a.equal(r.left, 20);
+  a.deepEqual(s.w.post({ do: 'open', t: s.t }).sign, { card: 1, turn: 10 }); a.equal(s.w.post({ do: 'poll', t: s.w.token(2) }).sign, undefined); a.equal(s.w.post({ do: 'poll', t: s.w.token(2) }).going, 1);   // others hear how many, never who
+  s.w.B.cache = {}; a.deepEqual(s.poll().sign, { card: 1, turn: 10 }, 'it is in the Sheet, not only in the cache'); s.stay(); a.equal(s.w.read('Claims').filter(x => /^SIGN/.test(x.Line)).length, 1);
+  s.turn(27); a.equal(s.claim({ all: true }).code, 'false'); s.w.tick(3001); a.equal(s.poll().calls.length, 27); s.turn(28); r = s.claim({ all: true }); a.equal(r.won, true); a.equal(r.codes.length, 3); a.equal(new Set(r.codes).size, 3); a.equal(r.code, r.codes[0]); a.equal(r.left, 17); a.equal(r.going, 1);
+  a.deepEqual(codes(s).map(x => [x.Code, x.EarnedBy, x.Status, x.RedeemedBy]), r.codes.map(c => [c, mail(1), 'UNUSED', ''])); a.deepEqual(s.claim().codes, r.codes); a.deepEqual(s.claim({ all: true }).codes, r.codes); a.equal(codes(s).length, 3); a.equal(s.poll().going, 0); a.equal(s.w.read('Claims').at(-1).Line, 'FLOOR');
+  s.w.B.cache = {}; a.deepEqual(s.w.post({ do: 'open', t: s.t }).codes, r.codes);
+  s = staged(() => ['W', 'C0', 'W', 'C1', 'W', 'W', 'W']); s.turn(10); s.stay(); s.turn(17); r = s.claim(); a.equal(r.won, true); a.equal(r.codes, undefined); a.equal(codes(s).length, 1);   // they settle for one: the sign kept the key whole
+  s = staged(() => ['W', 'C0', 'W', 'W', 'W', 'W']); s.turn(12, 6000); r = s.stay(); a.deepEqual(r.sign, { card: 1, turn: 11 }); s.turn(16); a.equal(s.claim().won, true);   // pressed just after the wipe: the sign counts from before it
+  s = staged(() => ['W', 'C0', 'W', 'W', 'W', 'W']); s.turn(16); a.equal(s.stay().code, 'false'); a.equal(s.w.read('Claims').at(-1).Valid, false); a.equal(s.poll().sign, undefined);   // no key, no sign
+  s = staged(c => [...rest(c), 'W']); s.w.set('WINNER_COUNT', '2'); s.w.B.cache = {}; { const g = JSON.parse(s.w.B.props.room.GAME_L); g.winners = 2; s.w.B.props.room.GAME_L = JSON.stringify(g); s.w.B.cache = {}; } s.turn(24); r = s.claim({ all: true }); a.equal(r.codes.length, 2); a.equal(r.left, 0); a.equal(codes(s).length, 2);   // only two left on the rack
+  s = staged(c => [...rest(c).slice(1), 'M', 'W']); s.turn(24); a.equal(s.claim({ all: 'yes' }).codes, undefined); s = staged(c => [...rest(c).slice(1), 'M', 'W']); s.turn(24); a.equal(s.claim({ all: true }).codes.length, 3);   // the skeleton key works here too, and only a real "all" asks for the floor
+});
+
+ok('a sign belongs to its own game: a new GAME_START starts without any', () => {
+  const s = staged(() => ['W']); s.turn(10); s.stay(); a(s.poll().sign); const at = s.w.scheduled(s.w.B.now() + 7200000); const r = s.poll(); a.equal(r.phase, 'soon'); a.equal(r.sign, undefined); a.equal(r.going, 0); a(at);
+});
+
+ok('cards from before there were 100 rooms get new numbers, and nothing else about anybody changes', () => {
+  const w = world(9); w.run('make_tokens'); w.run('deal_cards'); w.post({ do: 'open', t: w.token(1) }); const p = w.players(), was = w.read('Cards'), t = w.B.tab('ROOM', 'Cards'), old = c => Array.from({ length: 25 }, (_, i) => i === 12 ? 0 : i % 5 * 15 + 1 + (Math.floor(i / 5) + c) % 15).join(',');
+  t.rows.slice(1).forEach((r, i) => { r[2] = old(i % 9); }); w.B.cache = {}; a.deepEqual(w.post({ do: 'open', t: w.token(1) }).cards, []);   // until then the page says they're still being drawn up
+  w.env.yes = false; w.run('deal_cards'); a.equal(w.read('Cards')[0].Numbers, old(0)); w.env.yes = true; w.run('deal_cards'); a(new RegExp(was.length + ' cards got new numbers, for 9 players').test(w.said.at(-1)));
+  const now = w.read('Cards'); a.deepEqual(now.map(c => [c.Token, c.CardNo]), was.map(c => [c.Token, c.CardNo])); a.deepEqual(w.players(), p); a.equal(new Set(now.map(c => c.Numbers)).size, was.length); now.forEach(c => a(w.app.ctx.numbers_(c.Numbers))); a.equal(w.post({ do: 'open', t: w.token(1) }).cards.length, p[0].Cards);
+  w.run('deal_cards'); a.deepEqual(w.read('Cards'), now); a(/never change/.test(w.said.at(-1)));
+  t.rows[1][2] = old(1); const at = w.scheduled(); w.go(at + 1000); w.run('deal_cards'); a.equal(w.read('Cards')[0].Numbers, old(1)); a(/already started/.test(w.said.at(-1)));
+});
+
 ok('another shape: the claim follows Settings, and changing it before the start draws up a new night', () => {
   const w = world(6); w.run('make_tokens'); w.run('deal_cards'); const at = w.scheduled(), t = w.token(1), cards = w.post({ do: 'open', t }).cards, plan = () => JSON.parse(w.B.props.room.GAME_L), first = JSON.stringify(plan().order);
   w.set('WINNER_COUNT', '3'); a.equal(w.post({ do: 'poll', t }).of, 3); a.equal(JSON.stringify(plan().order), first, 'the night only changes if it has to');
@@ -170,15 +218,15 @@ ok('another shape: the claim follows Settings, and changing it before the start 
   w.go(at + 6 * EVERY); a.equal(w.post({ do: 'claim', t, card: 1 }).code, 'false'); w.go(at + 7 * EVERY); w.set('PATTERN', 'KEY'); a.equal(w.post({ do: 'claim', t, card: 1 }).won, true); a.equal(w.read('Claims').at(-1).Line, 'CROSS');
 });
 
-ok('the game that was drawn up before this version (75 numbers, no shape) is replaced, not played', () => {
+ok('a game that was drawn up before this version (75 numbers) is replaced, not played', () => {
   const w = world(6); w.run('make_tokens'); w.run('deal_cards'); const at = w.scheduled(); w.B.props.room.GAME_L = JSON.stringify({ order: Array.from({ length: 75 }, (_, i) => i + 1), start: at, every: 8, max: 75, winners: 20, id: 'Lold' }); w.B.cache = {};
   const r = w.post({ do: 'open', t: w.token(1) }); a.deepEqual([r.phase, r.max, r.shape, r.start], ['soon', TURNS, 'KEY', at]); a.equal(JSON.parse(w.B.props.room.GAME_L).order.length, TURNS);
 });
 
-ok('a full game with 200 players: exactly WINNER_COUNT codes, all different, one each, and late joiners can win', () => {
+ok('a full game with 200 players, some of them after the whole floor: exactly WINNER_COUNT codes, all different, one or up to three each, and late joiners can win', () => {
   const N = 200, w = world(N, { by: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [i + 100, id(1 + i % 40)])) }); w.run('make_tokens'); w.run('deal_cards');
   const count = [1, 2, 3].map(c => w.players().filter(p => p.Cards === c).length); a.equal(count.reduce((x, y) => x + y), N); a(count.every(c => c > 40));
-  const at = w.scheduled(), who = w.players().map((p, i) => ({ t: p.Token, i, late: i % 9 === 0 ? 8 : 0 })); let won = 0, missed = 0, over = 0;
+  w.set('WINNER_COUNT', '60'); const at = w.scheduled(), who = w.players().map((p, i) => ({ t: p.Token, i, late: i % 9 === 0 ? 8 : 0, bold: i % 5 === 2 })); let won = 0, missed = 0, over = 0, signs = 0, floors = 0;
   for (let k = 0; k < TURNS && !over; k++) {
     w.go(at + k * EVERY + 500);
     const line = who.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
@@ -187,14 +235,15 @@ ok('a full game with 200 players: exactly WINNER_COUNT codes, all different, one
       if (!x.cards) { const r = w.post({ do: 'open', t: x.t }); a.equal(r.calls.length, k + 1); x.cards = r.cards; }   // a late one sees every number so far
       if (x.done) continue; w.tick(5);
       const r = w.post({ do: 'poll', t: x.t }); a.equal(r.ok, true); if (r.phase === 'over') { over++; continue; }
-      const l = keyOf(x.cards, r.calls); if (!l) continue;
-      const c = w.post({ do: 'claim', t: x.t, ...l }); if (c.ok) { won++; x.done = c.code; } else { a.equal(c.code, 'over'); missed++; }
+      if (x.sign) a.deepEqual(r.sign, x.sign); const floor = !!x.sign && whole(x.cards[x.sign.card - 1], r.calls, WHOLE, x.sign.turn), l = x.sign ? (floor || r.left < 6) && { card: x.sign.card, all: floor } : keyOf(x.cards, r.calls); if (!l) continue;
+      if (x.bold && !x.sign && r.left >= 6) { const s = w.post({ do: 'stay', t: x.t, ...l }); a.equal(s.ok, true); a.equal(s.left, r.left); a.equal(s.code, undefined); x.sign = s.sign; signs++; continue; }
+      const c = w.post({ do: 'claim', t: x.t, ...l }); if (c.ok) { x.done = c.codes || [c.code]; won += x.done.length; if (floor) { floors++; a.equal(x.done.length, Math.min(3, r.left)); } else a.equal(x.done.length, 1); } else { a.equal(c.code, 'over'); missed++; }
     }
   }
-  const codes = w.read('Codes'); a.equal(won, 20); a.equal(codes.length, 20); a.equal(new Set(codes.map(c => c.Code)).size, 20); a.equal(new Set(codes.map(c => c.EarnedBy)).size, 20); a(over > 0);
-  who.filter(x => x.done).forEach(x => a.equal(codes.find(c => c.EarnedBy === mail(x.i + 1)).Code, x.done));
+  const codes = w.read('Codes'); a.equal(won, 60); a.equal(codes.length, 60); a.equal(new Set(codes.map(c => c.Code)).size, 60); a(over > 0); a(signs > 0); a.equal(new Set(codes.map(c => c.EarnedBy)).size, who.filter(x => x.done).length); a.equal(w.read('Claims').filter(c => /^SIGN/.test(c.Line)).length, signs); a.equal(w.read('Claims').filter(c => c.Line === 'FLOOR' && c.Valid === true).length, floors);
+  who.forEach(x => a.deepEqual(codes.filter(c => c.EarnedBy === mail(x.i + 1)).map(c => c.Code), x.done || []));
   w.B.cache = {}; w.tick(600000); const end = w.post({ do: 'open', t: who.find(x => !x.done).t }); a.equal(end.phase, 'over'); a.equal(end.left, 0); a(end.openAll > at); a(end.calls.length < TURNS);   // the calling stopped with the last key, and stays stopped
-  const winner = who.find(x => x.done); a.equal(w.post({ do: 'open', t: winner.t }).code, winner.done); a.deepEqual(w.post({ do: 'open', t: winner.t }).cards, winner.cards);
+  const winner = who.find(x => x.done); a.equal(w.post({ do: 'open', t: winner.t }).code, winner.done[0]); a.deepEqual(w.post({ do: 'open', t: winner.t }).cards, winner.cards);
 });
 
 ok('once the calling starts, Settings can\'t bend the game; a new GAME_START begins a new one', () => {
@@ -219,10 +268,10 @@ ok('rehearsal: fast, core team only, never touches a real row, and Reset clears 
   w.set('REHEARSAL', 'ON'); w.run('make_tokens'); w.run('deal_cards'); a.equal(JSON.stringify(real()), before);
   const p = w.players(' (rehearsal)'); a.equal(p.length, 9); a(p.every(x => /^core/.test(x.Email) && x.Token[0] === 'r')); a.deepEqual([3, 2, 1].map(n => p.filter(x => x.Cards === n).length), [3, 3, 3]);
   const s = Object.fromEntries(w.read('Settings').map(x => [x.Setting, x.Value])); a(s.REHEARSAL_START && s.REHEARSAL_OPEN_ALL_AT);
-  let r = w.post({ do: 'open', t: p[0].Token }); a.equal(r.rehearsal, true); a.equal(r.every, 5); a.equal(r.of, 3); const start = r.start; a(start - w.B.now() >= 180000 && start - w.B.now() <= 240000);
+  let r = w.post({ do: 'open', t: p[0].Token }); a.equal(r.rehearsal, true); a.equal(r.every, 5); a.equal(r.of, 6); const start = r.start; a(start - w.B.now() >= 180000 && start - w.B.now() <= 240000);
   a.equal(w.post({ do: 'open', t: w.token(1) }).start, at); a.equal(w.post({ do: 'open', t: w.token(1) }).rehearsal, undefined); before = JSON.stringify(real());   // the real game is still where it was
-  a.equal(r.max, 240); w.go(start + 5000 * 239); for (const x of p) { const c = w.post({ do: 'open', t: x.Token }), l = c.cards && keyOf(c.cards, c.calls); if (l) w.post({ do: 'claim', t: x.Token, ...l }); }
-  a.equal(w.read('Codes (rehearsal)').length, 3); a.equal(JSON.stringify(real()), before);
+  a.equal(r.max, 300); w.go(start + 5000 * 299); for (const x of p) { const c = w.post({ do: 'open', t: x.Token }), l = c.cards && keyOf(c.cards, c.calls); if (l) w.post({ do: 'claim', t: x.Token, ...l }); }
+  a.equal(w.read('Codes (rehearsal)').length, 6); a.equal(JSON.stringify(real()), before);
   w.set('REHEARSAL', 'OFF'); a.equal(w.post({ do: 'open', t: p[0].Token }).code, 'token'); w.set('REHEARSAL', 'ON'); a.equal(w.post({ do: 'open', t: p[0].Token }).ok, true);
   w.env.yes = false; w.run('reset_rehearsal'); a.equal(w.players(' (rehearsal)').length, 9); w.env.yes = true; w.run('reset_rehearsal');
   for (const n of ['Players', 'Cards', 'Claims', 'Codes', 'Flags']) a.equal(w.read(n + ' (rehearsal)').length, 0); a.equal(JSON.stringify(real()), before); a.equal(w.post({ do: 'open', t: p[0].Token }).code, 'token'); a.equal(w.B.props.room.GAME_R, undefined); a(w.B.props.room.GAME_L);
@@ -241,7 +290,7 @@ ok('invites: one each, nobody twice, a failure is tried again, and nothing goes 
 }));
 
 ok('the invite follows EMAIL_DARK_MODE.md', () => {
-  const w = world(3), v = w.app.ctx.invite_({ Token: 'k' + 'a'.repeat(27), ApplicantID: 'APP-0001' }, '<b>Bea</b>', { start: T0, every: 8, max: 340, winners: 80, shape: 'KEY' }), h = v.html; a(/About 45 minutes/.test(h) && /shape of a key/.test(h) && /shape of a key/.test(v.text) && /first 80 people/.test(v.text) && !/five in a row|full line/i.test(h + v.text));
+  const w = world(3), v = w.app.ctx.invite_({ Token: 'k' + 'a'.repeat(27), ApplicantID: 'APP-0001' }, '<b>Bea</b>', { start: T0, every: 8, max: 450, winners: 80, shape: 'KEY' }), h = v.html; a(/An hour at most/.test(h) && /shape of a key/.test(h) && /shape of a key/.test(v.text) && /There are 80 keys/.test(v.text) && /three keys/.test(v.text) && /three keys/.test(h) && !/five in a row|full line/i.test(h + v.text));
   a.deepEqual([...new Set(h.match(/background-color:[^;}"]+/g))].sort(), ['background-color:#a32620', 'background-color:#b83029 !important']); a(!/bgcolor/i.test(h)); a(/light only/.test(h)); a(h.trim().endsWith('</html>') && /gmail-fix[^]*<\/div>\s*<\/body>/.test(h));
   for (const c of new Set([...h.matchAll(/class="[^"]*\b(t-[a-z]+)/g)].map(x => x[1]))) { a(h.includes('[data-ogsc] .' + c + ' {'), c); a(new RegExp('prefers-color-scheme: dark\\) \\{[^@]*\\.' + c + ' \\{').test(h), c); }
   a(!h.includes('<b>Bea')); a(!v.text.includes('!')); a(!/officer/i.test(h + v.text)); a(Buffer.byteLength(h) < 100000);   // Gmail cuts emails off at 102 KB
