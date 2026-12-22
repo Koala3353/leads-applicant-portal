@@ -2549,7 +2549,7 @@
     const hour = () => ((Date.now() + 288e5) % 864e5) / 36e5;   // Manila, 0 to 24
     // where they stand on the camera: [side of the path, how much of the distance is left]. They move along this list.
     const SPOTS = [[.42, 1], [-.95, .74], [1.15, .86], [-.3, .62]];
-    let world = null, box = [0, 0], st = null, want = null, on = false, raf = 0, last = 0, z = 0, stops = [[0, 0]], roomAt = null, goAt = null, askAt = Infinity, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
+    let world = null, box = [0, 0], st = null, want = null, on = false, raf = 0, last = 0, z = 0, stops = [[0, 0]], roomAt = null, goAt = null, askAt = Infinity, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, late = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
     const beam = { x: 0, y: 0, a: 0, to: 0, off: 0 }, found = new Set(); let onIt = null, onFor = 0;
 
     /* what the flashlight finds: z down the path, x beside it, y off the ground, r = size, all in metres. Drawn in grey light. */
@@ -2634,7 +2634,8 @@
       const who = st.away || gone ? 0 : 1, atGate = z < 50;
       s.who = atGate ? { z: far, x: S.pathX(far) + sp[0], on: who * S.smooth(1.7, 3.2, far - zz) } : { z: S.CABIN - 3, x: spot % 2 ? 4.2 : -3.8, on: who * S.smooth(S.CABIN - 44, S.CABIN - 26, z) };
       const t0 = performance.now(); world.draw(s); slow = slow * .9 + (performance.now() - t0) * .1;
-      if (++frames === 40 && slow > 15) { world.coarser(box[0], box[1]); frames = 0; world.wall(st.count, seeded(st.id)); }   // a slow phone gets bigger dots
+      late = slow > 17 ? late + 1 : 0;
+      if (++frames > 60 && late > 50) { world.coarser(box[0], box[1]); frames = late = 0; world.wall(st.count, seeded(st.id)); }   // a slow phone gets bigger dots, but only if it stays slow: everybody's first seconds are busy
       // the words on the big screen
       const re = $('nwRe'), big = s.big, on = big ? big[4] : 0; re.style.opacity = on > .05 ? on : 0;
       if (on > .05) {
