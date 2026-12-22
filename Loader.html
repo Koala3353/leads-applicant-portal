@@ -5,12 +5,14 @@
      - Closes again automatically when someone clicks a link to another portal page, naming where they're going.
      - Loader.show('Uploading…') / Loader.hide() can also be used for slow actions.
      Look (Dec 2026 redesign): the wait is a place you pass through on the way, printed in the same ink dots as the hub.
-     Four scenes, drawn here (no pictures to download), and the one you leave through is the one you arrive in:
-       woods    a walk in the dark with a flashlight. The beam opens onto the page. To the hub, for accepted people
+     Five scenes, drawn here (no pictures to download), and the one you leave through is the one you arrive in:
+       tv       a set in a dark room, changing channels until it finds you. The page comes on in it. To the hub, for accepted people
+       door     the observation room. Somebody walks past the glass, then the door swings open. To payment and requirements
        lift     behind the doors of the hotel lift while the needle goes round. They slide open. To the front desk
        drawer   somebody going through the files for yours. The drawer drops away. To the forms, and for slow actions
        cams     a wall of cameras looking for you. They switch off one by one. To the game, and the hub for everyone else
      A page that isn't a form says which scene it opens with: data-scene="lift", "cams" or "hub" on its body tag.
+     A page that takes longer than TEST (below) gets the blue broadcast card, so nobody thinks it's broken.
      While it waits it runs at about 24 pictures a second; once the page is open nothing here runs. Reduced motion or CRT
      off: one still picture and a fade. -->
 <style>
@@ -29,6 +31,16 @@
   .ld-msg.swap{opacity:0}
   @media (min-width:700px){.ld-msg{min-height:1.5em}}
   @media (max-height:480px){.ld-dest{font-size:clamp(1.6rem,4.6vw,2.3rem)}.ld-hold{padding-bottom:18px;gap:5px}.ld-msg{min-height:1.5em;font-size:1rem}}
+  /* the broadcast card, for when Google is slow */
+  .ld-test{position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),#000ff0;color:#fefffe;
+    padding:max(22px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
+  .ld.on.test .ld-test{display:flex}.ld.on.test .ld-hold{display:none}
+  .ld-test p{margin:0}
+  .ld-test .top{display:flex;justify-content:space-between;gap:14px;font:400 1.25rem/1 VT323,ui-monospace,monospace;letter-spacing:.03em}
+  .ld-test .big{font:400 clamp(4rem,min(23vw,24vh),13rem)/.92 Anton,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.005em}
+  .ld-test .txt{max-width:25em;margin-top:18px;font:400 1.15rem/1.5 'Special Elite','Courier New',monospace;text-wrap:pretty}
+  .ld-test .bars{display:grid;grid-template-columns:repeat(6,1fr);height:clamp(34px,9vh,84px);margin:0 calc(max(22px,env(safe-area-inset-right))*-1) 0 calc(max(22px,env(safe-area-inset-left))*-1)}
+  .ld-test .bars i:nth-child(1){background:#fefffe}.ld-test .bars i:nth-child(2){background:#fffc04}.ld-test .bars i:nth-child(3){background:#808080}.ld-test .bars i:nth-child(4){background:#e50000}.ld-test .bars i:nth-child(5){background:#050505}.ld-test .bars i:nth-child(6){background:#fefffe}
   .ld.soft,.ld.soft .ld-hold{transition:opacity .22s;transform:none}
   .ld.soft.going{opacity:0}
 </style>
@@ -40,6 +52,7 @@
     <p class="ld-dest" id="ldDest">Your file</p>
     <p class="ld-msg" id="ldMsg">Give me a second to find it.</p>
   </div>
+  <div class="ld-test" id="ldTest"></div>
 </div>
 
 <script>
@@ -59,7 +72,7 @@
       const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
       const grey = (v, a = 1) => { v = Math.round(clamp(v, 0, 255)); return 'rgba(' + v + ',' + v + ',' + v + ',' + a + ')'; };
       const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-      const RED = 'rgb(229,0,0)', YELLOW = 'rgb(255,250,20)';
+      const RED = 'rgb(229,0,0)', BLUE = 'rgb(0,15,240)', YELLOW = 'rgb(255,250,20)';
       const ramp = (g, x0, y0, x1, y1, stops) => { const q = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(s => q.addColorStop(s[0], grey(s[1], s[2]))); return q; };
       const round = (g, x, y, r, stops) => { const q = g.createRadialGradient(x, y, 0, x, y, Math.max(1, r)); stops.forEach(s => q.addColorStop(s[0], grey(s[1], s[2]))); return q; };
       const poly = (g, pts) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fill(); };
@@ -70,31 +83,72 @@
       /** the bottom of the picture goes dark, so the words are always readable */
       const shade = (g, W, H) => { const a = Math.min(H * .52, words + 6), b = Math.min(H * .5, 150 / px); g.fillStyle = ramp(g, 0, H, 0, H - a - b, [[0, 6], [a / (a + b), 6], [1, 6, 0]]); g.fillRect(0, H - a - b, W, a + b); };
 
+      /** what the cameras see. Shared by the wall and the set: pictures(g, t).hall(w, h, which one) */
+      const pictures = (g, t) => ({
+        hall(w, h, q) { g.fillStyle = grey(70); g.fillRect(0, 0, w, h); const x = w * (.46 + .05 * (q % 3)), y = h * .44; g.fillStyle = ramp(g, 0, y, 0, h, [[0, 60], [1, 150]]); poly(g, [[0, h], [w, h], [x + w * .1, y + h * .12], [x - w * .1, y + h * .12]]); g.fillStyle = grey(110); poly(g, [[0, 0], [x - w * .1, y - h * .12], [x - w * .1, y + h * .12], [0, h]]); g.fillStyle = grey(88); poly(g, [[w, 0], [x + w * .1, y - h * .12], [x + w * .1, y + h * .12], [w, h]]); g.fillStyle = grey(212); g.fillRect(x - w * .1, y - h * .12, w * .2, h * .24); g.fillStyle = grey(26); for (const d of [-1, 1]) for (const [m, n] of [[.2, .3], [.38, .46]]) poly(g, [[x + d * w * m, h * (.5 - m * .62)], [x + d * w * n, h * (.5 - n * .72)], [x + d * w * n, h * (.44 + n * 1.05)], [x + d * w * m, h * (.45 + m * .95)]]); if ((t * .3 + q) % 3 < .8) { g.fillStyle = grey(8); person(g, x + w * .02, y + h * .125, h * .2); } },
+        stairs(w, h) { g.fillStyle = grey(54); g.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { g.fillStyle = grey(200 - i * 19); g.fillRect(w * (.12 + i * .035), h * (.9 - i * .1), w * (.76 - i * .07), h * .035); g.fillStyle = grey(84 - i * 6); g.fillRect(w * (.12 + i * .035), h * (.935 - i * .1), w * (.76 - i * .07), h * .066); } g.strokeStyle = grey(224); g.lineWidth = Math.max(1, w * .012); g.beginPath(); g.moveTo(w * .1, h * .62); g.lineTo(w * .38, 0); g.stroke(); },
+        chair(w, h, q) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 34], [.62, 78], [.63, 120], [1, 70]]); g.fillRect(0, 0, w, h); g.fillStyle = round(g, w * .5, h * .74, w * .42, [[0, 230, .8], [1, 230, 0]]); g.fillRect(0, h * .5, w, h * .5); g.fillStyle = grey(10); g.fillRect(w * .4, h * .34, w * .035, h * .5); g.fillRect(w * .565, h * .34, w * .035, h * .5); g.fillRect(w * .4, h * .36, w * .2, h * .05); g.fillRect(w * .4, h * .46, w * .2, h * .04); g.fillRect(w * .38, h * .6, w * .25, h * .05); g.fillRect(w * .375, h * .62, w * .03, h * .28); g.fillRect(w * .605, h * .62, w * .03, h * .28); },
+        trees(w, h, q) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 60], [.7, 138], [.72, 70], [1, 40]]); g.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { const x = w * (i / 8 + rnd(i + q) * .06), r = w * (.014 + rnd(i * 3 + q) * .024); g.fillStyle = grey(14 + 20 * rnd(i)); g.fillRect(x, 0, r, h * (.74 + rnd(i + 4) * .14)); } if ((t * .24 + q * .37) % 2 > 1.2) { g.fillStyle = grey(8); person(g, w * .46, h * .82, h * .36); } },
+        door(w, h) { g.fillStyle = grey(66); g.fillRect(0, 0, w, h); g.fillStyle = grey(116); g.fillRect(0, h * .86, w, h * .14); g.fillStyle = grey(22); g.fillRect(w * .33, h * .14, w * .34, h * .73); g.fillStyle = grey(140); g.fillRect(w * .36, h * .18, w * .28, h * .69); g.fillStyle = grey(96); g.fillRect(w * .4, h * .24, w * .2, h * .24); g.fillRect(w * .4, h * .54, w * .2, h * .26); g.fillStyle = grey(240); g.fillRect(w * .36, h * .855, w * .28, h * .016); dot(g, w * .605, h * .54, w * .012); },
+        gate(w, h) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 24], [.7, 90], [.71, 128], [1, 60]]); g.fillRect(0, 0, w, h); g.fillStyle = grey(8); g.fillRect(w * .12, h * .24, w * .05, h * .62); g.fillRect(w * .83, h * .24, w * .05, h * .62); g.fillRect(w * .06, h * .18, w * .88, h * .07); g.fillStyle = grey(236); dot(g, w * .145, h * .36, w * .022); dot(g, w * .855, h * .36, w * .022); g.strokeStyle = grey(12); g.lineWidth = Math.max(1, w * .01); for (let i = 0; i < 7; i++) { const x = w * (.2 + i * .1); g.beginPath(); g.moveTo(x, h * .42); g.lineTo(x, h * .84); g.stroke(); } },
+        static(w, h) { g.fillStyle = grey(66); g.fillRect(0, 0, w, h); for (let i = 0; i < 170; i++) { g.fillStyle = grey(Math.random() * 255); g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * w * .12, 1 + Math.random() * 1.6); } },
+        you(w, h) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 46], [1, 92]]); g.fillRect(0, 0, w, h); g.fillStyle = round(g, w * .5, h * .5, w * .5, [[0, 235, .9], [.5, 150, .5], [1, 90, 0]]); g.fillRect(0, 0, w, h); g.fillStyle = grey(8); const y = h * .012 * Math.sin(t * 1.6); g.beginPath(); g.ellipse(w * .5, h * .5 + y, w * .1, h * .15, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(w * .2, h); g.quadraticCurveTo(w * .22, h * .7 + y, w * .44, h * .66 + y); g.lineTo(w * .56, h * .66 + y); g.quadraticCurveTo(w * .78, h * .7 + y, w * .8, h); g.fill(); },
+        eyes(w, h, q) { g.fillStyle = grey(12); g.fillRect(0, 0, w, h); for (let i = 0; i < 15; i++) { const e = w * (.07 + .075 * rnd(i + q)), x = w * ((i % 5 + .5) / 5 + (rnd(i * 3) - .5) * .1), y = h * ((Math.floor(i / 5) + .5) / 3 + (rnd(i * 7) - .5) * .16), shut = (t + rnd(i) * 5) % (2.6 + rnd(i + 4) * 3) < .16 ? .12 : 1, d = Math.sin(t * .7 + q) * e * .4; g.fillStyle = grey(238); g.beginPath(); g.moveTo(x - e, y); g.quadraticCurveTo(x, y - e * 1.1 * shut, x + e, y); g.quadraticCurveTo(x, y + e * 1.1 * shut, x - e, y); g.fill(); if (shut < 1) continue; g.fillStyle = grey(0); dot(g, x + d, y, e * .42); g.fillStyle = grey(255); dot(g, x + d - e * .14, y - e * .16, e * .11); } },
+        bars(w, h) { [grey(236), YELLOW, grey(150), BLUE, RED, grey(70), grey(10)].forEach((k, i) => { g.fillStyle = k; g.fillRect(w * i / 7, 0, w / 7 + 1, h); }); g.fillStyle = grey(10); g.fillRect(0, h * .74, w, h * .26); g.fillStyle = grey(236); g.fillRect(w * .16, h * .8, w * .3, h * .2); }
+      });
+
       /* Every scene is drawn once per picture: t = seconds since it began, c = how much of the page it covers (0 to 1), s = its own dice.
          Whatever a scene rubs out, the page shows through. */
       const SCENES = {
-        /* the path to camp */
-        woods(g, W, H, t, c, s) {
-          const hz = H * .4 + Math.abs(Math.sin(t * 3.1)) * H * .007, f = Math.min(H * .62, W * 1.1), walk = t * 1.35, bx = W * (.5 + .12 * Math.sin(t * .9 + s.a) + .04 * Math.sin(t * 2.3)), by = hz + H * (.02 + .035 * Math.sin(t * 1.3 + s.b)), R = Math.min(W * .85, H * .56);
-          g.fillStyle = ramp(g, 0, 0, 0, hz, [[0, 40], [.5, 84], [1, 186]]); g.fillRect(0, 0, W, hz + 1); g.fillStyle = ramp(g, 0, hz, 0, H, [[0, 104], [.4, 122], [1, 90]]); g.fillRect(0, hz, W, H - hz);
-          g.fillStyle = ramp(g, 0, hz, 0, H, [[0, 150], [.35, 214], [1, 235]]); const bend = Math.sin(walk * .11 + s.a) * W * .16; g.beginPath(); g.moveTo(W / 2 + bend - 1, hz); g.quadraticCurveTo(W / 2 + bend * .3, hz + (H - hz) * .3, W * .5 - f * .72, H); g.lineTo(W * .5 + f * .72, H); g.quadraticCurveTo(W / 2 + bend * .3 + f * .1, hz + (H - hz) * .3, W / 2 + bend + 1, hz); g.fill();
-          for (let i = 0; i < 46; i++) { const x = ((rnd(i + 200) * 1.3 + bend / W * .5 + 1.3) % 1.3 - .15) * W, w = W * (.003 + rnd(i + 230) * .008) + .6, v = 60 + rnd(i + 260) * 62; g.fillStyle = grey(v); g.fillRect(x, 0, w, hz + 2); }   // the ones too far to reach
-          g.fillStyle = grey(48); g.beginPath(); g.moveTo(-2, hz + 4); for (let x = -2; x <= W + 6; x += 4) g.lineTo(x, hz + 2 - H * .022 * (rnd(Math.floor(x / 4) + 500) + .5 * Math.sin(x * .05 + bend * .02)) * (1 - .9 * Math.exp(-Math.pow((x - W / 2 - bend) / (W * .025), 2)))); g.lineTo(W + 6, hz + 4); g.fill();
-          for (let i = 0; i < 64; i++) { const z = 8 - (walk + rnd(i + 300) * 8) % 8 + .6, q = f / z, d = i % 2 ? 1 : -1, y = hz + 1.05 * q, k = (y - hz) / (H - hz), x = W / 2 + bend * (1 - k) * (1 - k) + d * f * .72 * Math.pow(k, .92), h = q * (.09 + rnd(i + 330) * .13); g.fillStyle = grey(52 + rnd(i + 360) * 70); for (let b = -2; b < 3; b++) poly(g, [[x + b * q * .035 - q * .012, y], [x + b * q * .06 + d * q * .02, y - h * (1 - Math.abs(b) * .16)], [x + b * q * .035 + q * .012, y]]); }   // grass along the edges
-          for (let i = 0; i < 70; i++) { const z = 9 - (walk + rnd(i) * 9) % 9 + .55, x = (rnd(i + 90) - .5) * 7, w = f * .035 / z * (1 + rnd(i + 40)); g.fillStyle = grey(rnd(i + 7) > .5 ? 40 : 190); g.fillRect(W / 2 + x * f / z, hz + 1.05 * f / z, w * 2, w); }   // leaves and stones
-          const far = 19, all = []; for (let i = 0; i < 34; i++) { const lap = Math.floor((walk + rnd(i) * far) / far), q = i * 7 + lap * 131; all.push([far - (walk + rnd(i) * far) % far + .35, (i % 2 ? 1 : -1) * (1.15 + rnd(q) * 6.4), .16 + rnd(q + 1) * .17, q]); }
-          const who = (t + s.c) % 11, seen = smooth(2.6, 3.2, who) * (1 - smooth(5.2, 5.5, who)); let shown = !(seen > 0);
-          all.sort((a, b) => b[0] - a[0]).forEach(([z, x, r, q]) => {
-            if (!shown && z < 7.5) { shown = true; g.globalAlpha = seen; g.fillStyle = grey(8); person(g, W / 2 + s.d * 1.15 * f / 7.5, hz + 1.05 * f / 7.5, 1.75 * f / 7.5); g.globalAlpha = 1; }   // somebody is standing by the path. They're gone before you get there
-            const X = W / 2 + x * f / z, w = r * f / z, y = hz + 1.05 * f / z, v = 250 / (1 + z * .15) * (1 - .86 * smooth(far - 5, far, z)) + 128 * smooth(9, far, z), lean = (rnd(q + 2) - .5) * w * 1.6; if (X < -w * 6 || X > W + w * 6) return;
-            const left = X > bx ? 1 : .45, right = X > bx ? .45 : 1; g.fillStyle = ramp(g, X - w / 2, 0, X + w / 2, 0, [[0, v * left * .62], [.5, v], [1, v * right * .62]]);
-            poly(g, [[X - w * .85, y + w * .12], [X - w * .5, y - w * 1.5], [X - w * .4 + lean, -2], [X + w * .4 + lean, -2], [X + w * .5, y - w * 1.6], [X + w * .9, y + w * .1]]);
-            g.strokeStyle = grey(v * .72); for (let b = 0; b < 4; b++) { const h = y - f / z * (1.1 + rnd(q + b * 3) * 2.6), d = rnd(q + b * 5) > .5 ? 1 : -1, l = w * (2 + rnd(q + b) * 3.4); g.lineWidth = Math.max(.6, w * .13); g.beginPath(); g.moveTo(X, h); g.quadraticCurveTo(X + d * l * .5, h - l * .12, X + d * l, h - l * (.35 + rnd(q + b * 9) * .4)); g.stroke(); }
-            if (w > 5) { g.strokeStyle = grey(v * .4); g.lineWidth = Math.max(.6, w * .05); for (let b = -1; b < 2; b++) { g.beginPath(); g.moveTo(X + b * w * .24, y - w * .6); g.quadraticCurveTo(X + b * w * .16, y / 2, X + b * w * .2 + lean, 0); g.stroke(); } }
+        /* a television in a dark room */
+        tv(g, W, H, t, c, s) {
+          const tall = H > W, o = 1 - c, sw = tall ? W * .76 : Math.min(W * .44, H * .7), sh = sw * .76, X = W / 2, Y = H * (tall ? .35 : .36), go = smooth(0, 1, o), zoom = 1 + (Math.max(W / sw, H / sh) * 1.3 - 1) * Math.pow(go, 1.6), k = t / 1.7 + s.a, ch = Math.floor(k), into = k - ch;
+          const LIST = ['hall', 'eyes', 'stairs', 'you', 'chair', 'bars', 'gate', 'trees', 'eyes', 'door'], n = (ch * 3 + s.d) % LIST.length, snow = into < .17 || o > 0, glow = snow ? 150 + Math.random() * 60 : 120 + 50 * rnd(ch) + 12 * Math.sin(t * 9), at = f => { g.save(); g.translate(X, Y + (H / 2 - Y) * go); g.scale(zoom, zoom); g.translate(-X, -Y); f(); g.restore(); };
+          const box = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+          const glass = m => { const a = sw / 2 - m, b = sh / 2 - m, e = sw * .045; g.beginPath(); g.moveTo(X - a + e, Y - b + e * .6); g.quadraticCurveTo(X, Y - b - e * .4, X + a - e, Y - b + e * .6); g.quadraticCurveTo(X + a, Y - b + e * .8, X + a, Y - b + e * 2); g.quadraticCurveTo(X + a + e * .4, Y, X + a, Y + b - e * 2); g.quadraticCurveTo(X + a, Y + b - e * .8, X + a - e, Y + b - e * .6); g.quadraticCurveTo(X, Y + b + e * .4, X - a + e, Y + b - e * .6); g.quadraticCurveTo(X - a, Y + b - e * .8, X - a, Y + b - e * 2); g.quadraticCurveTo(X - a - e * .4, Y, X - a, Y - b + e * 2); g.quadraticCurveTo(X - a, Y - b + e * .8, X - a + e, Y - b + e * .6); g.closePath(); };
+          g.fillStyle = grey(7); g.fillRect(0, 0, W, H);
+          at(() => {
+            const m = sw * .075, foot = sh * .24, l = X - sw / 2 - m, top = Y - sh / 2 - m, w = sw + m * 2, h = sh + m * 1.5 + foot, fl = top + h + sh * .2;
+            g.fillStyle = round(g, X, Y, sw * 1.35, [[0, glow, .5], [1, glow, 0]]); g.fillRect(-W, -H, W * 3, H * 3);   // the wall behind it
+            g.fillStyle = grey(9); g.fillRect(-W, fl, W * 3, H * 3); g.save(); g.translate(X, fl); g.scale(1, .3); g.fillStyle = round(g, 0, 0, sw * 1.1, [[0, glow, .85], [1, glow, 0]]); g.fillRect(-W * 2, 0, W * 4, H * 4); g.restore();   // and the floor in front
+            g.strokeStyle = grey(150); g.lineWidth = Math.max(1, sw * .008); g.beginPath(); g.moveTo(X - sw * .03, top); g.lineTo(X - sw * .27, top - sh * .34); g.moveTo(X + sw * .03, top); g.lineTo(X + sw * .2, top - sh * .4); g.stroke(); g.fillStyle = grey(190); dot(g, X - sw * .27, top - sh * .34, sw * .011); dot(g, X + sw * .2, top - sh * .4, sw * .011);
+            g.fillStyle = grey(2); g.fillRect(l + w * .1, top + h - 2, w * .045, fl - top - h + 3); g.fillRect(l + w * .855, top + h - 2, w * .045, fl - top - h + 3);
+            g.fillStyle = ramp(g, l, 0, l + w, 0, [[0, 60], [.08, 112], [.9, 92], [1, 44]]); box(l, top, w, h, sw * .05); g.fill(); g.fillStyle = grey(24); box(l + m * .45, top + m * .45, w - m * .9, sh + m * 1.1, sw * .06); g.fill();
+            const py = top + m * 1.6 + sh + foot * .42; g.fillStyle = grey(38); for (let i = 0; i < 15; i++) g.fillRect(l + w * (.07 + i * .034), py - foot * .2, w * .013, foot * .42);   // the speaker
+            for (const [x, a] of [[.72, ch * 1.05 + smooth(0, .1, into) * 1.05], [.87, 1.9]]) { g.fillStyle = grey(20); dot(g, l + w * x, py, foot * .27); g.fillStyle = grey(196); dot(g, l + w * x, py, foot * .2); g.strokeStyle = grey(20); g.lineWidth = Math.max(1, foot * .06); g.beginPath(); g.moveTo(l + w * x, py); g.lineTo(l + w * x + Math.cos(a) * foot * .19, py + Math.sin(a) * foot * .19); g.stroke(); }   // the dial clicks round
+            g.save(); glass(0); g.clip(); g.translate(X - sw / 2, Y - sh / 2); pictures(g, t)[snow ? 'static' : LIST[n]](sw, sh, ch);
+            if (!snow) { const roll = ((t * .3 + s.b) % 1.4) * sh; g.fillStyle = grey(255, .14); g.fillRect(0, roll, sw, sh * .1); if (LIST[n] === 'you') { const l = sw * .07; g.strokeStyle = RED; g.lineWidth = Math.max(1.4, sw * .012); for (const [x, y, i, j] of [[.33, .24, 1, 1], [.67, .24, -1, 1], [.33, .8, 1, -1], [.67, .8, -1, -1]]) { g.beginPath(); g.moveTo(sw * x + i * l, sh * y); g.lineTo(sw * x, sh * y); g.lineTo(sw * x, sh * y + j * l); g.stroke(); } } }
+            g.fillStyle = round(g, sw / 2, sh / 2, sw * .72, [[0, 0, 0], [.7, 0, .12], [1, 0, .78]]); g.fillRect(0, 0, sw, sh);
+            g.font = '400 ' + Math.max(9, sw * .1) + 'px VT323,monospace'; g.textAlign = 'right'; g.textBaseline = 'top'; const no = 'CH 0' + (n % 9 + 1), tw = sw * .22; g.fillStyle = grey(4); g.fillRect(sw * .93 - tw, sh * .07, tw, sw * .095); g.fillStyle = grey(255); g.fillText(no, sw * .915, sh * .07); g.restore();
           });
-          g.globalCompositeOperation = 'multiply'; g.fillStyle = round(g, bx, by, R, [[0, 255], [.4, 250], [.66, 158], [.86, 70], [1, 36]]); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'screen'; g.fillStyle = round(g, bx, by, R * .8, [[0, 40], [1, 0]]); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
           shade(g, W, H);
-          if (c < 1) { const o = 1 - c, r = R * .1 + Math.hypot(W, H) * .95 * o * o, q = g.createRadialGradient(bx, by, r * .55, bx, by, r); q.addColorStop(0, 'rgba(0,0,0,' + clamp(o * 9) + ')'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = q; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+          if (o > 0) at(() => { g.globalCompositeOperation = 'destination-out'; g.globalAlpha = clamp((o - .12) / .5); g.fillStyle = '#000'; glass(sw * .004); g.fill(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; });   // the page comes on in it
+        },
+
+        /* the door of the observation room */
+        door(g, W, H, t, c, s) {
+          const tall = H > W, o = 1 - c, dh = H * (tall ? .6 : .74), dw = Math.min(dh * .47, W * .62), up = H * (tall ? .15 : .14), L = W / 2 - dw / 2, base = up + dh, cy = up + dh * .46, a = smooth(0, .8, o) * 1.75, zoom = 1 + (Math.max(W / dw, H / dh) * 1.5 - 1) * Math.pow(clamp((o - .2) / .8), 2), cos = Math.cos(a), sin = Math.sin(a), fr = dw * .075, hum = .9 + .1 * Math.sin(t * 7) * Math.sin(t * 1.3);
+          const at = f => { g.save(); g.translate(W / 2, cy); g.scale(zoom, zoom); g.translate(-W / 2, -cy); f(); g.restore(); }, P = (u, v) => { const k = 1 + u * .3 * sin; return [L + u * dw * cos, cy + (up + v * dh - cy) * k]; }, pane = (v, u0, v0, u1, v1) => { g.fillStyle = typeof v === 'string' ? v : grey(v); poly(g, [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)]); };
+          at(() => {
+            const dado = up + dh * .5; g.fillStyle = ramp(g, 0, 0, W, 0, [[0, 26], [.5, 74], [1, 30]]); g.fillRect(-W, -H, W * 3, H * 3); g.fillStyle = ramp(g, 0, 0, W, 0, [[0, 16], [.5, 48], [1, 18]]); g.fillRect(-W, dado, W * 3, H * 2);
+            g.fillStyle = grey(14); for (let i = -12; i < 34; i++) g.fillRect(L + dw / 2 + (i - 10.5) * dw * .26, dado, 1, base - dado); for (let y = dado; y < base; y += dw * .13) g.fillRect(-W, y, W * 3, 1); g.fillStyle = grey(128); g.fillRect(-W, dado - 2, W * 3, 2);
+            g.fillStyle = grey(10); g.fillRect(-W, base, W * 3, H * 2); g.fillStyle = ramp(g, 0, base, 0, base + dh * .3, [[0, 210, .85 * hum], [1, 210, 0]]); poly(g, [[L, base], [L + dw, base], [L + dw * 1.3, base + dh * .3], [L - dw * .3, base + dh * .3]]);
+            g.fillStyle = round(g, W / 2, up - dw * .2, dw * 1.5, [[0, 120, .55], [1, 120, 0]]); g.fillRect(-W, -H, W * 3, H * 2);
+            g.fillStyle = grey(150); g.fillRect(L - fr, up - fr, dw + fr * 2, dh + fr); g.fillStyle = grey(30); g.fillRect(L - fr * .3, up - fr * .3, dw + fr * .6, dh + fr * .3);
+            // the light over it, and the plate beside it
+            const w = dw * .5, h = dw * .19, y = up - fr - h * 1.45, on = .72 + .28 * Math.sin(t * 2.2); g.fillStyle = grey(6); g.fillRect(W / 2 - w / 2 - 2, y - 2, w + 4, h + 4); g.fillStyle = 'rgb(' + Math.round(229 * on) + ',0,0)'; g.fillRect(W / 2 - w / 2, y, w, h); g.fillStyle = grey(255); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '400 ' + h * .78 + 'px Anton,Impact,sans-serif'; g.fillText('QUIET', W / 2, y + h * .54);
+            const x = L + dw + fr * 2, q = Math.min(dw * .3, W - x - 4); if (q > 14) { g.fillStyle = grey(232); g.fillRect(x, up + dh * .3, q, q * .8); g.fillStyle = grey(10); g.font = '400 ' + q * .56 + 'px Anton,Impact,sans-serif'; g.fillText('0' + (s.d + 1), x + q / 2, up + dh * .3 + q * .43); }
+            if (o > 0) g.clearRect(L, up, dw, dh);
+            // the door, its glass, and whoever is on the other side
+            pane(cos > 0 ? 104 : 40, 0, 0, 1, 1); pane(136, .05, .02, .95, .035); pane(74, .93, 0, 1, 1); pane(154, .08, .84, .92, .97); pane(20, .27, .12, .73, .43);
+            pane(236 * hum, .3, .135, .7, .415); if (!o) {
+              g.save(); g.beginPath(); g.rect(L + dw * .3, up + dh * .135, dw * .4, dh * .28); g.clip(); const walk = (t * .27 + s.a) % 1.6, stop = t > 3.6 && s.b > 2, X = L + dw * (stop ? .5 : .1 + walk * .8); g.fillStyle = grey(20); if (stop || walk < 1) { const Y = up + dh * .3, z = dw * .1; g.beginPath(); g.ellipse(X, Y, z, z * 1.3, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(X - z * 2.6, Y + dh * .2); g.quadraticCurveTo(X - z * 2.3, Y + z * 1.7, X - z * .5, Y + z * 1.5); g.lineTo(X + z * .5, Y + z * 1.5); g.quadraticCurveTo(X + z * 2.3, Y + z * 1.7, X + z * 2.6, Y + dh * .2); g.fill(); }
+              g.strokeStyle = grey(90); g.lineWidth = .6; g.beginPath(); for (let i = -8; i < 16; i++) { g.moveTo(L + dw * (.3 + i * .05), up + dh * .135); g.lineTo(L + dw * (.3 + i * .05) + dh * .28, up + dh * .415); g.moveTo(L + dw * (.3 + i * .05), up + dh * .415); g.lineTo(L + dw * (.3 + i * .05) + dh * .28, up + dh * .135); } g.stroke(); g.restore();   // wire in the glass
+            }
+            const dip = o ? .02 : (t + s.c) % 6 > 5.2 ? .012 : 0; pane(214, .82, .5, .87, .62); pane(238, .66, .535 + dip, .87, .555 + dip);   // the handle. Now and then somebody tries it
+            if (!o) { g.fillStyle = grey(250 * hum); g.fillRect(L, base - 1.5, dw, 2); }
+          });
+          g.globalCompositeOperation = 'source-atop'; shade(g, W, H); g.globalCompositeOperation = 'source-over';
         },
 
         /* the hotel lift */
@@ -145,16 +199,7 @@
         /* the wall of cameras */
         cams(g, W, H, t, c, s) {
           const C = W > H * 1.1 ? 4 : 2, R = W > H * 1.1 ? 3 : 4, cw = W / C, ch = H / R, on = Math.floor(t / 1.15 + s.a), list = ['hall', 'stairs', 'chair', 'trees', 'door', 'static', 'you', 'gate', 'hall', 'chair', 'stairs', 'trees'], you = C === 4 ? 5 : 2, found = t > 4.2 || c < 1, now = found ? you : (on * 5 + s.d) % (C * (R - 1));
-          const VIEW = {
-            hall(w, h, q) { g.fillStyle = grey(70); g.fillRect(0, 0, w, h); const x = w * (.46 + .05 * (q % 3)), y = h * .44; g.fillStyle = ramp(g, 0, y, 0, h, [[0, 60], [1, 150]]); poly(g, [[0, h], [w, h], [x + w * .1, y + h * .12], [x - w * .1, y + h * .12]]); g.fillStyle = grey(110); poly(g, [[0, 0], [x - w * .1, y - h * .12], [x - w * .1, y + h * .12], [0, h]]); g.fillStyle = grey(88); poly(g, [[w, 0], [x + w * .1, y - h * .12], [x + w * .1, y + h * .12], [w, h]]); g.fillStyle = grey(212); g.fillRect(x - w * .1, y - h * .12, w * .2, h * .24); g.fillStyle = grey(26); for (const d of [-1, 1]) for (const [m, n] of [[.2, .3], [.38, .46]]) poly(g, [[x + d * w * m, h * (.5 - m * .62)], [x + d * w * n, h * (.5 - n * .72)], [x + d * w * n, h * (.44 + n * 1.05)], [x + d * w * m, h * (.45 + m * .95)]]); if ((t * .3 + q) % 3 < .8) { g.fillStyle = grey(8); person(g, x + w * .02, y + h * .125, h * .2); } },
-            stairs(w, h) { g.fillStyle = grey(54); g.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { g.fillStyle = grey(200 - i * 19); g.fillRect(w * (.12 + i * .035), h * (.9 - i * .1), w * (.76 - i * .07), h * .035); g.fillStyle = grey(84 - i * 6); g.fillRect(w * (.12 + i * .035), h * (.935 - i * .1), w * (.76 - i * .07), h * .066); } g.strokeStyle = grey(224); g.lineWidth = Math.max(1, w * .012); g.beginPath(); g.moveTo(w * .1, h * .62); g.lineTo(w * .38, 0); g.stroke(); },
-            chair(w, h, q) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 34], [.62, 78], [.63, 120], [1, 70]]); g.fillRect(0, 0, w, h); g.fillStyle = round(g, w * .5, h * .74, w * .42, [[0, 230, .8], [1, 230, 0]]); g.fillRect(0, h * .5, w, h * .5); g.fillStyle = grey(10); g.fillRect(w * .4, h * .34, w * .035, h * .5); g.fillRect(w * .565, h * .34, w * .035, h * .5); g.fillRect(w * .4, h * .36, w * .2, h * .05); g.fillRect(w * .4, h * .46, w * .2, h * .04); g.fillRect(w * .38, h * .6, w * .25, h * .05); g.fillRect(w * .375, h * .62, w * .03, h * .28); g.fillRect(w * .605, h * .62, w * .03, h * .28); },
-            trees(w, h, q) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 60], [.7, 138], [.72, 70], [1, 40]]); g.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { const x = w * (i / 8 + rnd(i + q) * .06), r = w * (.014 + rnd(i * 3 + q) * .024); g.fillStyle = grey(14 + 20 * rnd(i)); g.fillRect(x, 0, r, h * (.74 + rnd(i + 4) * .14)); } if ((t * .24 + q * .37) % 2 > 1.2) { g.fillStyle = grey(8); person(g, w * .46, h * .82, h * .36); } },
-            door(w, h) { g.fillStyle = grey(66); g.fillRect(0, 0, w, h); g.fillStyle = grey(116); g.fillRect(0, h * .86, w, h * .14); g.fillStyle = grey(22); g.fillRect(w * .33, h * .14, w * .34, h * .73); g.fillStyle = grey(140); g.fillRect(w * .36, h * .18, w * .28, h * .69); g.fillStyle = grey(96); g.fillRect(w * .4, h * .24, w * .2, h * .24); g.fillRect(w * .4, h * .54, w * .2, h * .26); g.fillStyle = grey(240); g.fillRect(w * .36, h * .855, w * .28, h * .016); dot(g, w * .605, h * .54, w * .012); },
-            gate(w, h) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 24], [.7, 90], [.71, 128], [1, 60]]); g.fillRect(0, 0, w, h); g.fillStyle = grey(8); g.fillRect(w * .12, h * .24, w * .05, h * .62); g.fillRect(w * .83, h * .24, w * .05, h * .62); g.fillRect(w * .06, h * .18, w * .88, h * .07); g.fillStyle = grey(236); dot(g, w * .145, h * .36, w * .022); dot(g, w * .855, h * .36, w * .022); g.strokeStyle = grey(12); g.lineWidth = Math.max(1, w * .01); for (let i = 0; i < 7; i++) { const x = w * (.2 + i * .1); g.beginPath(); g.moveTo(x, h * .42); g.lineTo(x, h * .84); g.stroke(); } },
-            static(w, h) { g.fillStyle = grey(66); g.fillRect(0, 0, w, h); for (let i = 0; i < 170; i++) { g.fillStyle = grey(Math.random() * 255); g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * w * .12, 1 + Math.random() * 1.6); } },
-            you(w, h) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 46], [1, 92]]); g.fillRect(0, 0, w, h); g.fillStyle = round(g, w * .5, h * .5, w * .5, [[0, 235, .9], [.5, 150, .5], [1, 90, 0]]); g.fillRect(0, 0, w, h); g.fillStyle = grey(8); const y = h * .012 * Math.sin(t * 1.6); g.beginPath(); g.ellipse(w * .5, h * .5 + y, w * .1, h * .15, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(w * .2, h); g.quadraticCurveTo(w * .22, h * .7 + y, w * .44, h * .66 + y); g.lineTo(w * .56, h * .66 + y); g.quadraticCurveTo(w * .78, h * .7 + y, w * .8, h); g.fill(); }
-          };
+          const VIEW = pictures(g, t);
           g.fillStyle = grey(6); g.fillRect(0, 0, W, H);
           for (let i = 0; i < C * R; i++) {
             const x = i % C * cw, y = Math.floor(i / C) * ch, m = Math.max(3, cw * .045), w = cw - m * 2, h = ch - m * 2, hot = i === now, seq = (i + s.d) % 11, what = i === you ? 'you' : list[seq === 6 ? 11 : seq];
@@ -178,7 +223,7 @@
       }
       return {
         has: n => Object.prototype.hasOwnProperty.call(SCENES, n), names: Object.keys(SCENES),
-        pick(n) { name = n; born = performance.now(); dice = { a: Math.random() * 6, b: Math.random() * 6, c: Math.random() * 5, d: Math.floor(Math.random() * 5) }; if (n === 'woods') dice.d = Math.random() < .5 ? -1 : 1; },
+        pick(n) { name = n; born = performance.now(); dice = { a: Math.random() * 6, b: Math.random() * 6, c: Math.random() * 5, d: Math.floor(Math.random() * 5) }; },
         /** one picture. c = how much of the page is covered; still = the same one every time */
         print(c, still) {
           size(); words = document.querySelector('.ld-hold').offsetHeight / px; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
@@ -187,7 +232,8 @@
           for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
             const th = DOTS[y % N * N + x % N], A = d[i + 3]; if (A < 255 && A / 255 <= th) { p[i + 3] = 0; continue; }
             p[i + 3] = 255; const r = d[i], b = d[i + 2]; if (r - b > 24 && (r - b) / 200 > th) { p[i] = r > 200 && d[i + 1] > 150 ? 255 : 229; p[i + 1] = d[i + 1] > r * .7 ? 252 : 0; p[i + 2] = d[i + 1] > r * .7 ? 4 : 0; continue; }
-            const v = (b + GRAIN[(i / 4 * 7 + jump) & 4095]) / 255 * n, f = Math.floor(v), k = Math.max(0, Math.min(n, f + (v - f > th ? 1 : 0))), q = INK[k]; p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2];
+            if (b - r > 24 && (b - r) / 170 > th) { p[i] = 16; p[i + 1] = 34; p[i + 2] = 255; continue; }
+            const v = (Math.min(r, b) + GRAIN[(i / 4 * 7 + jump) & 4095]) / 255 * n, f = Math.floor(v), k = Math.max(0, Math.min(n, f + (v - f > th ? 1 : 0))), q = INK[k]; p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2];
           }
           out.putImageData(img, 0, 0);
         }
@@ -196,13 +242,14 @@
 
     /* ---------- the words, and when it opens and closes ---------- */
     const el = document.getElementById('ld'), msg = document.getElementById('ldMsg'), dest = document.getElementById('ldDest'), kicker = document.getElementById('ldKicker');
-    const CLOSE = 460, OPEN = 1050;   // PreLeads.html changes its section 560 ms after show(), so it has to be covered by then
+    const CLOSE = 460, OPEN = 1050, TEST = 6500;   // PreLeads.html changes its section 560 ms after show(), so it has to be covered by then
     // where a ?page= link goes, in case-file words, and the way there
     const PLACES = { '': 'The hub', home: 'The hub', apply: 'Intake form', game: 'Threat assessment', pay: 'Proof of payment', reqs: 'Requirements',
       ga: '1st GA', room: 'Room booking', rooms: 'The front desk', preleads: 'THE LEADS UP file', 'pre-leads': 'THE LEADS UP file' };
-    const WAY = { '': 'hub', home: 'hub', game: 'cams', room: 'lift', rooms: 'lift' };   // the rest are files
+    const WAY = { '': 'hub', home: 'hub', game: 'cams', pay: 'door', reqs: 'door', room: 'lift', rooms: 'lift' };   // the rest are files
     const SAY = {
-      woods: ['Back to camp', ['Stay on the path. It isn\'t far now.', 'That light up ahead is the cabin.', 'I think the trees were further apart yesterday.', 'Somebody left the gate open for you.']],
+      tv: ['Tuning in', ['Stay where you are while we find your channel.', 'That one isn\'t you, so give it a second.', 'Somebody left the set on all night.', 'If you see yourself on one of these, wave.']],
+      door: ['Observation room', ['It isn\'t locked. It just sticks a little.', 'Don\'t knock. They already know you\'re out here.', 'Somebody\'s inside, but they\'re only taking notes.', 'Wait for the light and then go straight in.']],
       lift: ['The front desk', ['The doors stick a little, so give them a second.', 'Somebody already pressed your floor.', 'If it stops somewhere without a number, stay in.', 'It\'s only a few floors. Look straight ahead.']],
       drawer: ['Your file', ['I know it\'s in here, I was reading it last night.', 'Somebody put yours back in the wrong place.', 'Yours is thicker than I expected.', 'Give me a second to find it.']],
       cams: ['Looking for you', ['Hold on, you were on the stairs a second ago.', 'I\'ve got you on one of these.', 'Nobody\'s supposed to be in that hallway.', 'There was somebody in that chair this morning.']]
@@ -211,11 +258,11 @@
     const read = k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } };
     const body = document.body, reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
     const soft = () => reduce.matches || document.documentElement.classList.contains('calm');
-    // the woods are for people who have already seen themselves in (Home.html remembers that), so nothing gives a result away
+    // that set is for people who have already seen themselves in (Home.html remembers that), so nothing gives a result away
     const camper = () => { if (/^(ACCEPTED|CONFIRMED)/i.test(body.getAttribute('data-viewas') || '')) return true; try { return localStorage.getItem('leads-camper') === '1'; } catch (e) { return false; } };
-    const wayTo = w => (w === 'hub' ? (camper() ? 'woods' : 'cams') : Film.has(w) ? w : 'drawer');
+    const wayTo = w => (w === 'hub' ? (camper() ? 'tv' : 'cams') : Film.has(w) ? w : 'drawer');
 
-    let scene = '', lines = [], mode = '', t0 = 0, last = 0, raf = 0, timer = 0, end = 0, safety = 0;
+    let scene = '', lines = [], mode = '', t0 = 0, last = 0, raf = 0, timer = 0, end = 0, safety = 0, late = 0;
     function setScene(s) { scene = Film.has(s) ? s : 'drawer'; store('leads-ld-v', scene); lines = SAY[scene][1]; Film.pick(scene); }
     function draw(c, still) { try { Film.print(c, still); el.classList.add('live'); } catch (e) { mode = mode === 'open' ? 'open' : 'hold'; el.classList.remove('live'); el.classList.add('soft'); } }   // no picture: plain ink and a fade
     function frame(now) {
@@ -231,20 +278,30 @@
       let i = Math.floor(Math.random() * lines.length); msg.textContent = lines[i]; msg.setAttribute('aria-hidden', 'true');   // chatter: screen readers get where they're going, not every line
       timer = setInterval(() => { msg.classList.add('swap'); setTimeout(() => { if (!timer) return; i = (i + 1) % lines.length; msg.textContent = lines[i]; msg.classList.remove('swap'); }, 260); }, 3600);
     }
+    /** Still waiting: the broadcast card comes on. Not over a message that says what's being sent. */
+    function testCard(is) {
+      clearTimeout(late); el.classList.remove('test'); document.getElementById('ldTest').textContent = '';
+      if (is) late = setTimeout(() => {
+        if (!el.classList.contains('on')) return;
+        document.getElementById('ldTest').innerHTML = '<p class="top"><span>Please stand by</span><span>CH 05</span></p><div><p class="big">This is<br>a test.</p><p class="txt">There\'s nothing wrong with your screen. This page is just taking longer than usual, so stay with us.</p></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+        el.classList.add('test');
+      }, TEST);
+    }
     function speak(text, where, kick) {
+      testCard(!text);
       clearInterval(timer); timer = 0; msg.classList.remove('swap'); kicker.textContent = kick || ''; dest.textContent = where;
       if (text) { msg.removeAttribute('aria-hidden'); msg.textContent = text; } else cycle();
     }
     function show(text, where, kick, way) {
       const open = !el.classList.contains('on');
-      if (open) setScene(way || (kick ? Film.names.filter(n => n !== 'woods' && n !== scene)[Math.floor(Math.random() * 2)] : /\beye\b|scan/i.test(text || '') ? 'cams' : 'drawer'));   // sections of a form: never the same one twice in a row
+      if (open) setScene(way || (kick ? Film.names.filter(n => n !== 'tv' && n !== scene)[Math.floor(Math.random() * 3)] : /\beye\b|scan/i.test(text || '') ? 'cams' : 'drawer'));   // sections of a form: never the same one twice in a row
       speak(text, where || (text ? 'Hang on' : SAY[scene][0]), kick);
       el.classList.toggle('soft', soft()); clearTimeout(end); el.classList.remove('going'); if (open) el.classList.add('live'); el.classList.add('on'); el.setAttribute('aria-busy', 'true');
       if (open) play('close');
       clearTimeout(safety); safety = setTimeout(hide, 20000);   // never trap anyone (cancelled navigation, very slow network)
     }
     function hide() {
-      clearInterval(timer); timer = 0; clearTimeout(safety); el.setAttribute('aria-busy', 'false'); if (!el.classList.contains('on')) return;
+      clearInterval(timer); timer = 0; clearTimeout(safety); testCard(false); el.setAttribute('aria-busy', 'false'); if (!el.classList.contains('on')) return;
       const s = soft() || el.classList.contains('soft'); el.classList.toggle('soft', s); el.classList.add('going'); el.classList.remove('on');   // from here on the page underneath takes the taps
       play('open'); clearTimeout(end); end = setTimeout(gone, s ? 260 : OPEN + 1200);   // and if no pictures come (a tab in the background), it still goes
     }

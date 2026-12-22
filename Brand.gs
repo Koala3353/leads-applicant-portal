@@ -375,34 +375,49 @@ const BRAND = {
   },
   // CAM 05 on Home (accepted people): the tag on whoever is on the camera. "Look closer" shows one found line, in turn.
   campFeed: {
-    cam: 'CAM 05 // KASILE HILLS', one: '1 PERSON', none: '0 PERSONS', look: 'Look closer at the person on the camera',
+    cam: 'REC // CAM 05', one: '1 PERSON', none: '0 PERSONS', look: 'Look closer at the person on the camera',
     found: ['There\'s nobody there. We left the light on for you, though.', 'There\'s nobody there. Your bed is already made.', 'There\'s nobody there now, and the door is open.']
   },
-  /* ---------- the night watch: all of Home for accepted people (#nw in Home.html). They walk from the trees to the cabin.
-     Each time line is [big, the words after it] and follows their name, so read them together: "Mika, 38 nights until you
-     get here." {n} = nights left on Manila's calendar. ---------- */
+  /* ---------- the walk: all of Home for accepted people (#nw in Home.html). They're told they're almost there, they walk past
+     five stops and more and more eyes, and what they reach is a cabin full of monitors that were on them the whole way. It ends
+     at their own reflection, never on a threat.
+     Each time line is [big, the words after it] and follows their name, so read them together: "Mika, you're almost there and
+     there are 38 nights left." {n} = nights left on Manila's calendar. ---------- */
   nightWatch: {
-    menu: 'Menu', close: 'Close', down: 'Scroll to walk in', you: 'You',
+    menu: 'Menu', close: 'Close', down: 'Keep walking', you: 'You', subject: 'SUBJECT {n}',
     status: { ACCEPTED: 'Accepted', CONFIRMED: 'Confirmed' },
-    nights: ['{n} nights', 'until you get here.'], last: ['One night', 'and then you\'re here.'], today: ['Tonight', 'you sleep at Kasile Hills.'],
-    here: ['You\'re here', 'so try to get some sleep. We\'ll keep watch.'], over: ['You left', 'and we never turned your light off.'], tba: ['You\'re in', 'and the dates will show up here once they\'re set.'],
-    walk: 'Walk to the cabin',
-    path: 'Five lamps to the cabin',
-    lit: ['None of them are lit yet. Each one comes on when you finish a step.', 'One of them is lit. The rest come on as you finish each step.', 'Two of them are lit, so you can see a little further now.',
-          'Three of them are lit, and you\'re more than halfway.', 'Four of them are lit. There\'s only one dark stretch left.', 'All five are lit. There\'s nothing left to do except show up.'],
+    nights: ['You\'re almost there', 'and there are {n} nights left.'], last: ['You\'re almost there', 'and there\'s only one night left.'], today: ['You\'re almost there', 'because it\'s tonight.'],
+    here: ['You\'re here', 'so try to get some sleep. We\'ll keep watch.'], over: ['You left', 'and we kept all the tapes.'], tba: ['You\'re almost there', 'and the dates will show up here once they\'re set.'],
+    walk: 'Follow the path',
+    path: 'Stay on the path',
+    // under the heading: how many of the five stops are cleared (0 to 5)
+    lit: ['There are five stops on the way, with a camera over each one. You haven\'t cleared any of them yet.', 'There are five stops on the way, with a camera over each one. You\'ve cleared the first.', 'There are five stops on the way, with a camera over each one. You\'ve cleared two.',
+          'There are five stops on the way, with a camera over each one. You\'ve cleared three.', 'There are five stops on the way, with a camera over each one. You only have one left to clear.', 'You\'ve cleared all five stops. The cameras are still on, but that\'s just habit.'],
+    stop: 'Stop {n} of 5', stamp: { on: 'Cleared', wait: 'Received' },
     why: { apply: 'We read all of it. That\'s how you got this far.', payIn: 'We checked your payment and it\'s in.', paySent: 'We have your proof and we\'re checking it now.',
            reqSent: 'We have your PNF and D&U and we\'re checking them now.', reqIn: 'Your PNF and D&U are approved.' },
     view: { apply: 'Read my application', pay: 'See my payment', req: 'See my requirements', ga: 'See the details', room: 'See my room' },
     more: 'What is this?', less: 'Put it away',
-    cabin: 'Kasile Hills',
-    lights: 'There\'s one light here for each of the {n} people who got in, and the yellow one is yours.', counts: 'So far {paid} of you have paid, and {reqs} have sent the PNF and D&U.',
+    near: ['You\'re almost there', 'We know, we said that already. There\'s a cabin up ahead that isn\'t on any of our maps, and somebody left the door open.'],
+    wall: 'We saw you coming',
+    // what the big monitor noticed about their walk. Worked out on their own screen and never saved. {place} = one of phone, cabin, stop, trees
+    tape: {
+      cam: 'CAM 0{n}', over: 'END OF TAPE',
+      took: 'It took you {time} to get here.', stopped: 'You stopped {place} for {time}, and we\'d love to know what you were looking at.',
+      once: 'You turned back once, and then you kept going.', back: 'You turned back {n} times, and you still kept going.', never: 'You didn\'t turn around once.',
+      still: 'We have the whole walk on tape.', fast: 'You came through so quickly that the tape is mostly a blur.',
+      phone: 'by the phone', cabin: 'outside the cabin', stop: 'at stop {n}', trees: 'between the trees',
+      second: 'one second', seconds: '{n} seconds', minute: 'one minute', minutes: '{n} minutes', and: ' and '
+    },
+    lights: 'There\'s one screen in here for each of the {n} people who got in, and the yellow one is yours.', counts: 'So far {paid} of you have paid, and {reqs} have sent the PNF and D&U.',
     allPaid: 'All of you have paid, and {reqs} of you have sent the PNF and D&U.', allIn: 'All of you have paid and sent the PNF and D&U, so we\'re just waiting for the day.',
-    light: 'The yellow light is yours. It\'s been on since we read your file.',
-    end: 'The door isn\'t locked. Come whenever you\'re ready.',
+    light: 'The yellow screen is yours. It\'s been on since we read your file.',
+    glass: 'Do you see yourself?',
+    end: 'You were never being hunted. You were being asked to look.',
     cut: 'The power went out for a second. One of you moved.',
     // what the flashlight (their pointer or finger) finds, in the order of HIDDEN in Home.html
     count: '{n} of {of} found.', foundAll: 'That\'s all seven. You know this path better than we do now.',
-    found: ['Something in the trees is looking at you. It blinked first.', 'So this is CAM 05. It turns a little whenever you do.', 'Somebody carved the days into this tree, and then they stopped.',
+    found: ['Somebody put up a sign telling you to smile. You\'re on camera, so you may as well.', 'So this is CAM 05. It turns a little whenever you do.', 'Somebody carved the days into this tree, and then they stopped.',
             'That\'s a muddy handprint, about the same size as yours.', 'There are more people out here than the camera counted.', 'Somebody left their slippers beside the path, very neatly.', 'Your name is already over the door.']
   },
   /* ---------- the front desk, ?page=rooms (Rooms.html, RoomsApi.gs). {when} = Manila date and time ---------- */
@@ -433,6 +448,7 @@ const BRAND = {
   },
   // Home's Room Call card: the bingo game that wins a key (renderRoomCall in Home.html). {when} = Manila date and time
   roomCall: {
+    sign: 'Please remain seated',   // on the wall above the phone
     k: 'Room Call', soon: 'Your room phone rings on {when}.', tba: 'Your room phone is going to ring.', live: 'Your room phone is ringing.', over: 'The calls are over.', open: 'Room signups are open.',
     text: 'It\'s a live game. Circle the rooms that make up a key before the keys run out, and you get into room signups before everybody else. The link is yours alone.',
     textTba: 'It\'s a live game, and winning it gets you into room signups before everybody else. The time will show up here once it\'s set.',
@@ -440,10 +456,11 @@ const BRAND = {
     go: 'Open my line', goLive: 'Pick up', desk: 'Go to the front desk', have: 'I already have a code', sample: 'Preview: this opens a practice round, never their real link.'
   },
 
-  /* ---------- Home, accepted people: the steps' three parts and the briefing sheet (campMoves, renderDossier in Home.html) ---------- */
+  /* ---------- Home, accepted people: the steps' three parts and the case file on the desk (campMoves, renderDossier in Home.html) ---------- */
   dossier: {
-    briefTitle: 'The Offsite', tba: 'To be announced', tally: 'There\'s one scratch for every night you have left.',
-    when: 'When', where: 'Where', stay: 'Stay', stayV: '3 days, 2 nights', covers: 'Covered', coversV: 'Accommodations, transportation, food and activities',
+    tab: 'SUBJECT', briefTitle: 'Your case file', tba: 'To be announced', tally: 'There\'s one scratch for every night you have left.',
+    subject: 'Subject', status: 'Status', when: 'Offsite', where: 'Where', stay: 'Stay', stayV: '3 days, 2 nights', covers: 'Covered', coversV: 'Accommodations, transportation, food and activities',
+    finding: 'Finding', findingV: 'The subject knows we\'re watching and came anyway. We\'d like to see what they notice next.', hand: 'keep looking',
     items: {
       pay:   { t: 'Pay the fee and send your proof', done: 'We have it, and it\'s verified', wait: 'We have it and we\'re checking it', todo: 'Due {date}', todoNoDate: 'You can do this now' },
       form:  { t: 'Emergency contact and your last-day answer', done: 'It\'s in your file', todo: 'This goes in with your payment' },

@@ -831,10 +831,11 @@
     .sound-chip[aria-pressed="false"]::after{content:"";position:absolute;left:8px;right:8px;top:calc(50% - 2px);height:4px;background:var(--danger);rotate:-28deg}
   }
 
-  /* ================= the night watch: Home for accepted people =================
-     The page is the camp at night and scrolling walks you in: the gate (#nwGate), five lamps (#nwPath), a dark room with the
-     Room Call phone (#nwRoom) and the cabin (#nwCabin). The camera picture is one fixed canvas (NightWorld, Night in the
-     script). Paper, ink and red only: yellow is kept for one thing, the light that is theirs. */
+  /* ================= the walk: Home for accepted people =================
+     They're told they're almost there, and scrolling walks them: the gate (#nwGate), five sheets by the path (#nwPath), a
+     waiting room with the Room Call phone (#nwRoom), a cabin that isn't on any map (#nwNear) and the monitors inside it
+     (#nwIn), and the glass when the big one switches off (#nwLast). The picture is one fixed canvas (NightWorld, Night in the
+     script). Paper, ink, red for what's recording, blue for what's switched on. Yellow is kept for one thing: what's theirs. */
   .nw[hidden],.nw-menu[hidden]{display:none}
   body.camper{background:#060607}
   body.camper .hero,body.camper .wall,body.camper .feeds,body.camper .ticker,body.camper #hub,body.camper .dark,body.camper .watcher{display:none}
@@ -857,23 +858,31 @@
   .nw-cap{position:fixed;z-index:5;left:50%;top:calc(14px + env(safe-area-inset-top,0px));width:max-content;max-width:min(34em,calc(100vw - 32px))!important;margin:0;padding:8px 13px 7px;translate:-50% 0;
     background:#060607;color:var(--pap);box-shadow:0 0 0 1px #55534d;font:400 1.2rem/1.2 var(--os);letter-spacing:.02em;text-align:center;text-wrap:balance;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;pointer-events:none}
   .nw-cap.on{opacity:1;visibility:visible;transition:opacity .2s}
-  .nw .btn{min-height:54px;justify-content:center;padding:.5em 1.3em;background:var(--pap);color:#111;border:0;font-size:1.5rem;text-align:center;line-height:1.05;
-    box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -3px -3px #9d988a,inset 3px 3px #fbf8ee,0 0 0 3px #060607}
-  @media (hover:hover){.nw .btn:hover{filter:brightness(1.08);box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -3px -3px #9d988a,inset 3px 3px #fbf8ee,0 0 0 3px #060607}}
-  .nw .btn:active{transform:translate(2px,2px);box-shadow:inset 1px 1px #000,inset -1px -1px #fff,inset 3px 3px #9d988a,0 0 0 3px #060607}
+  .nw .btn{min-height:54px;justify-content:center;padding:.5em 1.3em;background:#000ff0;color:#fff;border:0;font-size:1.5rem;text-align:center;line-height:1.05;text-shadow:none;
+    box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -3px -3px #000a86,inset 3px 3px #5f6bff,0 0 0 3px #060607}
+  @media (hover:hover){.nw .btn:hover{background:#1c2bff;filter:none;box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -3px -3px #000a86,inset 3px 3px #7f89ff,0 0 0 3px #060607}}
+  .nw .btn:active{transform:translate(2px,2px);box-shadow:inset 1px 1px #000,inset -1px -1px #fff,inset 3px 3px #000a86,0 0 0 3px #060607}
+  /* words over the picture sit on black strips, like the captions on a tape */
+  .nw .strip{margin:14px 0 0;font:400 1.12rem/1.72 var(--type);color:#fff;text-shadow:none;text-wrap:pretty}
+  .nw .strip span{padding:.2em .5em .1em;background:#060607;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .nw .strip span:empty{display:none}
+  .nw .strip + .strip{margin-top:18px}
+  /* the big screen's own words */
+  .nw-re{position:absolute;left:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 8px;opacity:0;pointer-events:none;font:400 clamp(.95rem,3.6vw,1.35rem)/1 var(--os);color:#fff}
+  .nw-re b{padding:2px 6px 1px;background:#060607;font-weight:400;letter-spacing:.03em;white-space:nowrap}
   .nw .btn:focus-visible{outline:3px solid #fff;outline-offset:5px}
   .nw .btn[aria-disabled="true"]{background:#8f8b80;color:#111;text-shadow:none}
 
   /* 1. the gate: who, how long, one thing to do */
   .nw-gate{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:max(500px,calc(100vh - var(--nw-top,76px)));min-height:max(500px,calc(100svh - var(--nw-top,76px)));
-    padding:16px max(20px,5vw) calc(104px + env(safe-area-inset-bottom,0px));pointer-events:none;--big:clamp(3.2rem,min(22vw,15vh),8.6rem)}
+    padding:16px max(20px,5vw) calc(104px + env(safe-area-inset-bottom,0px));pointer-events:none;--big:clamp(2.9rem,min(17.2vw,11.5vh),7rem)}
   .nw-gate a,.nw-gate button{pointer-events:auto}
   .cf-lbl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;margin:0;font:400 1.1rem/1.15 var(--os);letter-spacing:.05em;color:#fff;text-shadow:0 0 4px #000,1px 1px 0 #000}
   .cf-lbl i{width:10px;height:10px;border-radius:50%;background:var(--danger);animation:rec 1.2s steps(1) infinite}
   .cf-lbl time{font-variant-numeric:tabular-nums}
   .nw h1{margin:18px 0 0;font:400 clamp(1.5rem,7vw,2.5rem)/1.05 var(--type);letter-spacing:0;text-transform:none;color:#fff;overflow-wrap:anywhere;text-shadow:var(--halo);transform:none}
-  .nw h1 b{display:block;margin:.06em 0 .1em;font:400 var(--big)/.92 var(--display);letter-spacing:.005em;text-transform:uppercase;overflow-wrap:normal}
-  .nw h1 b.long{font-size:calc(var(--big)*.74)}
+  .nw h1 b{display:block;max-width:7.6em;margin:.1em 0 .12em;text-wrap:balance;font:400 var(--big)/.92 var(--display);letter-spacing:.005em;text-transform:uppercase;overflow-wrap:normal}
+  .cf-lbl .cf-id{padding:2px 7px 0;background:#fffc04;color:#000;text-shadow:none}
   .nw h1 small{display:block;max-width:20em;text-wrap:balance;font-size:clamp(1.12rem,4.9vw,1.5rem);line-height:1.3}
   .nw-do{display:grid;gap:12px;justify-items:start}
   .nw-do .btn{width:100%;max-width:420px;min-height:60px;font-size:clamp(1.35rem,7.2vw,1.65rem)}
@@ -883,63 +892,78 @@
   .nw-down{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));translate:-50% 0;margin:0;font:400 1.1rem/1 var(--os);letter-spacing:.05em;color:#fff;text-shadow:0 0 4px #000,1px 1px 0 #000;white-space:nowrap}
   .nw-down::after{content:"";display:block;width:9px;height:9px;margin:7px auto 0;border:solid #fff;border-width:0 2px 2px 0;rotate:45deg}
 
-  /* 2. the path: five lamps. Lit = done, flickering = next, dark = locked */
-  .nw-path{max-width:1240px;margin:0 auto;padding:34vh 0 22vh}
-  .nw-h{max-width:640px;margin:0 max(20px,5vw) 11vh;text-shadow:var(--halo)}
-  .nw h2{margin:0;font:400 clamp(2.3rem,11vw,4.4rem)/.96 var(--display);text-transform:uppercase;letter-spacing:.012em;color:#fff;transform:none;text-wrap:balance}
-  .nw-h p{margin:12px 0 0;max-width:34em;font:400 1.15rem/1.5 var(--type);color:#fff;text-wrap:balance}
-  .nw .cnote{max-width:520px;margin:0 max(20px,5vw) 13vh;background:var(--pap);border-left-color:var(--danger)}
-  .nw .mods{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(56px,12vh,130px);margin:0;padding:0}
-  .nw .mods .mod{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-column:auto;align-content:center;gap:0;width:100%;min-height:270px;margin:0;padding:52px max(20px,5vw) 50px var(--lamp);
-    background:none;box-shadow:none;opacity:1;transform:none;--lamp:138px}
+  /* 2. the path: five sheets, taped up where you can't miss them. Stamped = cleared, bright = next, blacked out = still sealed */
+  .nw-path{max-width:1240px;margin:0 auto;padding:36vh 0 16vh}
+  .nw-h{max-width:640px;margin:0 max(20px,5vw) 40vh}
+  .nw h2{margin:0;font:400 clamp(2.5rem,12vw,4.8rem)/.96 var(--display);text-transform:uppercase;letter-spacing:.008em;color:#fff;transform:none;text-wrap:balance;text-shadow:var(--halo)}
+  .nw .cnote{max-width:520px;margin:0 max(20px,5vw) 30vh;background:var(--pap);border-left-color:var(--danger)}
+  .nw .mods{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(190px,38vh,420px);margin:0;padding:0 max(18px,4.6vw)}
+  .nw .mods .mod{--sheet:#d9d4c4;--type-ink:#1a1a1a;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 78px;grid-template-rows:none;grid-column:auto;align-content:start;gap:0 14px;width:100%;max-width:540px;margin:0;padding:26px 20px 22px;
+    background:radial-gradient(circle,rgba(27,27,27,.15) 0 .8px,transparent 1.2px) 0 0/5px 5px,var(--sheet);color:var(--type-ink);box-shadow:0 0 0 1px #060607,7px 8px 0 #060607;opacity:1;transform:none;rotate:-.8deg}
+  .nw .mods .mod:nth-child(even){rotate:.9deg}
+  .nw .mods .mod::before,.nw .mods .mod::after{content:"";position:absolute;z-index:2;top:-11px;width:70px;height:22px;background:#bdb7a5;box-shadow:0 1px 0 rgba(0,0,0,.45)}
+  .nw .mods .mod::before{left:-14px;rotate:-34deg}.nw .mods .mod::after{right:-14px;rotate:33deg}
   .nw .mods .mod[data-key]{grid-column:1}
   .nw .mods .mod[data-key="sheet"]{display:none}.nw .mods .mod[data-key="sheet"].show{display:grid}
   .nw .mod > .winbar{display:none}
-  .nw .mod > canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%;image-rendering:pixelated}
-  .nw .mod > canvas.lit{opacity:0}
-  .nw .mod.lamp-on > canvas.lit{opacity:1}.nw .mod.lamp-wait > canvas.lit{opacity:.5}
-  .nw .mod.lamp-next > canvas.lit{opacity:.95;animation:nwFlick 7.3s steps(1) infinite}
-  @keyframes nwFlick{0%,100%{opacity:.95}67%{opacity:.15}72%{opacity:.85}77%{opacity:.08}82%{opacity:.6}88%{opacity:.12}93%{opacity:.95}}   /* never more than three changes a second */
-  .nw .mod > *{grid-column:1!important;grid-row:auto!important}
-  .nw .mod > canvas,.nw .mod > .ev{grid-area:auto!important}   /* placed on the whole row, not on a grid cell */
-  .nw .mod .ev{position:absolute;left:33px;bottom:52px;width:74px;margin:0;rotate:-3deg}
-  .nw .mod:nth-child(even) .ev{rotate:3deg}
-  .nw .mod.lamp-off .ev svg,.nw .mod.is-locked .ev svg{filter:brightness(.42) drop-shadow(3px 4px 0 #000)}
+  .nw .mods .mod.lamp-next{--sheet:#f3efe2}
+  .nw .mods .mod.lamp-off{--sheet:#1a1a19;--type-ink:#d8d4c8;background:radial-gradient(circle,rgba(255,255,255,.07) 0 .8px,transparent 1.2px) 0 0/5px 5px,var(--sheet);box-shadow:0 0 0 1px #6b675d,7px 8px 0 #060607}
+  .nw .mods .mod.lamp-off::before,.nw .mods .mod.lamp-off::after{background:#6d695e}
+  .nw .mod > .row,.nw .mod > .subs,.nw .mod > .fix,.nw .mod > .go,.nw .mod > .redact{grid-column:1/-1;grid-row:auto}
+  .nw .mod > h3{grid-column:1;grid-row:2}
+  .nw .mod > .ev{grid-column:2;grid-row:1/4;align-self:start;width:78px;margin:0;rotate:4deg}
+  .nw .mod:nth-child(even) .ev{rotate:-4deg}
+  .nw .mod .ev svg{filter:none}
+  .nw .mods .mod:not(.lamp-off) .ev .bag{fill:rgba(120,124,130,.32);stroke:#5f6266}
+  .nw .mod.lamp-off .ev svg{filter:brightness(.55)}
   .nw .mod .ev .seal{background:var(--pap);font-size:.95rem;letter-spacing:.08em}
-  .nw .mod .row{padding:0}
-  .nw .mod .pill{padding:.1em .55em .06em;background:#060607;box-shadow:0 0 0 1px #6f6c64;color:var(--pap);font-size:1.08rem}
-  .nw .mod.lamp-next .pill{background:var(--pap);color:#111;box-shadow:none}
-  .nw .mod h3{padding:0;margin:11px 0 0;font-size:clamp(1.75rem,7.4vw,2.5rem);line-height:1.04;letter-spacing:.014em;color:#fff;overflow-wrap:break-word;text-wrap:balance}
-  .nw .mod.is-locked h3,.nw .mod.is-stopped h3{color:#b9b6ac}
-  .nw .mod .why{margin:9px 0 0;padding:0;border:0;min-height:0;font:400 1rem/1.5 var(--type);letter-spacing:0;color:#e4e0d4;overflow-wrap:break-word;text-wrap:pretty}
+  .nw .mod .row{grid-column:1;grid-row:1;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px 12px;padding:0}
+  .nw .mod .n{display:block;font:400 1.15rem/1 var(--os);letter-spacing:.04em;color:inherit}
+  .nw .mod .n::before{content:none}
+  .nw .mod .pill{padding:.14em .55em .08em;background:none;box-shadow:inset 0 0 0 1px currentColor;color:inherit;font-size:1.05rem;line-height:1.1}
+  .nw .mod.lamp-next .pill{background:#e50000;color:#fff;box-shadow:none}
+  .nw .mod h3{padding:0;margin:13px 0 0;font-size:clamp(1.85rem,8vw,2.6rem);line-height:1.02;letter-spacing:.01em;color:inherit;overflow-wrap:break-word;text-wrap:balance}
+  .nw .mod .why,.nw .mod .go .why{margin:12px 0 0;padding:0;border:0;min-height:0;font:400 1.04rem/1.5 var(--type);letter-spacing:0;color:inherit;overflow-wrap:break-word;text-wrap:pretty}
   .nw .mod .why:empty{display:none}
-  .nw .mod .go{display:flex;flex-direction:column;align-items:flex-start;padding:0}
-  .nw .mod .go .why{margin:9px 0 0;padding:0;border:0;color:#e4e0d4}
-  .nw .mod:not(.lamp-next) .go{flex-flow:row wrap;align-items:center;column-gap:26px;margin-top:4px}.nw .mod:not(.lamp-next) .go .why{flex:1 0 100%}   /* the two links share a line where there's room */
+  .nw .mod .go{display:flex;flex-flow:row wrap;align-items:center;gap:0 24px;padding:0}
+  .nw .mod .go .why{flex:1 0 100%}
   .nw .mod.has-subs .why{display:none}
-  .nw .subs{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:9px;font:400 1rem/1.35 var(--type)}
-  .nw .subs li{position:relative;padding-left:25px}
-  .nw .subs li::before{content:"";position:absolute;left:0;top:.12em;width:12px;height:12px;border:1.5px solid #b9b6ac}
-  .nw .subs li.is-done::before{background:var(--pap);border-color:var(--pap)}
-  .nw .subs li.is-done::after{content:"";position:absolute;left:5px;top:.18em;width:4px;height:8px;border:solid #111;border-width:0 2px 2px 0;rotate:42deg}
-  .nw .subs span{display:block;color:#b9b6ac;font-size:.94rem}
-  .nw .subs li.is-now span{color:#ff8b80}
-  .nw .mod .fix{display:none;margin:12px 0 0;padding:0;font:400 1rem/1.5 var(--type);color:#dcd8cc}
+  .nw .subs{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px;font:400 1.02rem/1.35 var(--type)}
+  .nw .subs li{position:relative;padding-left:27px}
+  .nw .subs li::before{content:"";position:absolute;left:0;top:.1em;width:13px;height:13px;border:1.5px solid currentColor}
+  .nw .subs li.is-done::after{content:"";position:absolute;left:5px;top:-.12em;width:6px;height:13px;border:solid #e50000;border-width:0 3px 3px 0;rotate:40deg}
+  .nw .subs span{display:block;color:#46423a;font-size:.96rem}
+  .nw .subs li.is-now span{color:#b30000}
+  .nw .mod .fix{display:none;margin:14px 0 0;padding:0;font:400 1.02rem/1.5 var(--type);color:inherit}
   .nw .mod.open .fix{display:block}
-  .nw .mod .go .btn{display:inline-flex;margin-top:16px;width:auto;min-height:54px;font-size:1.45rem}
-  .nw .mod .go .btn[aria-disabled="true"]{display:none}
-  .nw .mod:not(.lamp-next) .go .btn,.nw .more,.nw .replay-tape,.nw .rc-have{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;box-shadow:none;color:var(--pap);font:400 1.05rem/1.3 var(--type);letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}
-  .nw .mod:not(.lamp-next) .go .btn[aria-disabled="true"]{display:none}
-  .nw .mod.is-locked .go .btn{display:none}
-  .nw .more:focus-visible,.nw .replay-tape:focus-visible,.nw .rc-have:focus-visible,.nw .mod .go .btn:focus-visible{outline:2px solid #fff;outline-offset:4px}
+  .nw .redact{display:none;gap:7px;margin:16px 0 0}
+  .nw .lamp-off .redact{display:grid}.nw .lamp-off.open .redact{display:none}
+  .nw .redact i{display:block;height:15px;background:#000;box-shadow:0 0 0 1px #35332e}.nw .redact i:nth-child(2){width:88%}.nw .redact i:nth-child(3){width:46%}
+  .nw .mod .go .btn{display:inline-flex;margin-top:18px;width:auto;min-height:56px;font-size:1.45rem}
+  .nw .mod.lamp-next .go .btn{flex:1 0 100%}
+  .nw .mod:not(.lamp-next) .go .btn,.nw .more,.nw .replay-tape,.nw .rc-have{display:inline-flex;flex:none;align-items:center;min-height:44px;margin:6px 0 0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:400 1.05rem/1.3 var(--type);letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}
+  .nw .mods .mod .go .btn[aria-disabled="true"],.nw .mods .mod.is-locked .go .btn{display:none}
+  .nw .more:focus-visible,.nw .replay-tape:focus-visible,.nw .rc-have:focus-visible,.nw .mod .go .btn:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+  .nw .mod .go .btn:focus-visible{outline-color:#000}
   .nw .mod.next-up{outline:0;animation:none}
+  /* the stamp */
+  .nw .stamp{position:absolute;z-index:1;right:10px;bottom:12px;display:grid;justify-items:center;gap:3px;padding:7px 12px 5px;border:3px solid #c40000;color:#c40000;rotate:-11deg;pointer-events:none;mix-blend-mode:multiply;opacity:.88}
+  .nw .stamp.blue{border-color:#000ff0;color:#000ff0}
+  .nw .stamp b{font:400 1.7rem/1 var(--display);letter-spacing:.05em;text-transform:uppercase}.nw .stamp i{font:400 1rem/1 var(--os);letter-spacing:.05em}
+  .nw .stamp.up{opacity:0}
+  .nw .stamp.down{animation:nwStamp .34s cubic-bezier(.3,0,.9,.4) both}
+  @keyframes nwStamp{0%{opacity:0;scale:2.5;rotate:-4deg}70%{opacity:1;scale:.95;rotate:-11deg}100%{opacity:.88;scale:1;rotate:-11deg}}
+  .nw .mod:has(.stamp) .go{padding-right:min(128px,34%)}
+  .nw .mod:has(.stamp) .go .why{flex-basis:calc(100% + min(128px,34%));margin-right:calc(min(128px,34%)*-1)}
 
-  /* 3. the phone, in a room with the lights off */
+  /* 3. the waiting room, and the phone in it */
   .nw-room{position:relative;isolation:isolate;display:grid;align-content:center;min-height:118vh;min-height:118svh;padding:17vh max(20px,5vw)}
   .nw-room[hidden]{display:none}
   .nw-room > canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%;image-rendering:pixelated}
   .rcall{display:grid;grid-template-columns:minmax(0,1fr);gap:0;width:100%;max-width:1080px;margin:0 auto}
-  .rcall svg{display:block;width:min(250px,62vw);height:auto;margin:0 auto 44px;order:-1}
+  .rc-set{order:-1;display:grid;justify-items:center;margin:0 0 46px}
+  .rc-sign{margin:0 0 132px!important;padding:13px 20px 10px;background:#000ff0;color:#fff;box-shadow:inset 0 0 0 2px #000ff0,inset 0 0 0 4px #fff,0 4px 0 #060607;font:400 clamp(1.5rem,6.6vw,2rem)/1 var(--display)!important;letter-spacing:.02em;text-transform:uppercase;text-align:center}
+  .rcall svg{display:block;width:min(250px,62vw);height:auto;margin:0}
   .rcall .rc-k{display:flex;align-items:center;gap:10px;margin:0;font:400 1.2rem/1 var(--os);letter-spacing:.06em;color:#fff}
   .rcall .rc-k::before{content:"";width:11px;height:11px;border-radius:50%;background:#6b1a16}
   .rcall.live .rc-k::before{background:#ff3a2a}
@@ -953,24 +977,36 @@
   @keyframes rcRing{0%,58%,100%{transform:none}5%,17%,29%,41%,53%{transform:rotate(-2.2deg) translateY(-2px)}11%,23%,35%,47%{transform:rotate(2.2deg)}}
   @keyframes rcLamp{50%{fill:#5a1512}}
 
-  /* 4. the cabin */
-  .nw-cabin{padding:26vh max(20px,5vw) 0}
-  .dossier{position:relative;max-width:560px;margin:0 auto;padding:30px 24px 28px;background:var(--pap);color:#1b1b1b;rotate:-.7deg;box-shadow:0 0 0 1px #060607,9px 10px 0 #060607;
-    background-image:radial-gradient(circle,rgba(27,27,27,.16) 0 .8px,transparent 1.2px);background-size:5px 5px}
-  .dossier::before{content:"";position:absolute;left:50%;top:-13px;width:92px;height:26px;margin-left:-46px;background:#c9c4b3;rotate:1.6deg;box-shadow:0 1px 0 rgba(0,0,0,.4)}
-  .dossier h3{margin:0;font:400 1.9rem/1 var(--display);text-transform:uppercase;color:#1b1b1b}
+  /* 4. the cabin, and what's in it */
+  .nw-near{display:flex;flex-direction:column;justify-content:center;max-width:1240px;min-height:150vh;min-height:150svh;margin:0 auto;padding:0 max(20px,5vw)}
+  .nw-near .strip{max-width:34em}
+  .nw-in{padding:215vh max(20px,5vw) 0;padding-top:215svh}
+  .nw-wall{max-width:640px;margin:0 auto;text-align:center}
+  .nw-wall h2 span{padding:0 .18em;background:#060607;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .nw-wall h2{line-height:1.12}
+  /* their file: a manila folder with one sheet in it */
+  .dossier{position:relative;max-width:580px;margin:62vh auto 0;padding:34px 24px 30px;background:radial-gradient(circle,rgba(27,27,27,.16) 0 .8px,transparent 1.2px) 0 0/5px 5px,var(--pap);color:#1b1b1b;rotate:-.7deg;box-shadow:0 0 0 1px #060607,0 0 0 12px #b9a878,0 0 0 13px #060607,14px 20px 0 9px #060607}
+  .dz-tab{position:absolute;left:14px;bottom:calc(100% + 11px);margin:0;padding:9px 18px 5px;background:#b9a878;color:#111;box-shadow:0 0 0 1px #060607;font:400 1.25rem/1 var(--os);letter-spacing:.05em;clip-path:inset(-1px -1px 0 -1px)}
+  .dz-tab b{font-weight:400}
+  .dossier h3{margin:0;font:400 2.1rem/1 var(--display);text-transform:uppercase;color:#1b1b1b}
   .dz-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 16px;margin:18px 0 0;font:400 1.05rem/1.4 var(--type)}
-  .dz-facts dt{color:#2c2922}.dz-facts dd{margin:0;overflow-wrap:anywhere}
-  .dz-tally{display:flex;flex-wrap:wrap;gap:8px 13px;margin:22px 0 0;padding-top:20px;border-top:1px dashed #6f6a5c}
+  .dz-facts dt{color:#4b463b}.dz-facts dd{margin:0;overflow-wrap:anywhere}
+  .dz-find{margin:22px 0 0;padding-top:18px;border-top:1px dashed #6f6a5c;font:400 1.05rem/1.5 var(--type);color:#1b1b1b}
+  .dz-find b{display:block;margin-bottom:4px;font-weight:400;color:#4b463b}
+  .dz-hand{margin:8px 0 0;font:400 2.3rem/.95 var(--hand);color:#c40000;rotate:-3deg;text-align:right}
+  .dz-tally{display:flex;flex-wrap:wrap;gap:8px 13px;margin:20px 0 0;padding-top:20px;border-top:1px dashed #6f6a5c}
   .dz-tally:empty{display:none}
   .dz-tally svg{width:34px;height:27px;overflow:visible}
   .dz-tally path{fill:none;stroke:#1b1b1b;stroke-width:2;stroke-linecap:round}
   .dz-note{margin:12px 0 0;font:400 1rem/1.5 var(--type);color:#2c2922}
   .dz-note:empty{display:none}
-  .nw-last{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:100vh;min-height:100svh;margin-top:30vh;padding:8vh 0 calc(98px + env(safe-area-inset-bottom,0px));text-align:center}
-  .nw-last p{margin:12px auto 0;max-width:27em!important;font:400 1.15rem/1.5 var(--type);color:#fff;text-shadow:var(--halo);text-wrap:balance}
-  .nw-last h2{text-shadow:var(--halo)}
-  .nw-last .nw-end{display:grid;justify-items:center;width:100%}
+  /* 5. the glass */
+  .nw-last{margin-top:85vh;padding:7vh max(20px,5vw) calc(98px + env(safe-area-inset-bottom,0px));text-align:center}
+  .nw-ask{height:150vh;height:150svh}
+  .nw-last h2{position:sticky;top:7vh}
+  .nw-last p{margin:0 auto;max-width:18em!important;font:400 clamp(1.45rem,6.4vw,2.1rem)/1.3 var(--type);color:#fff;text-shadow:var(--halo);text-wrap:balance}
+  .nw-last .nw-end{display:grid;align-content:end;min-height:62vh;min-height:62svh;justify-items:center;gap:8px;width:100%}
+  .nw-last .replay-tape{color:#fff;text-shadow:var(--halo)}
   body.camper footer{margin-top:0;background:#060607;padding:22px 18px}
 
   /* somebody leans on the other side of the glass when you stop moving */
@@ -1006,29 +1042,32 @@
     body.camper:has(.kuya:not(.placed) .kuya-bubble:not([hidden])) .nw-down{opacity:0}
   }
   @media (min-width:861px){
-    .nw-gate{justify-content:center;gap:34px;padding-bottom:92px;--big:clamp(4rem,min(11vw,21vh),11rem)}
+    .nw-gate{justify-content:center;gap:34px;padding-bottom:92px;--big:clamp(3.8rem,min(8.6vw,16vh),9rem)}
     .nw h1{font-size:clamp(1.8rem,2.9vw,2.9rem)}
     .nw h1 small{font-size:clamp(1.25rem,1.7vw,1.6rem)}
-    .nw .mods .mod{--mw:min(700px,62vw);width:var(--mw);min-height:330px;padding:62px calc(var(--mw)*.14) 60px 212px}   /* the dark behind the words dissolves over the last 12% (prints()), so they stop before it */
+    .nw .mods .mod{max-width:560px;grid-template-columns:minmax(0,1fr) 104px;padding:32px 30px 28px}
     .nw .mods .mod:nth-child(even){margin-left:auto}
-    .nw .mod .ev{left:70px;bottom:62px;width:98px}
-    .nw .mod h3{font-size:2.5rem}
-    .nw .mods{gap:clamp(40px,9vh,110px)}
+    .nw .mod > .ev{width:104px}
+    .nw .mod h3{font-size:2.9rem}
+    .nw .mod.lamp-next .go .btn{flex:none}
+    .nw .stamp{right:20px;bottom:22px}.nw .stamp b{font-size:2.1rem}
+    .nw-near .strip,.nw .strip{font-size:1.25rem}
     .rcall{grid-template-columns:minmax(0,1fr) auto;gap:0 7vw;align-items:end}
-    .rcall svg{order:0;width:330px;margin:0}
+    .rc-set{order:0;margin:0}.rc-sign{margin-bottom:150px!important}.rcall svg{width:300px}
     .nw-cap{font-size:1.3rem}
   }
   @media (max-height:480px) and (min-width:560px){   /* a phone on its side */
     body.camper .top{margin-top:6px;margin-bottom:0;rotate:0deg}
-    .nw-gate{flex-direction:row;align-items:flex-start;justify-content:space-between;min-height:calc(100vh - var(--nw-top,64px));min-height:max(250px,calc(100svh - var(--nw-top,64px)));padding:12px max(20px,4vw) 84px;--big:clamp(2.8rem,21vh,5rem)}
+    .nw-gate{flex-direction:row;align-items:flex-start;justify-content:space-between;min-height:calc(100vh - var(--nw-top,64px));min-height:max(250px,calc(100svh - var(--nw-top,64px)));padding:12px max(20px,4vw) 84px;--big:clamp(2.2rem,15.5vh,4rem)}
     .nw h1{margin-top:10px;font-size:1.3rem}.nw h1 small{font-size:1.05rem}
     .nw-do{flex:0 1 310px;padding-top:4px}.nw-do .btn{font-size:1.45rem;min-height:54px}.nw-down{display:none}
     body.camper .sound-chip span:not(.sr-only){display:none}
-    .nw .mods{gap:40vh}
+    .nw .mods{gap:60vh}.nw .mods .mod{margin-inline:auto}
   }
   html.calm .nw *{animation:none!important}
   @media (prefers-reduced-motion:reduce){.nw *{animation:none!important;transition:none!important}.palm{display:none}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap">
 </head>
 <body data-base="<?= baseUrl ?>" data-ref="<?= ref ?>" data-reveal="<?= revealAsked ? '1' : '' ?>" data-reveal-as="<?= revealAs ?>" data-viewas="<?= typeof viewAs === 'undefined' ? '' : viewAs ?>" data-scene="hub" data-loader-wait>
 <? var released = homeReleased_(), HR = BRAND.hero.released || {}; ?>
@@ -1232,16 +1271,17 @@
 </div>
 
 <? var NW = BRAND.nightWatch; ?>
-<!-- the night watch: the whole of Home for accepted people (ACCEPTED / CONFIRMED, results out). Everybody else never sees it.
+<!-- the walk: the whole of Home for accepted people (ACCEPTED / CONFIRMED, results out). Everybody else never sees it.
+     The gate > the path (their five steps) > the waiting room (Room Call) > the cabin > the monitors, their file, the glass.
      Filled by renderCampFeed, renderSteps, renderDueStrip, renderRoomCall and renderDossier; the step cards (#mods) and the
      core team's note (#statusNote) move in here. The camera picture and every effect is Night, in the script. -->
 <section class="nw" id="nw" aria-labelledby="nwName" hidden>
-  <div class="campfeed" id="campFeed"><canvas id="nwWorld" aria-hidden="true"></canvas><button type="button" class="cf-box off" id="cfLook" aria-label="<?= BRAND.campFeed.look ?>"><b id="cfTag" aria-hidden="true"><?= BRAND.campFeed.one ?></b></button></div>
+  <div class="campfeed" id="campFeed"><canvas id="nwWorld" aria-hidden="true"></canvas><button type="button" class="cf-box off" id="cfLook" aria-label="<?= BRAND.campFeed.look ?>"><b id="cfTag" aria-hidden="true"><?= BRAND.campFeed.one ?></b></button><div class="nw-re" id="nwRe" aria-hidden="true"><b id="nwReCam"></b><b id="nwReAt"></b></div></div>
   <p class="nw-cap" id="cfCap" role="status"></p>
 
   <div class="nw-gate" id="nwGate">
     <div class="nw-say">
-      <p class="cf-lbl"><i aria-hidden="true"></i><span aria-hidden="true"><?= BRAND.campFeed.cam ?></span><time data-feedtime aria-hidden="true"></time><span id="nwFile"></span></p>
+      <p class="cf-lbl"><i aria-hidden="true"></i><span aria-hidden="true"><?= BRAND.campFeed.cam ?></span><time data-feedtime aria-hidden="true"></time><span class="cf-id" id="nwFile"></span></p>
       <h1 id="nwName"><span id="nwWho"></span> <b id="nwNights"></b> <small id="nwLine"></small></h1>
     </div>
     <div class="nw-do">
@@ -1252,7 +1292,7 @@
   </div>
 
   <div class="nw-path" id="nwPath">
-    <div class="nw-h"><h2><?= NW.path ?></h2><p id="nwLit"></p></div>
+    <div class="nw-h"><h2><?= NW.path ?></h2><p class="strip"><span id="nwLit"></span></p></div>
   </div>
 
   <!-- Room Call: accepted people with a game link (renderRoomCall; HomeApi.gs roomCall). It rings while the game is on. -->
@@ -1266,31 +1306,41 @@
         <div class="rc-go"><a class="btn" id="rcGo" target="_top" rel="noopener"></a><a class="rc-have" id="rcHave" target="_top" href="<?= baseUrl ?>?page=rooms"><?= BRAND.roomCall.have ?></a></div>
         <p class="rc-s" id="rcS" hidden><?= BRAND.roomCall.sample ?></p>
       </div>
+      <div class="rc-set"><p class="rc-sign" id="rcSign"><?= BRAND.roomCall.sign ?></p>
       <svg id="rcPhone" viewBox="8 8 184 138" aria-hidden="true">
         <path d="M44 62h112l22 74c1 5-1 8-6 8H28c-5 0-7-3-6-8z" fill="#a9a598"/><path d="M44 62h112l5 17H39z" fill="#d8d4c6"/><path d="M62 82h62v52H62z" fill="#14120f"/>
         <g fill="#e9e6dc"><path d="M66 86h16v9H66zM85 86h16v9H85zM104 86h16v9h-16zM66 98h16v9H66zM85 98h16v9H85zM104 98h16v9h-16zM66 110h16v9H66zM85 110h16v9H85zM104 110h16v9h-16zM66 122h16v9H66zM85 122h16v9H85zM104 122h16v9h-16z"/></g>
         <rect class="rc-lamp" x="136" y="88" width="16" height="8" fill="#5a1512"/><path d="M56 50h18v14H56zM126 50h18v14h-18z" fill="#6d695e"/>
         <g class="rc-hs"><path d="M18 58c-6-26 30-44 82-44s88 18 82 44c-1 5-5 7-10 7h-26c-6 0-9-3-9-9v-9c-22-5-52-5-74 0v9c0 6-3 9-9 9H28c-5 0-9-2-10-7z" fill="#e9e6dc"/><path d="M22 50c4-20 36-32 78-32s74 12 78 32c-10-15-40-23-78-23s-68 8-78 23z" fill="#fff"/></g>
-      </svg>
+      </svg></div>
     </section>
   </div>
 
-  <div class="nw-cabin" id="nwCabin">
+  <!-- the cabin: outside it, then in through the door -->
+  <div class="nw-near" id="nwNear"><h2><?= NW.near[0] ?></h2><p class="strip"><span><?= NW.near[1] ?></span></p></div>
+  <div class="nw-in" id="nwIn">
+    <div class="nw-wall"><h2><span><?= NW.wall ?></span></h2><p class="strip"><span id="nwTape"></span></p><p class="strip"><span id="nwLights"></span></p></div>
     <div class="dossier" id="dossier">
+      <p class="dz-tab" aria-hidden="true"><?= BRAND.dossier.tab ?> <b id="dzNo"></b></p>
       <h3><?= BRAND.dossier.briefTitle ?></h3>
       <dl class="dz-facts">
+        <dt><?= BRAND.dossier.subject ?></dt><dd><span id="dzName"></span>, <span id="dzId"></span></dd>
+        <dt><?= BRAND.dossier.status ?></dt><dd id="dzStatus"></dd>
         <dt><?= BRAND.dossier.when ?></dt><dd id="dzWhen"></dd>
         <dt><?= BRAND.dossier.where ?></dt><dd id="dzWhere"></dd>
         <dt><?= BRAND.dossier.stay ?></dt><dd><?= BRAND.dossier.stayV ?></dd>
         <dt><?= BRAND.dossier.covers ?></dt><dd><?= BRAND.dossier.coversV ?></dd>
       </dl>
+      <p class="dz-find"><b><?= BRAND.dossier.finding ?></b> <?= BRAND.dossier.findingV ?></p>
+      <p class="dz-hand"><?= BRAND.dossier.hand ?></p>
       <div class="dz-tally" id="dzTally" aria-hidden="true"></div>
       <p class="dz-note" id="dzTallyNote"></p>
     </div>
-    <div class="nw-last" id="nwLast">
-      <div><h2><?= NW.cabin ?></h2><p id="nwLights"></p></div>
-      <div class="nw-end" id="nwEnd"><p><?= NW.end ?></p></div>
-    </div>
+  </div>
+  <!-- the big screen is off, and it's a mirror -->
+  <div class="nw-last" id="nwLast">
+    <div class="nw-ask"><h2><?= NW.glass ?></h2></div>
+    <div class="nw-end" id="nwEnd"><p><?= NW.end ?></p></div>
   </div>
 </section>
 
@@ -1475,7 +1525,7 @@
     (function loop() {
       setTimeout(() => {
         const busy = document.hidden || document.getElementById('ld').classList.contains('on') || document.documentElement.classList.contains('calm') ||
-          !!document.querySelector('.reveal-veil, .bcast-veil') || Night.quiet();   // never while a film or a broadcast card is up, or over the camp gate and the cabin
+          !!document.querySelector('.reveal-veil, .bcast-veil') || Night.quiet();   // never while a film or a broadcast card is up, or over the gate and the cabin
         if (!busy) { (turn++ % 2 ? interrupt : whisper)(); if (window.Kuya && turn % 3 === 0) window.Kuya.say(['scared', 'You saw that too. Noted.'], 4000); }
         loop();
       }, wait());
@@ -1496,7 +1546,7 @@
     const calmOn = () => document.documentElement.classList.contains('calm');
     const busy = () => calmOn() || document.hidden || document.getElementById('ld').classList.contains('on') ||
       !!document.querySelector('dialog[open]') || $('interrupt').classList.contains('on') || !!document.querySelector('.creep-pop.on') ||
-      !!document.querySelector('.reveal-veil, .bcast-veil') || Night.quiet();   // the film's clicks happen inside its frame: don't pop up over it. Nor over the camp gate and the cabin
+      !!document.querySelector('.reveal-veil, .bcast-veil') || Night.quiet();   // the film's clicks happen inside its frame: don't pop up over it. Nor over the gate and the cabin
 
     /* the alert window */
     let pop = null, popTimer = null;
@@ -1978,11 +2028,11 @@
   function renderGo(ctx) {
     const go = $('nwGo'), base = document.body.dataset.base, next = campMoves(ctx).next, p = ctx.progress || {}, live = ctx.roomCall && $('rcall').classList.contains('live');
     const to = live ? [BRAND.roomCall.goLive, ctx.roomCall.link] : next ? [BRAND.caseFile.next[next.k] || next.t, base + '?page=' + next.page] : p.room && p.room.state === 'open' ? [BRAND.buttons.room, base + '?page=room'] : [BRAND.nightWatch.walk, ''];
-    if (live) { $('dueStrip').textContent = BRAND.roomCall.textLive; $('dueStrip').classList.remove('warn'); } else renderDueStrip(ctx);   // the line under the button is about the button. What's due stays beside its lamp
+    if (live) { $('dueStrip').textContent = BRAND.roomCall.textLive; $('dueStrip').classList.remove('warn'); } else renderDueStrip(ctx);   // the line under the button is about the button. What's due stays on its sheet
     go.textContent = to[0]; go.onclick = null; go.removeAttribute('aria-disabled'); go.removeAttribute('role'); go.removeAttribute('tabindex');
     if (!to[1]) {   // no page to go to: the button scrolls, so it must work from the keyboard like one
       go.removeAttribute('href'); go.setAttribute('role', 'button'); go.tabIndex = 0;
-      go.onclick = () => $('nwLast').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      go.onclick = () => $('nwPath').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       go.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go.onclick(); } };
     } else if (ctx.preview && !live) { go.removeAttribute('href'); go.setAttribute('aria-disabled', 'true'); go.onkeydown = null; }   // the core team is only looking
     else { go.href = to[1]; go.onkeydown = null; }
@@ -2006,7 +2056,8 @@
     if (next && next - now < 864e5) renderRoomCall.timer = setTimeout(() => renderRoomCall(ctx), next - now + 500);
   }
 
-  /** The five step cards as five lamps: lit = done, flickering = the next one, dark = still locked. Returns the lamps, in order. */
+  /** The five step cards as five sheets by the path, and a camera over each one: cleared (stamped, its lamp is lit), the next one (it
+      flickers), being checked, or still sealed (the words are blacked out). Returns how the lamps should look, in order. */
   function renderSteps(ctx) {
     const N = BRAND.nightWatch, p = ctx.progress || {}, a = ctx.applicant, dls = ctx.deadlines || {}, M = campMoves(ctx), base = document.body.dataset.base;
     const STEP = { apply: 'apply', pay: 'payment', req: 'requirements', ga: 'ga', room: 'room' }, state = k => (p[STEP[k]] && p[STEP[k]].state) || 'locked';
@@ -2017,6 +2068,10 @@
       const li = document.querySelector('.mod[data-key="' + k + '"]'), st = state(k), lamp = k === next ? 'next' : st === 'done' || past(k) ? 'on' : st === 'locked' || st === 'stopped' ? 'off' : 'wait';
       li.classList.remove('lamp-on', 'lamp-next', 'lamp-wait', 'lamp-off', 'has-subs'); li.classList.add('lamp-' + lamp);
       if (WHY[k]) li.querySelector('[data-why]').textContent = WHY[k];
+      li.querySelector('.n').textContent = N.stop.replace('{n}', Object.keys(STEP).indexOf(k) + 1);
+      const word = lamp === 'on' ? N.stamp.on : lamp === 'wait' && (k === 'pay' && a.payment === 'SUBMITTED' || k === 'req' && a.requirements === 'SUBMITTED') ? N.stamp.wait : '', old1 = li.querySelector('.stamp'); if (old1 && old1.dataset.w !== word) old1.remove();
+      if (word && !li.querySelector('.stamp')) { const b = document.createElement('span'); b.className = 'stamp' + (lamp === 'on' ? '' : ' blue'); b.dataset.w = word; b.setAttribute('aria-hidden', 'true'); b.append(Object.assign(document.createElement('b'), { textContent: word }), Object.assign(document.createElement('i'), { textContent: N.subject.replace('{n}', subjectNo(a.id)) })); li.append(b); stampWhenSeen(b); }
+      if (!li.querySelector('.redact')) { const b = document.createElement('span'); b.className = 'redact'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<i></i><i></i><i></i>'; li.querySelector('.go').before(b); }
       const link = li.querySelector('[data-link]'), mv = M.next && k === next ? M.next : null;
       if (link.getAttribute('aria-disabled') !== 'true') { link.textContent = mv ? BRAND.caseFile.next[mv.k] || mv.t : N.view[k]; link.classList.toggle('ghost', k !== next); if (mv) link.href = base + '?page=' + mv.page; }
       // payment is really three things on one page: say which of them are in
@@ -2038,9 +2093,17 @@
     return lamps;
   }
 
-  /** The briefing sheet in the cabin: when, where, and a scratch for each night left. */
+  const subjectNo = id => String(id || '').replace(/^\D+/, '') || '0000';
+  /** A stamp comes down the first time its sheet is really on the screen. */
+  function stampWhenSeen(b) {
+    if (!window.IntersectionObserver || document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    b.classList.add('up'); const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); b.classList.remove('up'); b.classList.add('down'); if (window.Ambience && Ambience.sfx) Ambience.sfx('stamp'); }, { rootMargin: '-22% 0px -22% 0px' }); io.observe(b);
+  }
+
+  /** Their case file, open on the desk in front of the screens: who, when, where, what was noticed, and a scratch for each night left. */
   function renderDossier(ctx) {
-    const D = BRAND.dossier, n = campNights(ctx);
+    const D = BRAND.dossier, n = campNights(ctx), a = ctx.applicant;
+    $('dzNo').textContent = subjectNo(a.id); $('dzName').textContent = a.firstName || a.id; $('dzStatus').textContent = BRAND.nightWatch.status[a.status] || a.status; $('dzId').textContent = a.id;
     $('dzWhen').textContent = ctx.event.dates || D.tba;
     $('dzWhere').textContent = ctx.event.venue || BRAND.faq.venueFallback || D.tba;
     drawTally(n);
@@ -2050,12 +2113,14 @@
   /* a small repeatable random, so the trees, the scratches and your light stay put between visits */
   const seeded = str => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = (h ^ (h >>> 13)) >>> 0; return h / 4294967296; }; };
 
-  /* ---------- the camp at night (accepted people) ----------
+  /* ---------- the walk, and what is at the end of it (accepted people) ----------
      One small grey drawing, made a few times a second and printed through a halftone screen like a photocopy of a camera
-     feed: black, paper, and one yellow that is always theirs. Everything stands at a distance in metres, so scrolling
-     walks the camera down the path, from the gate (z = 0) to the cabin (z = CABIN). Drawn here, no picture files. */
+     feed: black, paper, a little red and blue, and one yellow that is always theirs. Everything stands at a distance in
+     metres, so scrolling walks the camera down the path from the gate (z = 0), past five cameras on poles and more eyes
+     than there should be, to a cabin that isn't on any map (z = CABIN). Past its door (z = DOOR) it's a room: a wall of
+     monitors, their own walk played back on the big one, and the glass when it switches off (z = END). No picture files. */
   const NightWorld = (function () {
-    const CABIN = 104, INK = [[6, 6, 7], [27, 27, 27], [58, 58, 56], [104, 103, 98], [164, 161, 151], [230, 226, 214]];
+    const CABIN = 104, DOOR = CABIN - .9, END = DOOR + 30, POSTS = [7.5, 14, 25, 36.5, 48], POLES = [59, 70, 81, 92], INK = [[6, 6, 7], [27, 27, 27], [58, 58, 56], [104, 103, 98], [164, 161, 151], [230, 226, 214]];
     // the halftone screen: a 6 by 6 tile with two dots at 45 degrees. Each pixel's place in the queue to turn from ink to paper
     const N = 6, DOTS = (() => {
       const v = [], o = [];
@@ -2078,7 +2143,8 @@
           if (o.fade && o.fade(x / W, y / H) < th) { p[i + 3] = 0; continue; }
           p[i + 3] = 255;
           if (R - B > 10 && (R - B) / 230 > th) { const g = d[i + 1] - B > 60; p[i] = 255; p[i + 1] = g || d[i + 1] > R * .8 ? 255 : 42; p[i + 2] = g ? 48 : 42; continue; }   // their light: yellow dots that thin out into the dark
-          const v = (B + (o.noise ? o.noise[(i / 4 * 7 + jump) & 4095] : 0)) / 255 * n, k = Math.max(0, Math.min(n, Math.floor(v) + (v - Math.floor(v) > th ? 1 : 0))), c = INK[k];
+          if (B - R > 24 && (B - R) / 170 > th) { p[i] = 16; p[i + 1] = 34; p[i + 2] = 255; continue; }   // the light of a screen
+          const v = (Math.min(R, B) + (o.noise ? o.noise[(i / 4 * 7 + jump) & 4095] : 0)) / 255 * n, k = Math.max(0, Math.min(n, Math.floor(v) + (v - Math.floor(v) > th ? 1 : 0))), c = INK[k];
           p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2];
         }
       }
@@ -2139,8 +2205,8 @@
     const flick = t => { const a = t % 7.3; return a < 4.9 ? .95 : a < 5.2 ? .15 : a < 5.6 ? .85 : a < 6 ? .08 : a < 6.4 ? .6 : a < 6.75 ? .12 : .95; };
 
     function make(canvas, seeded) {
-      const r = seeded('kasile'), art = cutouts(r), out = canvas.getContext('2d'), things = [], lampZ = [7.5, 11, 15, 19.5, 24.5], noise = new Int8Array(4096);
-      let end = CABIN - 10, W = 0, H = 0, px = 2, g = null, L = null, lg = null, img = null, sheet = null, sheetKey = '', F = 1, hz = 0, more = 1, bulbs = [], stamps = [], halo = null;
+      const r = seeded('kasile'), art = cutouts(r), out = canvas.getContext('2d'), things = [], eyes = [], feeds = [], noise = new Int8Array(4096), postX = (z, i) => pathX(z) + (i % 2 ? 1.3 : -1.3);
+      let room = null, W = 0, H = 0, px = 2, g = null, L = null, lg = null, img = null, sheet = null, sheetKey = '', F = 1, hz = 0, more = 1, stamps = [];
       for (let i = 0; i < 4096; i++) noise[i] = (Math.random() - .5) * 15;
       // the wood: thick at the sides, never on the path, and it opens up in front of the cabin
       for (let z = 2; z < CABIN + 26; z += .8) for (const side of [-1, 1]) {
@@ -2149,23 +2215,18 @@
         things.push({ z: z + r() * .6, x: pathX(z) + side * ((tree ? 2.3 : 1.35) + Math.pow(r(), 1.5) * (tree ? 13 : 5) + (open ? 6.5 : 0)), o: o, h: o.tall * (.8 + r() * .45), flip: r() < .5 });
       }
       things.sort((a, b) => b.z - a.z);
+      // and what's in it: hardly any at the gate, and by the cabin nobody could count them
+      for (let z = 5.5; z < CABIN - 3; z += .17) {
+        const k = smooth(8, CABIN - 34, z); if (r() > .1 + .85 * k) continue;
+        eyes.push({ z: z, x: pathX(z) + (r() < .5 ? -1 : 1) * (1.7 + Math.pow(r(), 1.4) * (3.4 + 7 * r()) + (z > CABIN - 17 ? 4.4 : 0)), y: .4 + r() * 4.5, w: .22 + r() * r() * (.5 + .75 * k), far: 9 + r() * 15, per: 3 + r() * 6, at: r() * 9, tilt: (r() - .5) * .5, red: r() < .06 });
+      }
+      for (let i = 0; i < 70; i++) { const side = i % 2 ? 1 : -1; eyes.push({ z: CABIN - 7 + r() * 17, x: side * (5.9 + Math.pow(r(), 1.3) * 11), y: .3 + r() * 7.4, w: .4 + r() * .75, far: 26 + r() * 26, per: 3 + r() * 6, at: r() * 9, tilt: (r() - .5) * .5, red: r() < .05 }); }   // all of them came to see you go in
+      const line = POSTS.map((z, i) => ({ x: postX(z, i), y: 2.92, z: z })).concat(POLES.map((z, k) => ({ x: postX(z, 5 + k), y: 2.92, z: z })), [{ x: 1.2, y: 5, z: CABIN }]);
 
       function size(w, h) {
         px = Math.max(2, Math.sqrt(w * h / 240000)) * more; W = Math.round(w / px); H = Math.round(h / px); canvas.width = W; canvas.height = H;
         g = sheetOf(W, H).getContext('2d', { willReadFrequently: true }); L = sheetOf(W, H); lg = L.getContext('2d', { willReadFrequently: true });
         img = out.createImageData(W, H); sheetKey = ''; F = H * (W < H ? .54 : .82); hz = Math.round(H * (W < H ? .6 : .62));
-        end = CABIN - Math.max(10, Math.min(26, 12.6 * F / W));   // the camera stops where the whole cabin fits this screen
-        halo = sheetOf(24, 24); blob(halo.getContext('2d'), 12, 12, 12, 12, 255, .5);
-      }
-      /** One bulb for each accepted person, on wires across the front of the cabin. you = which one is theirs. */
-      function string(n, rnd) {
-        bulbs = []; if (!n) return -1;
-        const per = Math.max(8, Math.min(16, Math.ceil(n / 6))), wires = Math.ceil(n / per);
-        for (let i = 0; i < n; i++) {
-          const w = Math.floor(i / per), k = Math.min(per, n - w * per), t = (i % per + .5) / k, lift = 5.5 - w * (3.3 / Math.max(1, wires - 1 || 1));
-          bulbs.push({ w: w, x: -6.2 + 12.4 * t, y: lift + (w % 2 ? .5 : -.35) * (t - .5) - 1.1 * (1 - Math.pow(2 * t - 1, 2)) * (.8 + .25 * (w % 3)), seed: rnd() * 1000 });
-        }
-        const near = bulbs.map((b, i) => i).filter(i => Math.abs(bulbs[i].x) < 3.4 && bulbs[i].y > 2.9); return near.length ? near[Math.floor(rnd() * near.length)] : 0;
       }
       function fogSheet(S) {   // one sheet of fog; the drawing lays several between near and far
         const key = Math.round(S.low) + '/' + W + '/' + H; if (key === sheetKey) return; sheetKey = key; sheet = sheetOf(W, H);
@@ -2174,13 +2235,17 @@
         c.fillStyle = q; c.fillRect(0, 0, W, H);
       }
 
-      /** s: z (metres down the path), hour, t (seconds), cx (where the path sits, 0 to 1), who { z, x, on }, beam { x, y, a },
-          lamps (on / next / wait / off), hidden (things only the flashlight shows), dark 0..1 (power cut), back 0..1 (bulbs back on),
-          dim 0..1 (everywhere), sky 0..1 and floor 0..1 (darker at the top and the bottom, behind words), still. x and y are page pixels. */
+      /** s: z (metres down the path, then into the room), hour, t (seconds), cx (where the path sits, 0 to 1), who { z, x, on },
+          beam { x, y, a }, lamps (on / next / wait / off: the five steps), hidden (things only the flashlight shows), dark 0..1
+          (power cut), dim 0..1 (everywhere), sky 0..1 and floor 0..1 (darker at the top and the bottom, behind words), lean
+          -1..1 (which way they're looking), tape { z, snow } (their walk, on the big screen), shade 0..1 (the room behind
+          words), still. x and y are page pixels. Sets whoAt and big: where the person and the big screen ended up. */
       function draw(s) {
         const S = sky(s.hour), cz = s.z, view = 62, power = 1 - s.dark, cam = 1.55 + (s.still ? 0 : Math.sin(cz * 2.4) * .035), cx = pathX(cz + 1.5) * .8, sway = s.still ? 0 : Math.sin(s.t * .31) * .6;
         const X = (x, d) => W * s.cx + sway + (x - cx) * F / d, Y = d => hz + cam * F / d;
-        fogSheet(S); stamps = [];
+        const seen = []; stamps = []; s.whoAt = s.big = null;
+        if (cz >= DOOR) { inside(s); print(g, W, H, out, { img: img, noise: noise, still: s.still }); return finish(); }
+        fogSheet(S);
         // sky, moon, hills
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
         const q = g.createLinearGradient(0, 0, 0, hz); q.addColorStop(0, grey(S.top, 1)); q.addColorStop(1, grey(S.low, 1)); g.fillStyle = q; g.fillRect(0, 0, W, H);
@@ -2198,15 +2263,16 @@
         let at = view, light = null;
         const fogTo = d => { if (at - d < Math.max(1.6, at * .16)) return; g.globalAlpha = 1 - Math.exp(-S.fog * (at - d)); g.drawImage(sheet, 0, 0); g.globalAlpha = 1; at = d; };
         const extra = [{ z: CABIN, f: d => { light = cabin(X(0, d), d, s, S, power); } }];
-        if (bulbs.length) extra.push({ z: CABIN - 2, f: d => { if (d < 46) wires(d, X, Y, s); } });
+        line.forEach((p, i) => { if (i && p.z > cz + 1 && p.z - cz < view) extra.push({ z: p.z + .02, f: () => wire(line[i - 1], p, X, cz) }); });
+        for (const e of eyes) { const d = e.z - cz; if (d > .95 && d < 52 && d < e.far) { const at = [e, X(e.x, d), hz + (cam - e.y) * F / d, d, s]; extra.push({ z: e.z, f: () => eye(...at) }); seen.push(at); } }
         if (s.who && s.who.on > .01) extra.push({ z: s.who.z, f: d => man(X(s.who.x, d), d, s.who.on) });
-        (s.lamps || []).forEach((st, i) => { const z = lampZ[i]; extra.push({ z: z, f: d => post(X(pathX(z) + (i % 2 ? 1.25 : -1.25), d), d, st, i, s, power) }); });
+        POSTS.concat(POLES).forEach((z, i) => extra.push({ z: z, f: d => post(X(postX(z, i), d), d, i < 5 ? (s.lamps || [])[i] || 'off' : 'pole', i, s, power) }));
         (s.hidden || []).forEach(h => {
           const d = h.z - cz; h.at = null; if (d < 1.4 || d > 30) return;
           extra.push({ z: h.z, f: () => { const x = X(pathX(h.z) + h.x, d), k = F / d; if (lit) h.draw(lg, x, Y(d), k); h.at = [x * px, (Y(d) - h.y * k) * px, Math.max(30, h.r * k * px)]; } });
         });
         extra.sort((a, b) => b.z - a.z); let e = 0;
-        const upTo = z => { while (e < extra.length && extra[e].z >= z) { const d = extra[e].z - cz; if (d > 1.1) { fogTo(d); extra[e].f(d); } e++; } };
+        const upTo = z => { while (e < extra.length && extra[e].z >= z) { const d = extra[e].z - cz; if (d > (extra[e].z === CABIN ? .5 : 1.1)) { fogTo(d); extra[e].f(d); } e++; } };
         for (const o of things) {
           const d = o.z - cz; if (d < .9) break; if (d > view) continue;
           upTo(o.z); const h = o.h * F / d, w = h * o.o.ratio, x = X(o.x, d); if (x + w / 2 < 0 || x - w / 2 > W) continue;
@@ -2217,7 +2283,7 @@
         }
         upTo(-1e9); fogTo(0);
         // slow banks of fog in front of everything
-        for (let i = 0; i < 4; i++) { const v = (s.still ? i * .27 : s.t * (.008 + i * .003) + i * .29) % 1.4 - .2; blob(g, W * (i % 2 ? 1 - v : v), hz + H * (.05 + i * .055), W * (.55 + .1 * i), H * (.055 + .03 * S.thick), S.low * 1.12, .2 + .36 * S.thick); }
+        if (cz < DOOR - 6) for (let i = 0; i < 4; i++) { const v = (s.still ? i * .27 : s.t * (.008 + i * .003) + i * .29) % 1.4 - .2; blob(g, W * (i % 2 ? 1 - v : v), hz + H * (.05 + i * .055), W * (.55 + .1 * i), H * (.055 + .03 * S.thick), S.low * 1.12, .2 + .36 * S.thick); }
         // darker where words go
         if (s.dim > 0) { g.fillStyle = grey(0, s.dim); g.fillRect(0, 0, W, H); }
         if (s.sky > 0) { const q = g.createLinearGradient(0, 0, 0, H * .52); q.addColorStop(0, grey(0, s.sky)); q.addColorStop(.6, grey(0, s.sky * .72)); q.addColorStop(1, grey(0, 0)); g.fillStyle = q; g.fillRect(0, 0, W, H * .52); }
@@ -2229,16 +2295,17 @@
           lg.globalCompositeOperation = 'destination-in'; lg.fillStyle = m; lg.fillRect(0, 0, W, H); lg.globalCompositeOperation = 'source-over';
           g.globalCompositeOperation = 'lighter'; blob(g, bx, by, br, br, 120, .34 * s.beam.a); g.globalAlpha = s.beam.a; g.drawImage(L, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
         }
-        if (s.dark > 0) { g.fillStyle = grey(0, .95 * s.dark); g.fillRect(0, 0, W, H); }
-        if (light && power > .03) light();
-        print(g, W, H, out, { img: img, noise: noise, still: s.still });
-        stamps.forEach(b => { out.globalAlpha = b[3]; out.fillStyle = b[4]; out.fillRect(Math.round(b[0] - b[2] / 2), Math.round(b[1] - b[2] / 2), b[2], b[2]); }); out.globalAlpha = 1;   // the bulbs go on after the print, or the dots would swallow them
-        s.whoAt = null;
+        if (s.dark > 0) { g.fillStyle = grey(0, .95 * s.dark); g.fillRect(0, 0, W, H); seen.forEach(a => eye(...a)); }   // the power goes, and their eyes don't
+        const door = smooth(DOOR - 2.2, DOOR - .1, cz); if (door > 0) { g.fillStyle = grey(0, door); g.fillRect(0, 0, W, H); stamps.length = 0; }
+        if (light && power > .03 && door < .5) light();
+        print(g, W, H, out, { img: img, noise: noise, still: s.still }); finish();
         if (s.who && s.who.z - cz > 1.1) { const d = s.who.z - cz, k = F / d * px; s.whoAt = [X(s.who.x, d) * px, (hz + cam * F / d) * px, k]; }
       }
+      /** The small lights go on after the print, or the dots would swallow them. */
+      function finish() { stamps.forEach(b => { out.globalAlpha = b[3]; out.fillStyle = b[4]; out.fillRect(Math.round(b[0] - b[2] / 2), Math.round(b[1] - b[2] / 2), b[2], b[2]); }); out.globalAlpha = 1; }
       function man(x, d, a) { const k = F * 1.76 / d / 72, m = F / d; if (d > 4) { const f = smooth(4, 9, d) * a; blob(g, x, hz + .7 * m, 1.5 * m, 1.6 * m, 200, .5 * f); blob(g, x, hz + .7 * m, .75 * m, 1.15 * m, 245, .6 * f); } g.save(); g.globalAlpha = a;   // a little lit fog behind them, or nobody would see them from the gate
          g.translate(x, hz + 1.55 * F / d - 26 * k); g.scale(k, k); g.fillStyle = '#000'; g.fill(MAN); g.restore(); }
-      function post(x, d, st, i, s, power) {   // a lamp post by the path. on = lit, next = flickers, wait = half lit, off = dark
+      function post(x, d, st, i, s, power) {   // a camera on a pole. on = cleared, its lamp is lit; next = flickers; wait = half lit; off = dark; pole = no lamp, only watching
         const k = F / d, y = hz + 1.55 * k, up = 2.9 * k, side = i % 2 ? -1 : 1, on = power * (st === 'on' ? 1 : st === 'wait' ? .5 : st === 'next' ? (s.still ? .8 : flick(s.t)) : 0), hx = x + side * .42 * k;
         if (on > .05) {
           g.globalCompositeOperation = 'lighter'; const q = g.createLinearGradient(0, y - up, 0, y); q.addColorStop(0, grey(210, .5 * on)); q.addColorStop(1, grey(190, .05 * on)); g.fillStyle = q;
@@ -2246,50 +2313,167 @@
           blob(g, hx, y, 1.15 * k, .22 * k, 220, .5 * on); blob(g, hx, y - up + .12 * k, .75 * k, .75 * k, 240, .75 * on); g.globalCompositeOperation = 'source-over';
         }
         g.strokeStyle = '#000'; g.lineWidth = Math.max(1, .07 * k); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - up); g.lineTo(hx, y - up); g.stroke();
-        g.fillStyle = on > .4 ? '#fff' : '#111'; g.fillRect(hx - .12 * k, y - up, Math.max(1, .24 * k), Math.max(1, .13 * k));
+        // the camera hangs off the arm and turns to keep you in the middle of its picture
+        const u = Math.max(1, .15 * k), to = Math.max(-1, Math.min(1, (W * .5 - hx) / (W * .4))), cy = y - up + u * 1.1; g.fillStyle = '#000'; g.save(); g.translate(hx, cy); g.rotate(to * .22); g.fillRect(-u * 1.05 - to * u * .7, -u * .8, u * 2.1, u * 1.5); g.fillRect(-u * 1.3 - to * u * .4, -u * 1.05, u * 2.6, u * .35);
+        if (k > 13) { g.fillStyle = grey(196, 1); g.beginPath(); g.arc(to * u * .55, 0, u * .62, 0, 7); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(to * u * .62, 0, u * .44, 0, 7); g.fill(); g.fillStyle = grey(240, 1); g.beginPath(); g.arc(to * u * .5 - u * .1, -u * .14, Math.max(.6, u * .13), 0, 7); g.fill(); }
+        g.restore();
+        if (power > .5 && (s.still || (s.t * .8 + i * .37) % 1 < .55) && d < 30) stamps.push([hx + side * u * 1.5, cy - u * .5, Math.max(1, Math.round(.045 * k)), 1, '#ff2a2a']);
       }
-      /** The cabin. Returns the function that puts its one yellow light on, last, so you can see it through the fog from the gate. */
+      /** The wire from pole to pole, and in through the cabin roof. a, b = { x, y, z } in metres. */
+      function wire(a, b, X, cz) {
+        g.strokeStyle = 'rgba(0,0,0,.9)'; g.beginPath(); let pen = false;
+        for (let i = 0; i <= 12; i++) {
+          const u = i / 12, d = a.z + (b.z - a.z) * u - cz; if (d < .7) continue;
+          const k = F / d, y = a.y + (b.y - a.y) * u - 1.1 * u * (1 - u); if (!pen) g.lineWidth = Math.max(.6, Math.min(2.4, .022 * k)); g[pen ? 'lineTo' : 'moveTo'](X(a.x + (b.x - a.x) * u, d), hz + (1.55 - y) * k); pen = true;
+        }
+        g.stroke();
+      }
+      /** One eye in the trees. It opens when you're near enough, blinks when it likes, and looks at your light, or at you. */
+      function eye(e, x, y, d, s) {
+        const w = e.w * F / d, wake = smooth(e.far, e.far - 3.5, d), lid = s.still ? 1 : (s.t + e.at) % e.per < .17 ? 0 : 1; let o = wake * lid;
+        if (w < 1.5 || o < .06 || x < -w || x > W + w) return;
+        const lamp = s.beam && s.beam.a > .2, tx = lamp ? s.beam.x / px : W * s.cx, ty = lamp ? s.beam.y / px : hz, far = Math.hypot(tx - x, ty - y) || 1, r = Math.min(1, far / (w * 2)), dx = (tx - x) / far * r, dy = (ty - y) / far * r;
+        if (lamp && far < Math.min(W, H) * .2) o *= .55;   // too bright
+        const h = w * .5 * o, dark = Math.min(1, w / 6);
+        g.save(); g.translate(x, y); g.rotate(e.tilt); g.globalAlpha = Math.min(1, (d - .9) / 1.2);
+        g.fillStyle = 'rgba(0,0,0,' + .8 * dark + ')'; g.beginPath(); g.ellipse(0, 0, w * .74, w * .42, 0, 0, 7); g.fill();
+        g.fillStyle = e.red ? 'rgb(255,58,58)' : grey(252, 1);
+        if (w < 7) { g.fillRect(-w / 2, -Math.max(.6, h / 2), w, Math.max(1.2, h)); g.fillStyle = '#000'; g.fillRect(-w * .16 + dx * w * .16, -Math.max(.6, h / 2), w * .32, Math.max(1.2, h)); g.restore(); return; }
+        g.beginPath(); g.moveTo(-w / 2, h * .06); g.quadraticCurveTo(-w * .08, -h * 1.12, w / 2, 0); g.quadraticCurveTo(w * .04, h * 1.02, -w / 2, h * .06); g.save(); g.fill(); g.clip();
+        const ix = dx * w * .15, iy = dy * w * .07, R = w * .2; g.fillStyle = '#000'; g.beginPath(); g.arc(ix, iy, R, 0, 7); g.fill();
+        if (w > 15) { g.strokeStyle = grey(118, 1); g.lineWidth = Math.max(.8, w * .035); g.beginPath(); g.arc(ix, iy, R * .72, 0, 7); g.stroke(); }
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(ix - R * .36, iy - R * .4, Math.max(.8, R * .27), 0, 7); g.fill(); g.restore();
+        if (w > 15) { g.strokeStyle = grey(150, .85); g.lineWidth = Math.max(.8, w * .03); g.beginPath(); g.moveTo(-w * .52, -h * .22); g.quadraticCurveTo(-w * .06, -h * 1.5, w * .5, -h * .26); g.stroke(); }
+        g.restore();
+      }
+      /** The cabin. Nobody lives here: the wires all go in through the roof, the windows change colour, and the door is open. */
       function cabin(x, d, s, S, power) {
-        const k = F / d, y = hz + 1.55 * k, P = (a, b) => [x + a * k, y - b * k], fill = (pts, v) => { g.fillStyle = grey(v, 1); g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...P(...p))); g.fill(); };
-        const box = (a, b, w, h) => fill([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], 4);
+        const k = F / d, y = hz + 1.55 * k, P = (a, b) => [x + a * k, y - b * k], fill = (pts, v) => { g.fillStyle = typeof v === 'string' ? v : grey(v, 1); g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...P(...p))); g.fill(); };
+        const line = (pts, w) => { g.lineWidth = Math.max(.6, w * k); g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...P(...p))); g.stroke(); };
+        const tv = s.still ? .9 : [.95, .62, .88, .5, .8, .7, .98][Math.floor(s.t * 2.2) % 7], glow = power * tv, blue = a => 'rgba(20,40,255,' + a + ')';
         blob(g, x, y - 2.4 * k, 9 * k, 4.6 * k, S.low * 1.25, .5);
-        fill([[-4.6, 0], [-4.6, 3.1], [4.6, 3.1], [4.6, 0]], 20); fill([[-5.7, 2.9], [0, 6.3], [5.7, 2.9], [5.3, 2.7], [-5.3, 2.7]], 4); fill([[-4.6, 3.1], [0, 5.8], [4.6, 3.1]], 13);
-        g.strokeStyle = grey(46, 1); g.lineWidth = Math.max(.5, .025 * k); g.beginPath(); for (let i = 1; i < 11; i++) { g.moveTo(...P(-4.6, i * .29)); g.lineTo(...P(4.6, i * .29)); } g.stroke();
-        g.strokeStyle = grey(84, 1); g.lineWidth = Math.max(.5, .06 * k); box(-.6, 0, 1.2, 2.25); g.strokeRect(...P(-.6, 2.25), 1.2 * k, 2.25 * k);
-        [-3.5, -2.1].forEach(a => { box(a, 1, .95, 1.05); g.strokeRect(...P(a, 2.05), .95 * k, 1.05 * k); g.beginPath(); g.moveTo(...P(a + .475, 1)); g.lineTo(...P(a + .475, 2.05)); g.moveTo(...P(a, 1.52)); g.lineTo(...P(a + .95, 1.52)); g.stroke(); });
-        fill([[-5.2, 0], [-5.2, .34], [5.2, .34], [5.2, 0]], 8); [-4.9, -1.5, 1.5, 4.9].forEach(a => fill([[a - .07, 0], [a - .07, 3], [a + .07, 3], [a + .07, 0]], 5));
-        return () => {
-          const c = P(2.9, 1.52), R = Math.max(9, 3.6 * k), q = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], R), w = Math.max(1.6, 1.1 * k), h = Math.max(1.6, 1.05 * k);
-          g.save(); g.globalCompositeOperation = 'lighter'; q.addColorStop(0, 'rgba(255,255,0,' + .5 * power + ')'); q.addColorStop(.35, 'rgba(255,255,0,' + .17 * power + ')'); q.addColorStop(1, 'rgba(255,255,0,0)'); g.fillStyle = q; g.fillRect(c[0] - R, c[1] - R, R * 2, R * 2); g.restore();
-          g.globalAlpha = power; g.fillStyle = '#ff0'; g.fillRect(c[0] - w / 2, c[1] - h / 2, w, h); g.globalAlpha = 1;
-          if (k > 9) { g.strokeStyle = '#111'; g.lineWidth = .07 * k; g.strokeRect(c[0] - w / 2, c[1] - h / 2, w, h); g.beginPath(); g.moveTo(c[0], c[1] - h / 2); g.lineTo(c[0], c[1] + h / 2); g.moveTo(c[0] - w / 2, c[1]); g.lineTo(c[0] + w / 2, c[1]); g.stroke(); }
-          if (s.mine) s.mine();
-        };
-      }
-      function wires(d, X, Y, s) {
-        const k = F / d, y0 = Y(d), at = b => [X(b.x, d), y0 - b.y * k], show = 1 - smooth(24, 44, d), big = Math.max(d > 20 ? 1 : 2, Math.round(.1 * k)); let w = -1;
-        g.strokeStyle = grey(0, .8 * show); g.lineWidth = Math.max(.5, .03 * k); g.beginPath();
-        bulbs.forEach(b => { const p = at(b); if (b.w !== w) { w = b.w; g.moveTo(X(-7, d), p[1] - .25 * k); } g.lineTo(p[0], p[1] - .1 * k); }); g.stroke();
-        g.globalCompositeOperation = 'lighter';
-        bulbs.forEach((b, i) => {
-          if (i === s.you || i / bulbs.length > s.back || (!s.still && (s.t * .31 + b.seed) % 37 < .5)) return;   // now and then one goes out, and comes back
-          const p = at(b), h = .62 * k; g.globalAlpha = show * .8; g.drawImage(halo, p[0] - h, p[1] - h, h * 2, h * 2); stamps.push([p[0], p[1], big, show * (1 - s.dark), '#fffdf2']);
+        g.strokeStyle = '#000'; line([[2.1, 4.6], [2.1, 8.2]], .06); [[7.9, .9], [7.4, .65], [6.9, .4]].forEach(([b, w]) => line([[2.1 - w, b], [2.1 + w, b]], .05));   // the aerial
+        fill([[-4.6, 0], [-4.6, 3.1], [4.6, 3.1], [4.6, 0]], 24); fill([[-5.7, 2.85], [-.2, 6.2], [5.6, 2.98], [5.3, 2.7], [-5.3, 2.6]], 4); fill([[-4.6, 3.1], [-.2, 5.7], [4.6, 3.1]], 15);
+        g.strokeStyle = grey(52, 1); g.lineWidth = Math.max(.5, .025 * k); g.beginPath(); for (let i = 1; i < 11; i++) { g.moveTo(...P(-4.6, i * .29)); g.lineTo(...P(4.6, i * .29 + .02 * (i % 3))); } g.stroke();
+        // the windows
+        [[-3.6, 1, 1], [-2.2, 1, .8], [2.3, 1, 1.15]].forEach(([a, b, w], n) => {
+          const f = s.still ? .85 : glow * (.75 + .25 * Math.sin(s.t * 1.7 + n * 2)), c = P(a, b + 1.05), ww = w * k, h = 1.05 * k; g.fillStyle = grey(3, 1); g.fillRect(c[0], c[1], ww, h); g.fillStyle = blue(f); g.fillRect(c[0], c[1], ww, h);
+          g.strokeStyle = grey(96, 1); g.lineWidth = Math.max(.6, .06 * k); g.strokeRect(c[0], c[1], ww, h); g.beginPath(); g.moveTo(c[0] + ww / 2, c[1]); g.lineTo(c[0] + ww / 2, c[1] + h); g.stroke();
         });
-        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-        s.mine = !bulbs[s.you] ? null : () => {   // theirs goes on last, on top of everything
-          const p = at(bulbs[s.you]), R = Math.max(3, .62 * k), q = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], R), b = Math.max(2, .2 * k), a = show * (1 - s.dark);
-          g.globalCompositeOperation = 'lighter'; q.addColorStop(0, 'rgba(255,255,0,' + .85 * a + ')'); q.addColorStop(1, 'rgba(255,255,0,0)'); g.fillStyle = q; g.fillRect(p[0] - R, p[1] - R, R * 2, R * 2); g.globalCompositeOperation = 'source-over';
-          stamps.push([p[0], p[1], Math.max(3, Math.round(b)), a, '#ff0']);
-        };
+        // through the door: the screens, further in
+        const door = P(-.62, 2.28), dw = 1.24 * k, dh = 2.28 * k; g.fillStyle = '#000'; g.fillRect(door[0], door[1], dw, dh);
+        g.save(); g.beginPath(); g.rect(door[0], door[1], dw, dh); g.clip(); const k2 = F / (d + 5.5), cx = W * s.cx, step = .5 * k2;
+        if (power > .05) for (let i = -4; i < 4; i++) for (let j = 0; j < 8; j++) { const v = (Math.sin(i * 12.9 + j * 78.2) * 43758.5) % 1; g.fillStyle = grey((90 + 120 * Math.abs(v)) * glow, 1); g.fillRect(cx + (x - cx) * k2 / k + i * step + step * .1, hz + (1.55 - .12 - j * .42) * k2 - .34 * k2, step * .8, .34 * k2); }
+        g.restore();
+        g.strokeStyle = grey(110, 1); g.lineWidth = Math.max(.6, .07 * k); g.strokeRect(door[0], door[1], dw, dh + 2);
+        fill([[-.62, 0], [-.62, 2.28], [-1.32, 2.42], [-1.32, -.16]], 10); g.strokeStyle = grey(74, 1); line([[-.62, 0], [-1.32, -.16], [-1.32, 2.42], [-.62, 2.28]], .035);   // it opens outwards, and it's been left
+        if (glow > .1) { g.globalCompositeOperation = 'lighter'; const c = P(0, 0), q = g.createLinearGradient(0, c[1], 0, c[1] + 1.6 * k); q.addColorStop(0, blue(.7 * glow)); q.addColorStop(1, blue(0)); g.fillStyle = q; g.beginPath(); g.moveTo(...P(-.6, .02)); g.lineTo(...P(.6, .02)); g.lineTo(c[0] + 1.7 * k, c[1] + 1.6 * k); g.lineTo(c[0] - 1.7 * k, c[1] + 1.6 * k); g.fill(); g.globalCompositeOperation = 'source-over'; }
+        // one screen in there is yellow. You can pick it out from the gate
+        return () => { const c = P(.2, 1.5), a = power * (1 - smooth(5, 2.4, d)), b = Math.max(2, Math.round(.13 * k)); if (a > .02) stamps.push([c[0], c[1], b, a, '#ff0']); };
       }
-      return { size: size, draw: draw, string: string, end: () => end, coarser: (w, h) => { if (more < 1.7) { more *= 1.25; size(w, h); } } };
+
+      /* ---- inside ---- */
+      /** The wall of monitors: one for each accepted person around one big screen. Returns nothing; which one is theirs is up to rnd. */
+      function wall(n, rnd) {
+        n = Math.max(12, n || 60); const tall = H > W * 1.05; let C = 8, R = 0, big = [6, 6];
+        if (tall) R = Math.ceil((n + 36) / 8); else { let best = 1e9; for (let c = 12; c <= 24; c += 2) { const r = Math.ceil((n + 36) / c); if (r < 6) continue; const over = c * r - 36 - n + Math.abs(c * 4 / (r * 3) - Math.min(2.7, W / H * 1.25)) * 14; if (over < best) { best = over; C = c; R = r; } } }
+        R = Math.max(R, 6); const top = Math.floor((R - 6) / 2), left = (C - 6) / 2, cells = [];
+        for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) if (!(i >= left && i < left + 6 && j >= top && j < top + 6)) cells.push({ i: i, j: j, far: Math.hypot((i - C / 2 + .5) * 4 / 3, j - R / 2 + .5), on: rnd(), f: Math.floor(rnd() * 20), at: rnd() * 60 });
+        cells.sort((a, b) => a.far - b.far); cells.forEach((c, k) => { c.dead = k >= n; });   // more places than people: the corners stay empty
+        const near = cells.filter(c => !c.dead && (c.j < top || c.j >= top + 6 ? c.i > 0 && c.i < C - 1 : true)).slice(0, 16), mine = near[Math.floor(rnd() * near.length)] || cells[0]; mine.you = true;
+        room = { C: C, R: R, top: top, left: left, cells: cells, tall: tall };
+        if (!feeds.length) for (let k = 0; k < 40; k++) feeds.push(feed(Math.floor(k / 2), k % 2));
+      }
+      /** One of the small pictures: somebody, somewhere, who hasn't noticed. Two of each, so they shift their weight. */
+      function feed(k, second) {
+        const w = 46, h = 34, c = sheetOf(w, h).getContext('2d'), q = seeded('feed' + k), box = (v, x, y, a, b) => { c.fillStyle = grey(v, 1); c.fillRect(x, y, a, b); }, shape = (v, ...p) => { c.fillStyle = grey(v, 1); c.beginPath(); for (let i = 0; i < p.length; i += 2) c[i ? 'lineTo' : 'moveTo'](p[i], p[i + 1]); c.fill(); };
+        const man = (x, y, tallness, v) => { const z = tallness / 72; c.save(); c.translate(x + (second ? .8 : 0), y - 26 * z); c.scale(q() < .5 ? z : -z, z); c.fillStyle = grey(v || 0, 1); c.fill(MAN); c.restore(); }, at = 14 + q() * 18;
+        if (k % 5 === 0) { box(150, 0, 0, w, h); box(108, 0, 12, w, 22); shape(196, 17, 34, 29, 34, 24, 12, 22, 12); for (let i = 0; i < 9; i++) { const x = q() * w; if (Math.abs(x - 23) > 6) box(20, x, 0, 1 + q() * 2.4, 14 + q() * 16); } man(23 + q() * 4, 30, 17); }
+        else if (k % 5 === 1) { box(84, 0, 0, w, h); shape(150, 0, 34, w, 34, 28, 17, 18, 17); shape(112, 0, 0, 18, 8, 18, 17, 0, 34); shape(98, w, 0, 28, 8, 28, 17, w, 34); box(220, 18, 8, 10, 9); man(at, 32, 21); }
+        else if (k % 5 === 2) { box(132, 0, 0, w, h); box(176, 0, 26, w, 8); box(40, 6, 5, 12, 21); box(92, 7.5, 6.5, 9, 19.5); man(20 + q() * 18, 31, 24); }
+        else if (k % 5 === 3) { box(60, 0, 0, w, h); for (let i = 0; i < 7; i++) box(196, 5, 3 + i * 3.6, w - 10, 1.8); man(at, 38, 30); }
+        else { box(158, 0, 0, w, h); blob(c, 23, 14, 26, 20, 225, .8); c.fillStyle = '#000'; const x = 18 + q() * 10 + (second ? .7 : 0); c.beginPath(); c.ellipse(x, 14, 5.4, 7, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(x - 15, h); c.quadraticCurveTo(x - 13, 22, x - 3, 21); c.lineTo(x + 3, 21); c.quadraticCurveTo(x + 13, 22, x + 15, h); c.fill(); }
+        return c.canvas;
+      }
+      const snow = (x, y, w, h, n) => { g.fillStyle = grey(74, 1); g.fillRect(x, y, w, h); for (let i = 0; i < n; i++) { g.fillStyle = grey(Math.random() * 255, 1); g.fillRect(x + Math.random() * w, y + Math.random() * h, 1 + Math.random() * w * .1, 1); } };
+      /** Their own walk, from a camera up a pole. o = { z, snow }. Each camera has 21 metres of the path, and every second one looks back down it. */
+      function above(x, y, w, h, o) {
+        const cam = Math.max(0, Math.min(4, Math.floor(o.z / 21))), z0 = cam * 21, back = cam % 2, D = b => 7 + (back ? 1 - b : b) * 21, P = (a, b) => { const k = h * 1.15 / D(b); return [x + w * (back ? .56 : .45) + a * k * (back ? -1 : 1), y - h * .3 + 7.6 * k, k]; };
+        g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+        const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, grey(84, 1)); q.addColorStop(1, grey(140, 1)); g.fillStyle = q; g.fillRect(x, y, w, h);
+        g.fillStyle = grey(212, 1); g.beginPath(); for (let i = 0; i <= 14; i++) { const b = i / 14, p = P(pathX(z0 + b * 21) - .95, b); g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); } for (let i = 14; i >= 0; i--) { const b = i / 14, p = P(pathX(z0 + b * 21) + .95, b); g.lineTo(p[0], p[1]); } g.fill();
+        const u = Math.max(0, Math.min(1, (o.z - z0) / 21)), me = D(u), who = () => {
+          const p = P(pathX(o.z), u), k = p[2] * 1.76 / 72 * 1.15; blob(g, p[0], p[1] - p[2] * .8, p[2] * 1.5, p[2] * 1.5, 255, .8); g.fillStyle = '#000'; g.save(); g.translate(p[0], p[1] - 26 * k); g.scale(k, k); g.fill(MAN); g.restore();
+          const a = p[2] * .72, t = p[1] - p[2] * 2.25, b = p[1] + p[2] * .2, l = p[2] * .42; g.strokeStyle = 'rgb(255,42,42)'; g.lineWidth = Math.max(1.2, w * .009); g.beginPath(); [[p[0] - a, t, 1, 1], [p[0] + a, t, -1, 1], [p[0] - a, b, 1, -1], [p[0] + a, b, -1, -1]].forEach(([X, Y, i, j]) => { g.moveTo(X + i * l, Y); g.lineTo(X, Y); g.lineTo(X, Y + j * l); }); g.stroke();
+        };
+        let done = false; things.filter(t => t.o.tall > 2 && t.z > z0 && t.z < z0 + 21).map(t => [D((t.z - z0) / 21), t]).sort((a, b) => b[0] - a[0]).forEach(([d, t]) => {
+          if (!done && d < me) { done = true; who(); }
+          const p = P(t.x, (t.z - z0) / 21), H2 = t.h * p[2] * .62; g.drawImage(t.o.dark, p[0] - H2 * t.o.ratio / 2, p[1] - H2, H2 * t.o.ratio, H2);
+        }); if (!done) who();
+        if (o.snow > 0) { g.globalAlpha = o.snow; snow(x, y, w, h, 260); g.globalAlpha = 1; }
+        g.restore();
+      }
+      /** Past the door: q metres in. The screens come on, you walk up to the big one, it switches off, and you're in the glass. */
+      function inside(s) {
+        const q = s.z - DOOR, rm = room, cw = rm.tall ? W * .97 / rm.C : Math.min(W * .97 / rm.C, H * .84 / (rm.R * .75)), ch = cw * .75, full = Math.max(W * 1.12 / (cw * 6), H * 1.12 / (ch * 6)), in1 = smooth(0, 7, q), in2 = smooth(16, 22, q);
+        const zoom = (.66 + .34 * in1 + .04 * smooth(7, 16, q)) * Math.pow(full, in2), X0 = W / 2 - s.lean * W * .012 * (1 - in2), Y0 = H * (rm.tall ? .43 : .47) + (H * .5 - H * (rm.tall ? .43 : .47)) * in2, power = 1 - s.dark, bx = (rm.left + 3 - rm.C / 2) * cw, by = (rm.top + 3 - rm.R / 2) * ch;   // (bx, by) = the middle of the big screen, from the middle of the wall
+        const X = i => X0 + ((i - rm.C / 2) * cw - bx * in2) * zoom, Y = j => Y0 + ((j - rm.R / 2) * ch - by * in2) * zoom, w = cw * zoom, h = ch * zoom, gap = Math.max(1, w * .055);
+        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = grey(5, 1); g.fillRect(0, 0, W, H); s.big = null;
+        if (q < 22.6) {
+          g.fillStyle = grey(13, 1); g.fillRect(X(0) - w * .3, Y(0) - h * .3, w * (rm.C + .6), h * (rm.R + .6));
+          for (const c of rm.cells) {
+            const x = X(c.i) + gap, y = Y(c.j) + gap, a = w - gap * 2, b = h - gap * 2; if (x > W || y > H || x + a < 0 || y + b < 0) continue;
+            if (c.dead) { g.fillStyle = grey(9, 1); g.fillRect(x, y, a, b); continue; }
+            const t0 = c.you ? 3.7 : .5 + c.on * 2.6, on = smooth(t0, t0 + .35, q) * power; g.fillStyle = grey(c.you && on > .5 ? 120 : 44, 1); g.fillRect(x - gap * .5, y - gap * .5, a + gap, b + gap); g.fillStyle = grey(7, 1); g.fillRect(x, y, a, b);
+            if (on < .02) { stamps.push([x + a * .9, y + b * .9, 1, .9, '#ff2a2a']); continue; }
+            const hh = b * on, yy = y + (b - hh) / 2, off = !s.still && !c.you && (s.t * .37 + c.at) % 23 < .35;
+            if (off) snow(x, yy, a, hh, 14); else { g.globalAlpha = on; g.drawImage(feeds[c.f * 2 + (s.still ? 0 : Math.floor(s.t * .45 + c.at) % 2)], x, yy, a, hh); g.globalAlpha = 1; }
+            if (c.you) { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(255,255,0)'; g.fillRect(x, yy, a, hh); g.globalCompositeOperation = 'source-over'; }
+            else { g.fillStyle = grey(0, .3 - .16 * c.on); g.fillRect(x, yy, a, hh); }
+          }
+          // the big one
+          const x = X(rm.left) + gap * 1.6, y = Y(rm.top) + gap * 1.6, a = w * 6 - gap * 3.2, b = h * 6 - gap * 3.2, on = smooth(2.9, 3.5, q) * power, die = smooth(21, 22.2, q);
+          g.fillStyle = grey(92, 1); g.fillRect(x - gap * 1.4, y - gap * 1.4, a + gap * 2.8, b + gap * 2.8); g.fillStyle = grey(6, 1); g.fillRect(x, y, a, b);
+          if (on > .02) {
+            const hh = Math.max(1.5, b * on * (1 - die) * (1 - die)); g.save(); g.beginPath(); g.rect(x, y + (b - hh) / 2, a, hh); g.clip(); above(x, y, a, b, s.tape || { z: 40, snow: 1 });
+            const roll = s.still ? .4 : (s.t * .21) % 1.25; g.fillStyle = grey(255, .1); g.fillRect(x, y + b * roll, a, b * .1); if (die > 0) { g.fillStyle = grey(255, die); g.fillRect(x, y, a, b); } g.restore();
+          }
+          s.big = [x * px, y * px, a * px, b * px, on * (1 - smooth(16.5, 18, q))];
+          // somebody was sitting here a minute ago
+          const seat = Math.min(W * .34, H * .3) * (.8 + .2 * in1), sx = W * (rm.tall ? .5 : .5) + s.lean * W * .03, sy = H * (1.02 + .5 * smooth(7, 13, q)); if (sy < H * 1.45) { g.fillStyle = '#000'; const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); }; g.globalAlpha = smooth(1.2, 3, q); rr(sx - seat * .42, sy - seat * .92, seat * .84, seat * .7, seat * .14); g.fillRect(sx - seat * .06, sy - seat * .3, seat * .12, seat * .5); rr(sx - seat * .62, sy - seat * .3, seat * .16, seat * .1, seat * .04); rr(sx + seat * .46, sy - seat * .3, seat * .16, seat * .1, seat * .04); g.globalAlpha = 1; }
+        }
+        if (q > 21.6) glass(q, s, smooth(21.8, 23.2, q));
+        if (s.shade > 0) { g.fillStyle = grey(0, s.shade); g.fillRect(0, 0, W, H); }
+      }
+      /** The screen is off, and it's a mirror. You first, close and at eye level; then everybody else who got in, standing behind you. */
+      function glass(q, s, a) {
+        const you = smooth(22.6, 25.5, q), all = smooth(25.5, 29.4, q), mx = s.lean, breathe = s.still ? 0 : Math.sin(s.t * 1.1), tall = H > W, R = Math.min(W * .2, H * .115), x = W / 2 + mx * W * .035, y = H * (tall ? .43 : .42) + breathe * R * .025;
+        g.fillStyle = grey(6, a); g.fillRect(0, 0, W, H); blob(g, W * .5, H * .4, W * .85, H * .6, 74, .5 * you * a);
+        const q2 = seeded('behind');
+        for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {   // the people behind you come out of the dark, the nearest last
+          const u = (i + (row % 2 ? .5 : 0) + (q2() - .5) * .5) / 8.5, tallness = H * (tall ? .47 + row * .05 : .34 + row * .085) * (.93 + q2() * .12), k = tallness / 72, X = W * (u * 1.24 - .12) - mx * W * (.012 + .01 * row), v = 32 + row * 15, show = smooth(row * .22, .56 + row * .22, all); if (Math.abs(X - x) < R * (1.7 - row * .1) && row > 0 || show < .02) continue;
+          g.save(); g.globalAlpha = show; g.translate(X, H * (.9 + row * .06) - 26 * k); g.scale(k, k); g.fillStyle = grey(v, 1); g.fill(MAN); g.restore();
+        }
+        if (you < .02) return;
+        g.save(); g.globalAlpha = you; g.translate(x, y);
+        const body = () => { g.beginPath(); g.moveTo(-R * 2.75, H); g.bezierCurveTo(-R * 2.7, R * 2.6, -R * 2.2, R * 1.95, -R * .95, R * 1.62); g.quadraticCurveTo(-R * .52, R * 1.5, -R * .5, R * .95); g.lineTo(R * .5, R * .95); g.quadraticCurveTo(R * .52, R * 1.5, R * .95, R * 1.62); g.bezierCurveTo(R * 2.2, R * 1.95, R * 2.7, R * 2.6, R * 2.75, H); }, head = () => { g.beginPath(); g.ellipse(0, 0, R * .86, R * 1.16, 0, 0, 7); };
+        const lit = (x0, x1, l, m, d) => { const f = g.createLinearGradient(x0, 0, x1, 0); f.addColorStop(0, grey(l, 1)); f.addColorStop(.45, grey(m, 1)); f.addColorStop(1, grey(d, 1)); return f; };
+        g.fillStyle = lit(-R * 2.7, R * 2.7, 120, 46, 16); body(); g.fill(); g.fillStyle = lit(-R * .9, R * .9, 206, 112, 34); head(); g.fill();
+        g.save(); head(); g.clip(); g.fillStyle = grey(12, 1); g.beginPath(); g.ellipse(R * .12, -R * 1.02, R * 1.12, R * .72, -.12, 0, 7); g.fill(); blob(g, -R * .34, -R * .02, R * .3, R * .16, 0, .75); blob(g, R * .34, -R * .02, R * .3, R * .16, 0, .8); blob(g, R * .02, R * .62, R * .32, R * .08, 0, .55); blob(g, R * .1, R * .34, R * .14, R * .12, 0, .4); g.restore();
+        g.lineWidth = Math.max(1.2, R * .05); g.strokeStyle = 'rgba(255,255,0,.95)'; g.beginPath(); g.ellipse(0, 0, R * .86, R * 1.16, 0, Math.PI * .78, Math.PI * 1.36); g.stroke(); g.beginPath(); g.moveTo(-R * 2.7, R * 3.4); g.bezierCurveTo(-R * 2.6, R * 2.5, -R * 2.15, R * 1.95, -R * .95, R * 1.62); g.stroke();   // their light, on one side of them
+        g.restore();
+        if (s.still || (s.t + 1) % 5.3 > .16) [-1, 1].forEach(i => stamps.push([x + i * R * .34 + mx * R * .05, y - R * .03, Math.max(1, Math.round(R * .07)), you, '#fffdf2']));
+      }
+      return { size: size, draw: draw, wall: wall, coarser: (w, h) => { if (more < 1.7) { more *= 1.25; size(w, h); } } };
     }
-    return { CABIN: CABIN, make: make, still: still, blob: blob, grey: grey, smooth: smooth, pathX: pathX, sky: sky, MAN: MAN };
+    return { CABIN: CABIN, DOOR: DOOR, END: END, make: make, still: still, blob: blob, grey: grey, smooth: smooth, pathX: pathX, sky: sky, MAN: MAN };
   })();
 
-  /* ---------- the night watch: the camera, the walk and everything that moves in it (accepted people only) ----------
-     Night.open(ctx, state) starts it. Scrolling moves the camera (z, in metres) from the gate to the cabin. A pointer or a
-     finger is the flashlight. The power goes out once a visit, and whoever is on the camera has moved when it's back.
+  /* ---------- the walk: the camera and everything that moves in it (accepted people only) ----------
+     Night.open(state) starts it. Scrolling moves the camera (z, in metres) from the gate, to the cabin, and on into the room
+     inside it. A pointer or a finger is the flashlight. The power goes out once a visit, and whoever is on the camera has
+     moved when it's back. How they walked (where they stopped, whether they turned back) is kept in this page only, never
+     saved or sent, and played back to them on the big monitor.
      CRT off or reduced motion: a still picture for each part of the page, no flashlight, no power cut.
      The picture is only drawn while it can be seen, about 25 times a second when something moves and 11 when nothing does. */
   const Night = (function () {
@@ -2301,13 +2485,13 @@
     const hour = () => ((Date.now() + 288e5) % 864e5) / 36e5;   // Manila, 0 to 24
     // where they stand on the camera: [side of the path, how much of the distance is left]. They move along this list.
     const SPOTS = [[.42, 1], [-.95, .74], [1.15, .86], [-.3, .62]];
-    let world = null, box = [0, 0], st = null, on = false, raf = 0, last = 0, z = 0, stops = [[0, 0]], roomAt = null, goAt = null, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, dark = 0, back = 1, you = -1, slow = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0;
+    let world = null, box = [0, 0], st = null, on = false, raf = 0, last = 0, z = 0, stops = [[0, 0]], roomAt = null, goAt = null, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
     const beam = { x: 0, y: 0, a: 0, to: 0, off: 0 }, found = new Set(); let onIt = null, onFor = 0;
 
     /* what the flashlight finds: z down the path, x beside it, y off the ground, r = size, all in metres. Drawn in grey light. */
     const paper = v => S.grey(v, 1), dot = (c, x, y, r) => { c.beginPath(); c.arc(x, y, Math.max(.7, r), 0, 7); c.fill(); };
     const HIDDEN = [
-      { z: 13, x: -2.6, y: 1.8, r: 1.3, draw(c, x, y, k) { c.fillStyle = paper(255); [[0, 1.75], [.8, 2.05], [-.7, 1.35]].forEach(([a, b], i) => { if ((t * .7 + i * 1.3) % 4 < .3) return; dot(c, x + a * k, y - b * k, .05 * k); dot(c, x + (a + .2) * k, y - b * k, .05 * k); }); } },
+      { z: 12, x: -2.3, y: 1.7, r: 1.1, draw(c, x, y, k) { c.save(); c.translate(x, y - 1.7 * k); c.rotate(-.06); c.fillStyle = paper(250); c.fillRect(-.62 * k, -.42 * k, 1.24 * k, .84 * k); c.strokeStyle = c.fillStyle = '#000'; c.lineWidth = Math.max(1, .035 * k); c.beginPath(); c.arc(0, -.09 * k, .23 * k, 0, 7); c.stroke(); dot(c, -.08 * k, -.14 * k, .03 * k); dot(c, .08 * k, -.14 * k, .03 * k); c.beginPath(); c.arc(0, -.08 * k, .13 * k, .35, 2.8); c.stroke(); c.font = '700 ' + .16 * k + 'px sans-serif'; c.textAlign = 'center'; c.fillText('SMILE', 0, .34 * k); c.restore(); } },
       { z: 21, x: 2.3, y: 2.6, r: 1, draw(c, x, y, k) { c.fillStyle = paper(210); c.save(); c.translate(x, y - 2.6 * k); c.rotate(.18); c.fillRect(-.42 * k, -.13 * k, .72 * k, .27 * k); c.fillStyle = paper(90); c.fillRect(.3 * k, -.09 * k, .13 * k, .19 * k); c.restore(); c.fillRect(x - .06 * k, y - 2.45 * k, .09 * k, .5 * k); c.fillStyle = paper(255); dot(c, x - .5 * k, y - 2.68 * k, .06 * k); } },
       { z: 30, x: -1.9, y: 1.5, r: 1, draw(c, x, y, k) { c.fillStyle = paper(120); c.fillRect(x - .5 * k, y - 2.2 * k, k, 1.5 * k); c.strokeStyle = paper(255); c.lineWidth = Math.max(1, .05 * k); c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(x + (-.3 + i * .18) * k, y - 1.85 * k); c.lineTo(x + (-.33 + i * .18) * k, y - 1.15 * k); } c.moveTo(x - .42 * k, y - 1.25 * k); c.lineTo(x + .38 * k, y - 1.75 * k); c.stroke(); } },
       { z: 38, x: 1.8, y: 1.5, r: 1, draw(c, x, y, k) { c.fillStyle = c.strokeStyle = paper(230); c.lineCap = 'round'; c.lineWidth = Math.max(1, .09 * k); c.beginPath(); c.ellipse(x, y - 1.4 * k, .2 * k, .23 * k, 0, 0, 7); c.fill(); c.beginPath(); [[-.2, -.36], [-.08, -.5], [.06, -.51], [.2, -.4], [.36, -.08]].forEach(([a, b]) => { c.moveTo(x + a * .6 * k, y + (-1.4 + b * .5) * k); c.lineTo(x + a * k, y + (-1.4 + b) * k); }); c.stroke(); } },
@@ -2316,42 +2500,84 @@
       { z: S.CABIN - .1, x: 0, y: 3.7, r: 1.5, draw(c, x, y, k) { const n = (st && st.name || T.you).toUpperCase().slice(0, 12), f = Math.min(.85, 4.6 / n.length) * k; c.fillStyle = paper(70); c.fillRect(x - 2 * k, y - 4.2 * k, 4 * k, k); c.fillStyle = paper(255); c.font = '700 ' + f + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y - 3.68 * k, 3.8 * k); } }
     ];
 
-    /* ---- the walk: how far down the path each scroll position is ---- */
+    /* ---- how far along each scroll position is ---- */
     function measure() {
-      const y = el => el.getBoundingClientRect().top + scrollY, vh = innerHeight, room = $('nwRoom'), rows = [...document.querySelectorAll('#nwPath .mod')].filter(r => r.offsetHeight), end = world ? world.end() : 90, out = [[0, 0]];
-      const add = (at, zz) => { const p = out[out.length - 1]; if (at > p[0] + 20) out.push([at, zz]); };
+      const y = el => el.getBoundingClientRect().top + scrollY, vh = innerHeight, mid = el => y(el) + el.offsetHeight / 2 - vh / 2, room = $('nwRoom'), rows = [...document.querySelectorAll('#nwPath .mod')].filter(r => r.offsetHeight), out = [[0, 0]];
+      const add = (at, zz) => { const p = out[out.length - 1]; if (at > p[0] + 20 && zz > p[1]) out.push([at, zz]); };
       $('nw').style.setProperty('--nw-top', Math.round(y($('nw'))) + 'px');
-      if (rows.length) { const mid = r => y(r) + r.offsetHeight / 2 - vh / 2; add(mid(rows[0]), 12); add(mid(rows[rows.length - 1]), 50); }
+      if (rows.length) { add(mid(rows[0]), 10); add(mid(rows[rows.length - 1]), 54); }
       const go = $('nwGo').getBoundingClientRect(); goAt = [go.left, go.right, go.top + scrollY];
       roomAt = room.hidden ? null : [y(room), y(room) + room.offsetHeight];
-      if (roomAt) add((roomAt[0] + roomAt[1] - vh) / 2, 64);
-      add(Math.min(y($('nwLast')), document.documentElement.scrollHeight - vh), end);
+      if (roomAt) add(mid(room), 64);
+      add(mid($('nwNear')), S.CABIN - 25);
+      const door = y($('nwIn')), file = $('dossier');
+      add(door - vh * .15, S.DOOR); add(door + vh * .9, S.DOOR + 7); add(y(file) + file.offsetHeight - vh * .35, S.DOOR + 16);   // through the door, the screens come on, and past the file
+      add(y($('nwLast')), S.DOOR + 23); add(y($('nwEnd')) - vh * .55, S.END);
       stops = out;
     }
     function goal() {
       const y = Math.max(0, scrollY); let i = 0; while (i < stops.length - 1 && stops[i + 1][0] <= y) i++;
-      const a = stops[i], b = stops[i + 1]; if (!b) return a[1];
-      if (calm()) return y - a[0] < b[0] - y ? a[1] : b[1];   // a still picture for each part
-      return lerp(a[1], b[1], (y - a[0]) / (b[0] - a[0]));
+      const a = stops[i], b = stops[i + 1], v = !b ? a[1] : calm() ? (y - a[0] < b[0] - y ? a[1] : b[1]) : lerp(a[1], b[1], (y - a[0]) / (b[0] - a[0]));   // calm: a still picture for each part
+      return calm() && Math.abs(v - S.DOOR) < 1 ? S.DOOR + 7 : v;   // and never the dark in the doorway
+    }
+
+    /* ---- their walk, on tape. Nothing here leaves the page ---- */
+    function record() {
+      const p = trail[trail.length - 1]; if (z >= S.DOOR - 1 || p && Math.abs(p[1] - z) < .06) return;
+      trail.push([Date.now(), z]); if (trail.length > 1500) trail = trail.filter((x, i) => i % 2 === 0 || i > 1490);
+    }
+    /** [seconds on tape, metres, the time it was]: a long stop becomes a short one, and the whole walk takes about a quarter of a minute. Also says what it saw. */
+    function develop() {
+      const W = T.tape, cuts = []; let len = 0, stop = 0, at = 0, back = 0, far = 0, low = 0, away = false, from = 0, took = 0;
+      trail.forEach((p, i) => {
+        const gap = i ? (p[0] - trail[i - 1][0]) / 1000 : 0, zz = trail[Math.max(0, i - 1)][1]; if (!from && p[1] > 1) from = trail[Math.max(0, i - 1)][0];
+        if (from && gap < 600) took += gap;   // a tab left open overnight isn't part of the walk
+        len += Math.min(.9, gap); cuts.push([len, p[1], p[0]]);
+        if (zz > 3 && gap < 600 && gap > stop) { stop = gap; at = zz; }
+        if (p[1] > far) { far = p[1]; away = false; } else if (!away && far - p[1] > 3) { away = true; back++; low = p[1]; } else if (away && p[1] < low) low = p[1]; else if (away && p[1] - low > 3) { away = false; far = p[1]; }
+      });
+      const n = Math.round(took), min = Math.floor(n / 60), sec = n % 60, many = (k, one, more) => k === 1 ? one : more.replace('{n}', k);
+      if (cuts.length < 12 || took < 5) { $('nwTape').textContent = calm() ? W.still : W.fast; return { cuts: Array.from({ length: 105 }, (_, i) => [i * .14, i, Date.now() - (105 - i) * 400]), len: 14.7, rate: 1 }; }   // they jumped here: the tape is a tidy one
+      const step = Math.round((at - 10) / 11), place = at > 59 && at < 71 && roomAt ? W.phone : at > 72 ? W.cabin : at > 6 && at < 58 && Math.abs(at - 10 - 11 * step) < 4 ? W.stop.replace('{n}', step + 1) : W.trees;
+      const time = [min ? many(min, W.minute, W.minutes) : '', sec || !min ? many(sec, W.second, W.seconds) : ''].filter(Boolean).join(W.and);
+      $('nwTape').textContent = W.took.replace('{time}', time) + ' ' + (stop >= 6 ? W.stopped.replace('{time}', stop < 90 ? many(Math.round(stop), W.second, W.seconds) : many(Math.round(stop / 60), W.minute, W.minutes)).replace('{place}', place) : back ? many(back, W.once, W.back) : W.never);
+      return { cuts: cuts, len: len, rate: Math.max(len / 17, .75) };
+    }
+    /** Where they are on the tape right now, with a bit of snow at every change of camera and at the end. */
+    function playback() {
+      if (!reel) return { z: 40, snow: 1 };
+      const all = reel.len / reel.rate + 1.8, s = calm() ? all * .45 : (t - reelAt) % all, at = s * reel.rate, c = reel.cuts; let i = 0; while (i < c.length - 1 && c[i][0] < at) i++;
+      const a = c[Math.max(0, i - 1)], b = c[i], u = b[0] > a[0] ? clamp((at - a[0]) / (b[0] - a[0]), 0, 1) : 1, zz = lerp(a[1], b[1], u), edge = zz % 21, end = at >= reel.len;
+      return { z: Math.min(104, zz), snow: calm() ? 0 : end ? .9 : edge < .5 && zz > 1 || s < .35 ? .75 : 0, when: b[2], end: end };
     }
     function resize() {
       const c = $('nwWorld'), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
-      if (w !== box[0] || Math.abs(h - box[1]) > 90) { box = [w, h]; world.size(w, h); you = world.string(st.count, seeded(st.id)); prints(); }   // an address bar sliding away is not a new screen
+      if (w !== box[0] || Math.abs(h - box[1]) > 90) { box = [w, h]; world.size(w, h); world.wall(st.count, seeded(st.id)); prints(); }   // an address bar sliding away is not a new screen
       measure(); wake();
     }
 
     /* ---- one frame ---- */
     function paint() {
-      const wide = box[0] > box[1], end = world.end(), h = hour(), near = S.smooth(end - 34, end - 6, z), gate = 1 - S.smooth(2, 13, z), still = calm(), day = S.sky(h).day;
+      const wide = box[0] > box[1], h = hour(), gate = 1 - S.smooth(2, 13, z), still = calm(), day = S.sky(h).day, q = z - S.DOOR;
       const zz = z + lean * Math.max(0, Math.min(4.5, st.far - 3.4)), sp = SPOTS[spot % SPOTS.length], far = Math.max(3.3, st.far * sp[1]);
-      const s = { z: zz, hour: h, t: t, cx: lerp(wide ? .66 : .5, .5, S.smooth(2, 14, z)), dark: dark, back: back, you: you, still: still, lamps: st.lamps, hidden: still ? null : HIDDEN, beam: still ? null : { x: beam.x, y: beam.y, a: beam.a },
-        dim: lerp(.3, .42, day) * S.smooth(6, 14, z) * (1 - near), sky: Math.max(gate, near) * lerp(.8, .94, day), floor: Math.max(gate, near) * lerp(.7, .84, day) };   // darker behind the words, more so by day
-      const who = st.away || gone ? 0 : 1, atGate = z < end / 2;
-      s.who = atGate ? { z: far, x: S.pathX(far) + sp[0], on: who * S.smooth(1.7, 3.2, far - zz) } : { z: S.CABIN - 2.6, x: spot % 2 ? 4.6 : -4.4, on: who * S.smooth(end - 40, end - 22, z) };
+      const s = { z: zz, hour: h, t: t, cx: lerp(wide ? .66 : .5, .5, S.smooth(2, 14, z)), dark: dark, still: still, lean: turn, lamps: st.lamps, hidden: still ? null : HIDDEN, beam: still ? null : { x: beam.x, y: beam.y, a: beam.a },
+        dim: lerp(.12, .3, day) * S.smooth(6, 14, z) * (1 - S.smooth(66, 74, z)), sky: gate * lerp(.8, .94, day), floor: gate * lerp(.7, .84, day), shade: 0 };   // darker behind the words at the gate, more so by day
+      if (q > 0) {
+        if (!reel || reel.for !== trail.length) { reel = develop(); reel.for = trail.length; reelAt = t; }   // they went back out and came in again: a longer tape
+        if (q < 3) reelAt = t; s.tape = playback();
+      }
+      const who = st.away || gone ? 0 : 1, atGate = z < 50;
+      s.who = atGate ? { z: far, x: S.pathX(far) + sp[0], on: who * S.smooth(1.7, 3.2, far - zz) } : { z: S.CABIN - 3, x: spot % 2 ? 4.2 : -3.8, on: who * S.smooth(S.CABIN - 44, S.CABIN - 26, z) };
       const t0 = performance.now(); world.draw(s); slow = slow * .9 + (performance.now() - t0) * .1;
-      if (++frames === 40 && slow > 15) { world.coarser(box[0], box[1]); frames = 0; you = world.string(st.count, seeded(st.id)); }   // a slow phone gets bigger dots
+      if (++frames === 40 && slow > 15) { world.coarser(box[0], box[1]); frames = 0; world.wall(st.count, seeded(st.id)); }   // a slow phone gets bigger dots
+      // the words on the big screen
+      const re = $('nwRe'), big = s.big, on = big ? big[4] : 0; re.style.opacity = on > .05 ? on : 0;
+      if (on > .05) {
+        re.style.transform = 'translate(' + big[0].toFixed(1) + 'px,' + big[1].toFixed(1) + 'px)'; re.style.width = big[2].toFixed(1) + 'px'; re.style.height = big[3].toFixed(1) + 'px';
+        const k = s.tape.end ? T.tape.over : T.tape.cam.replace('{n}', Math.min(5, Math.floor(s.tape.z / 21) + 1)), w = s.tape.when ? new Date(s.tape.when + 288e5).toISOString().slice(11, 19) : ''; if (k + w !== reText) { reText = k + w; $('nwReCam').textContent = k; $('nwReAt').textContent = w; }
+      }
       // the detection box sits on whoever it is, and is never smaller than a fingertip
-      const b = $('cfLook'), at = s.whoAt, show = !!at && (gone || s.who.on > .4) && dark < .5 && (atGate ? z < 4 : near > .8);
+      const b = $('cfLook'), at = s.whoAt, show = !!at && (gone || s.who.on > .4) && dark < .5 && (atGate ? z < 4 : z > S.CABIN - 27 && z < S.CABIN - 8);
       b.classList.toggle('off', !show); b.classList.toggle('none', gone); b.tabIndex = show ? 0 : -1;
       if (show) {
         const full = Math.max(46, 1.98 * at[2]), ww = Math.max(46, .8 * at[2]), x = clamp(at[0] - ww / 2, 6, box[0] - ww - 6), y = at[1] - .88 * at[2] - full / 2;
@@ -2371,60 +2597,54 @@
     }
     function frame(now) {
       raf = 0; if (!on) return;
-      const g = goal(), busy = Math.abs(g - z) > .01 || beam.a > .02 || dark > 0 || back < 1 || lean !== leanTo, dt = Math.min(.12, (now - last) / 1000);
+      const g = goal(), busy = Math.abs(g - z) > .01 || beam.a > .02 || dark > 0 || z > S.DOOR || lean !== leanTo || turn !== turnTo, dt = Math.min(.12, (now - last) / 1000);
       if (now - last >= (busy ? 38 : 90)) {
         last = now; t += dt;
         z += (g - z) * (1 - Math.exp(-dt * 7)); if (Math.abs(g - z) < .01) z = g;
         lean += (leanTo - lean) * (1 - Math.exp(-dt * 3)); if (Math.abs(leanTo - lean) < .004) lean = leanTo;
         beam.to = performance.now() < beam.off ? 1 : 0; beam.a += (beam.to - beam.a) * (1 - Math.exp(-dt * (beam.to ? 9 : 2.2)));
-        if (!dark && back < 1) back = Math.min(1, back + dt / 2.4);
+        turn += (turnTo - turn) * (1 - Math.exp(-dt * 2.4)); if (Math.abs(turnTo - turn) < .004) turn = turnTo;
+        record();
         const covered = roomAt && scrollY > roomAt[0] + innerHeight * .12 && scrollY + innerHeight < roomAt[1] - innerHeight * .12;
         if (!covered) paint();
-        if (window.Ambience && Ambience.walk) Ambience.walk(z / world.end());
+        sound();
       }
       raf = requestAnimationFrame(frame);   // the browser stops calling this while the tab is hidden
+    }
+    /** The song gets nearer with every step. Inside there's the hum of the screens, and a click when they come on or go off. */
+    function sound() {
+      const A = window.Ambience, q = z - S.DOOR, zone = q < .4 ? 0 : q < 21.4 ? 1 : 2; if (!A || !A.walk) return;
+      A.walk(Math.min(1, z / S.DOOR)); if (A.hum) A.hum(S.smooth(0, 3, q) * (1 - S.smooth(20.8, 21.6, q)));
+      if (zone !== was) { $('cfCap').classList.remove('on'); if (!calm() && A.sfx) A.sfx(zone === 1 ? 'on' : zone > was ? 'off' : 'on'); was = zone; }
     }
     /** Something changed: carry on moving, or (still version) draw the one picture this part of the page needs. */
     function wake() {
       if (!on) return;
       if (!calm()) { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } return; }
-      cancelAnimationFrame(raf); raf = 0; beam.a = dark = lean = leanTo = 0; back = 1; z = goal(); paint();
-      if (window.Ambience && Ambience.walk) Ambience.walk(z / world.end());
+      cancelAnimationFrame(raf); raf = 0; beam.a = dark = lean = leanTo = turn = turnTo = 0; z = goal(); paint();
+      sound();
     }
 
-    /* ---- the still prints: a lamp for each step, and the room with the phone ---- */
+    /* ---- the one still print: the waiting room with the phone in it ---- */
     const edge = (a, b, v) => Math.min(S.smooth(0, a, v), S.smooth(0, b, 1 - v));
-    function lampArt(g, w, h, lit, wide) {
-      const L = wide ? 118 : 70, x = L - (wide ? 58 : 40), top = wide ? 40 : 34, y = h - (wide ? 58 : 48), half = wide ? 74 : 52;
-      g.fillStyle = S.grey(5, 1); g.fillRect(0, 0, w, h);
-      S.blob(g, L, y, w * .5, h * .5, 74, lit ? .75 : .5); S.blob(g, L, y + 8, w * .7, 44, 60, .8);
-      if (lit) {
-        const q = g.createLinearGradient(0, top, 0, y); q.addColorStop(0, S.grey(226, .85)); q.addColorStop(1, S.grey(170, .3)); g.fillStyle = q;
-        g.beginPath(); g.moveTo(L - 8, top + 8); g.lineTo(L + 8, top + 8); g.lineTo(L + half, y); g.lineTo(L - half, y); g.fill();
-        S.blob(g, L, y, half * 1.35, 17, 235, .9); S.blob(g, L, top + 8, 44, 44, 255, .85);
+    function roomArt(g, w, h) {   // a tube light, a row of chairs, and one of them is taken
+      const box = $('nwRoom').getBoundingClientRect(), ph = $('rcPhone').getBoundingClientRect(), sg = $('rcSign').getBoundingClientRect(), tb = ph.bottom - box.top - 7, cx = ph.left + ph.width / 2, wide = w > 860, fl = tb - (wide ? 58 : 40), m = wide ? 168 : 128, top = sg.top - box.top;
+      const X = a => cx + a * m, shape = (v, x, y, ...p) => { g.fillStyle = S.grey(v, 1); g.beginPath(); for (let i = 0; i < p.length; i += 2) g[i ? 'lineTo' : 'moveTo'](x + p[i] * m, y + p[i + 1] * m); g.fill(); };
+      g.fillStyle = S.grey(8, 1); g.fillRect(0, 0, w, h);
+      const lx = w * (wide ? .36 : .8), ly = (fl - top) * 1.05; S.blob(g, cx, top + (fl - top) * .42, lx, ly, 196, .95); S.blob(g, cx, top - 44, lx * .7, 120, 235, .7);
+      // the tube, the skirting and the floor
+      g.fillStyle = '#fff'; g.fillRect(cx - m * .85, top - 62, m * 1.7, 7); g.fillStyle = '#000'; g.fillRect(cx - m * .92, top - 68, m * 1.84, 5); g.fillRect(cx - m * .7, top - 190, 2, 122); g.fillRect(cx + m * .7, top - 190, 2, 122);
+      const f = g.createLinearGradient(0, fl, 0, tb + 20); f.addColorStop(0, S.grey(58, 1)); f.addColorStop(1, S.grey(18, 1)); g.save(); g.beginPath(); g.ellipse(cx, fl, lx * .98, wide ? 120 : 90, 0, 0, Math.PI); g.fillStyle = f; g.fill(); g.restore(); g.fillStyle = S.grey(14, 1); g.fillRect(cx - lx * .9, fl - 5, lx * 1.8, 5);
+      const n = wide ? 5 : 5, gap = wide ? .62 : .58; for (let i = 0; i < n; i++) {
+        const x = X((i - (n - 1) / 2) * gap), y = fl + 10; g.fillStyle = S.grey(18, 1); g.fillRect(x - .21 * m, y - .93 * m, .42 * m, .36 * m); g.fillStyle = S.grey(66, 1); g.fillRect(x - .19 * m, y - .91 * m, .38 * m, 2); g.fillStyle = S.grey(12, 1); g.fillRect(x - .24 * m, y - .48 * m, .48 * m, .06 * m); [-.21, .18].forEach(a => g.fillRect(x + a * m, y - .45 * m, .03 * m, .45 * m));
+        if (i === (wide ? 0 : 4)) { shape(0, x, y, -.09, -1.1, .09, -1.1, .19, -1.03, .21, -.6, .3, -.5, .31, -.37, .24, -.33, .2, 0, .09, 0, .08, -.34, -.08, -.34, -.09, 0, -.2, 0, -.24, -.33, -.31, -.37, -.3, -.5, -.21, -.6, -.19, -1.03); g.beginPath(); g.ellipse(x, y - 1.24 * m, .1 * m, .135 * m, 0, 0, 7); g.fill(); g.fillRect(x - .05 * m, y - 1.16 * m, .1 * m, .1 * m); }
       }
-      g.strokeStyle = '#000'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x, top); g.lineTo(L, top); g.stroke();
-      g.strokeStyle = S.grey(lit ? 150 : 96, 1); g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + 3, y + 6); g.lineTo(x + 3, top + 3); g.lineTo(L - 9, top + 3); g.stroke();
-      g.fillStyle = lit ? '#fff' : S.grey(70, 1); g.fillRect(L - 10, top, 20, 8);
-    }
-    function roomArt(g, w, h) {   // moonlight through the blinds, and the table the phone sits on. Somebody is outside.
-      const box = $('nwRoom').getBoundingClientRect(), ph = $('rcPhone').getBoundingClientRect(), tb = ph.bottom - box.top - 7, cx = ph.left + ph.width / 2, wide = w > 860;
-      g.fillStyle = S.grey(9, 1); g.fillRect(0, 0, w, h); S.blob(g, cx, tb - 90, w * (wide ? .42 : .95), 340, 66, .8);
-      const ww = wide ? 520 : w * .84, x0 = cx - ww / 2 - (wide ? 60 : 0), y0 = Math.max(24, tb - (wide ? 520 : 400)), hh = Math.min(wide ? 330 : 236, tb - y0 - 60), n = wide ? 13 : 10;
-      g.save(); g.beginPath();
-      for (let i = 0; i < n; i++) { const a = y0 + hh * i / n; g.moveTo(x0 + 34, a); g.lineTo(x0 + ww + 34 - i * 2, a + 6); g.lineTo(x0 + ww + 32 - i * 2, a + 6 + hh / n * .5); g.lineTo(x0 + 32, a + hh / n * .5); }
-      g.clip(); const q = g.createLinearGradient(x0, 0, x0 + ww, 0); q.addColorStop(0, S.grey(120, .5)); q.addColorStop(.5, S.grey(215, .95)); q.addColorStop(1, S.grey(150, .5)); g.fillStyle = q; g.fillRect(x0, y0, ww + 40, hh + 20);
-      const k = hh / 62; g.translate(x0 + ww * .7, y0 + hh * .82); g.scale(k, k); g.fillStyle = '#000'; g.fill(S.MAN); g.restore();
-      const tw = wide ? 560 : w * .94; g.fillStyle = S.grey(118, 1); g.fillRect(cx - tw / 2, tb, tw, 4); g.fillStyle = S.grey(4, 1); g.fillRect(cx - tw / 2 + 6, tb + 4, tw - 12, wide ? h : 26); if (!wide) { g.fillStyle = S.grey(5, 1); g.fillRect(0, tb + 30, w, h); }
+      // up in the corner, of course
+      const qx = X(wide ? -1.62 : -1.24), qy = top - (wide ? 24 : 40); g.save(); g.translate(qx, qy); g.rotate(.42); g.fillStyle = '#000'; g.fillRect(-26, -9, 50, 19); g.fillRect(-31, -13, 58, 6); g.fillStyle = S.grey(210, 1); g.beginPath(); g.arc(25, 1, 6, 0, 7); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(26, 1, 3.6, 0, 7); g.fill(); g.restore(); g.fillStyle = '#000'; g.fillRect(qx - 6, qy - 38, 6, 34);
+      const tw = wide ? 430 : w * .8; g.fillStyle = S.grey(170, 1); g.fillRect(cx - tw / 2, tb, tw, 4); g.fillStyle = S.grey(4, 1); g.fillRect(cx - tw / 2 + 6, tb + 4, tw - 12, wide ? h : 26); if (!wide) { g.fillStyle = S.grey(5, 1); g.fillRect(0, tb + 30, w, h); }
       S.blob(g, cx, tb + 1, ph.width * .72, 9, 0, .9);
     }
     function prints() {
-      const wide = innerWidth > 860;
-      document.querySelectorAll('#nwPath .mod').forEach(m => {
-        const w = m.offsetWidth, h = m.offsetHeight; if (!h) return;
-        const v = Math.min(.13, 42 / h), fade = (x, y) => Math.min(edge(v, v, y), wide ? edge(.05, .12, x) : 1);   // never wider than the card's padding, however tall it gets, so the words stay on the dark part
-        ['', 'lit'].forEach(k => { let c = m.querySelector(':scope > canvas' + (k ? '.lit' : ':not(.lit)')); if (!c) { c = document.createElement('canvas'); c.className = k; c.setAttribute('aria-hidden', 'true'); m.insertBefore(c, m.querySelector('.ev')); } S.still(c, w, h, (g, a, b) => lampArt(g, a, b, !!k, wide), { fade: fade, still: true }); });
-      });
       const room = $('nwRoom'); if (!room.hidden && room.offsetHeight) S.still(room.querySelector('canvas'), room.offsetWidth, room.offsetHeight, roomArt, { fade: (x, y) => edge(.09, .09, y), still: true });
     }
 
@@ -2439,19 +2659,19 @@
     function tag() { $('cfTag').textContent = gone ? C.none : st.named ? st.name || T.you : C.one; }
     function powerCut() {   // once a visit. Three slow steps down and three back, never a strobe
       if (!on || calm() || store('leads-nw-cut')) return;
-      if (document.hidden || veiled() || gone || !raf || $('nw').querySelector('.btn:active')) { setTimeout(powerCut, 4000); return; }
+      if (document.hidden || veiled() || gone || !raf || z < 14 && t < 70 || z > S.CABIN - 18 || $('nw').querySelector('.btn:active')) { setTimeout(powerCut, 4000); return; }
       store('leads-nw-cut', '1');
       if (window.Ambience && Ambience.cut) Ambience.cut(2.4);
-      [[0, .8], [170, .25], [560, 1], [2250, .4], [2620, .85], [3000, 0]].forEach(([ms, v]) => setTimeout(() => { dark = v; if (v === 1) { back = 0; spot++; } }, ms));
-      setTimeout(() => say(T.cut, 5200), 3300);
+      [[0, .8], [170, .25], [520, 1], [1950, .4], [2250, .85], [2600, 0]].forEach(([ms, v]) => setTimeout(() => { dark = v; if (v === 1) spot++; }, ms));
+      setTimeout(() => { if (z < S.DOOR) say(T.cut, 4600); }, 2900);
     }
     function ring() {   // the phone is heard through the trees, and louder the closer they get. It doesn't nag for the whole game.
       setTimeout(ring, 5000);
       if (!on || document.hidden || veiled() || !$('rcall').classList.contains('live') || !(window.HubSound && HubSound.wanted()) || !window.Ambience || !Ambience.playing()) return;
-      if (rings++ < 9 || rings % 9 === 0) Ambience.ring(.25 + .75 * S.smooth(20, 60, z) * (1 - S.smooth(66, 86, z) * .6));
+      if (z < S.DOOR && (rings++ < 9 || rings % 9 === 0)) Ambience.ring(.25 + .75 * S.smooth(20, 60, z) * (1 - S.smooth(66, 86, z) * .6));
     }
 
-    function point(x, y, ms) { beam.x = x; beam.y = y; beam.off = performance.now() + ms; if (beam.a < .02) { beam.a = .02; } }
+    function point(x, y, ms) { beam.x = x; beam.y = y; turnTo = clamp(x / innerWidth * 2 - 1, -1, 1); beam.off = performance.now() + ms; if (beam.a < .02) { beam.a = .02; } }
     function listen() {
       window.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') point(e.clientX, e.clientY, 9000); }, { passive: true });
       ['touchstart', 'touchmove'].forEach(k => window.addEventListener(k, e => { const f = e.touches[0]; if (f) point(f.clientX, f.clientY, 2600); }, { passive: true }));
@@ -2476,9 +2696,9 @@
       },
       close() { on = false; cancelAnimationFrame(raf); raf = 0; },
       /** 0 at the gate, 1 at the cabin. The page's other scares wait for them to walk in. */
-      depth() { return on && world ? z / world.end() : 1; },
-      /** True at the gate and at the cabin: nothing pops up over the first screen and its button, or over their light. */
-      quiet() { const d = on && world ? z / world.end() : .5; return d < .14 || d > .92; }
+      depth() { return on && world ? Math.min(1, z / S.DOOR) : 1; },
+      /** True at the gate and from the cabin on: nothing pops up over the first screen and its button, or over the room. */
+      quiet() { return on && world ? z < 13 || z > S.CABIN - 14 : false; }
     };
   })();
 
@@ -2494,7 +2714,7 @@
     }
   }
 
-  /** Who gets the night watch: accepted, and results are out. */
+  /** Who gets the walk: accepted, and results are out. */
   function isCamper(ctx) { const a = ctx.applicant; return !!(ctx.resultsReleased && a && (a.status === 'ACCEPTED' || a.status === 'CONFIRMED')); }
   /** Nights left until the Offsite, counted on Manila's calendar, so every part of the page agrees. 0 = today, below 0 = it has started, null = no date. */
   function campNights(ctx) {
@@ -2502,7 +2722,7 @@
     return isNaN(at) ? null : day(at) - day(Date.now());
   }
 
-  /** CAM 05 and the walk to the cabin (Night). Fewer nights left = whoever is on the camera stands nearer. */
+  /** CAM 05, the walk and what's at the end of it (Night). Fewer nights left = whoever is on the camera stands nearer. */
   function renderCampFeed(ctx) {
     const on = isCamper(ctx), a = ctx.applicant, N = BRAND.nightWatch;
     document.body.classList.toggle('camper', on); if (!document.body.dataset.viewas) try { if (on) localStorage.setItem('leads-camper', '1'); else localStorage.removeItem('leads-camper'); } catch (e) { /* Loader.html just shows the cameras, then */ }
@@ -2510,11 +2730,10 @@
     if (window.HubSound) HubSound.retune();
     if (!on) { Night.close(); return; }
     const n = campNights(ctx), over = n !== null && n < -2, say = n === null ? N.tba : over ? N.over : n < 0 ? N.here : n === 0 ? N.today : n === 1 ? N.last : N.nights, c = ctx.cohort;
-    $('nwFile').textContent = a.id + ' // ' + (N.status[a.status] || a.status);
-    $('nwWho').textContent = a.firstName ? a.firstName + ',' : ''; $('nwNights').textContent = say[0].replace('{n}', n); $('nwLine').textContent = say[1];
-    $('nwNights').classList.toggle('long', $('nwNights').textContent.length > 10);
-    $('nwPath').append($('statusNote'), $('mods'));   // the core team's note first, then the lamps
-    renderDueStrip(ctx);   // the lamps read this line, and renderGo may swap it for the call's
+    $('nwFile').textContent = N.subject.replace('{n}', subjectNo(a.id)) + ' // ' + (N.status[a.status] || a.status);
+    $('nwWho').textContent = a.firstName ? a.firstName + ',' : ''; $('nwNights').textContent = say[0]; $('nwLine').textContent = say[1].replace('{n}', n);
+    $('nwPath').append($('statusNote'), $('mods'));   // the core team's note first, then the sheets
+    renderDueStrip(ctx);   // the sheets read this line, and renderGo may swap it for the call's
     const lamps = renderSteps(ctx), count = c && c.accepted > 1 ? c.accepted : 0;
     $('nwLights').textContent = !count ? N.light : N.lights.replace('{n}', count) + (c.paid ? ' ' + (c.paid < count ? N.counts : c.reqs < count ? N.allPaid : N.allIn).replace('{paid}', c.paid).replace('{reqs}', c.reqs) : '');
     renderGo(ctx);

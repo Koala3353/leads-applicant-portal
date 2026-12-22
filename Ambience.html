@@ -11,13 +11,15 @@
                                       muffled), 1 = at the cabin (the song, clear)
      Ambience.ring(0..1)              camp: the room phone rings once, this near
      Ambience.cut(seconds)            camp: the power cut. Everything stops but the wind, then comes back
+     Ambience.hum(0..1)               camp: the room full of monitors, a mains hum with a little static on top
+     Ambience.sfx('on'|'off'|'stamp') camp: the screens come on, the big one goes off, a stamp comes down on a sheet
      Ambience.announce('p1')          a PA announcement (chime, then the voice; the score dips under it). Files are
                                       docs/pa/<key>.mp3 on GitHub Pages (docs/pa/make.sh). Only while the score is on.
 
      Layers: a low detuned drone through a slowly moving filter; slow minor chords (A minor, F, D minor, E) under a long
      reverb; a sparse music box (hub), a heartbeat with distant creaks and swells (game), or dread stings, creaks and
-     swells with PA announcements (form: the Apply page). 'camp' (Home, accepted people) is a written song instead: "Lights
-     out at Kasile", an original slow 12/8 ballad for this portal (felt piano, strings, a theremin for the voice, a
+     swells with PA announcements (form: the Apply page). 'camp' (Home, accepted people) is a written song instead: "You're
+     almost there", an original slow 12/8 ballad for this portal (felt piano, strings, a theremin for the voice, a
      little record crackle), about two minutes, then round again. The notes are in SONG below. It plays from inside the cabin:
      out by the trees there's wind, insects and now and then an owl, all made here too. Paused while the tab is hidden. -->
 <script>
@@ -118,7 +120,7 @@ window.Ambience = (function () {
     later(dread, 16000 + Math.random() * 14000);
   }
 
-  /* ---------- 'camp': "Lights out at Kasile" ----------
+  /* ---------- 'camp': "You're almost there" ----------
      C minor, 12/8, 56 beats a minute. A chord is [bass, three piano/string notes]; a tune note is [eighth 0-11, MIDI, eighths held].
      Order: A alone on piano, A with strings and the tune, B (the lift, with the borrowed Ab minor), A's last half to come home. */
   const SONG = {
@@ -236,6 +238,7 @@ window.Ambience = (function () {
     });
     later(owl, 26000 + Math.random() * 30000);
   }
+  let room = null;
   function ring(v) {   // the room phone: two small gongs struck twenty times a second, duller and wetter the further away it is
     if (!on || mode !== 'camp' || !ac || !master) return;
     v = Math.max(.05, Math.min(1, Number(v) || 0));
@@ -250,6 +253,28 @@ window.Ambience = (function () {
     const t = ac.currentTime; hush = t + Math.max(.5, Number(sec) || 2);
     [[tapeVol.gain, 0, .05], [tape.frequency, 90, .12], [hall.gain, 0, .05]].forEach(([x, v, k]) => { x.cancelScheduledValues(t); x.setTargetAtTime(v, t, k); });
     setTimeout(() => walk(near), (hush - t) * 1000 + 60);
+  }
+  function hum(v) {
+    if (!on || mode !== 'camp' || !ac || !master) return;
+    v = Math.max(0, Math.min(1, Number(v) || 0)); if (!room || room.of !== master) {   // made the first time they walk in
+      if (v < .02) return;
+      const g = keep(ac.createGain()), n = Math.floor(ac.sampleRate * 2), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), src = keep(ac.createBufferSource()), hp = keep(ac.createBiquadFilter()), hg = keep(ac.createGain());
+      [[60, .5], [120.4, .34], [180, .12], [240.7, .07]].forEach(([f, a]) => { const o = keep(ac.createOscillator()), x = keep(ac.createGain()); o.frequency.value = f; x.gain.value = a; o.connect(x); x.connect(g); o.start(); });
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      src.buffer = b; src.loop = true; hp.type = 'bandpass'; hp.frequency.value = 5200; hp.Q.value = .5; hg.gain.value = .11; src.connect(hp); hp.connect(hg); hg.connect(g); src.start();
+      g.gain.value = 0; g.connect(master); room = { of: master, g: g, v: 0 };
+    }
+    if (Math.abs(room.v - v) > .01 || v === 0 && room.v) { room.v = v; room.g.gain.setTargetAtTime(v * .07, ac.currentTime, .25); }
+  }
+  function sfx(kind) {
+    if (!on || mode !== 'camp' || !ac || !master || ac.state !== 'running') return;
+    const t = ac.currentTime + .02, out = ac.createGain(); out.connect(master);
+    const puff = (len, f, q, v, type) => { const n = Math.floor(ac.sampleRate * len), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), s = ac.createBufferSource(), p = ac.createBiquadFilter(), g = ac.createGain(); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.5); s.buffer = b; p.type = type || 'bandpass'; p.frequency.value = f; p.Q.value = q; g.gain.value = v; s.connect(p); p.connect(g); g.connect(out); s.start(t); };
+    const tone = (f0, f1, len, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g); g.connect(out); o.start(t); o.stop(t + len + .02); };
+    if (kind === 'stamp') { tone(150, 46, .2, .42); puff(.07, 900, .6, .3, 'lowpass'); }        // a soft thud on a wooden desk
+    else if (kind === 'on') { tone(90, 124, .5, .12); puff(.6, 3800, .5, .09); out.connect(verb); }   // a relay, and static that settles
+    else { tone(2300, 60, .32, .05); tone(120, 50, .3, .22); puff(.12, 2400, .7, .12); out.connect(verb); }
+    setTimeout(() => { try { out.disconnect(); } catch (e) { /* ignore */ } }, 5000);
   }
 
   /* PA announcements (form). Fetched from GitHub Pages (CORS is open there) and decoded once. */
@@ -315,6 +340,6 @@ window.Ambience = (function () {
     if (!ac || !on) return;
     try { Promise.resolve(document.hidden ? ac.suspend() : ac.resume()).catch(() => { /* iOS: audio device busy; stay silent */ }); } catch (e) { /* ignore */ }
   });
-  return { start: start, stop: stop, announce: announce, setTension: setTension, walk: walk, ring: ring, cut: cut, use: c => { if (c && !ac) ac = c; }, playing: () => on };
+  return { start: start, stop: stop, announce: announce, setTension: setTension, walk: walk, ring: ring, cut: cut, hum: hum, sfx: sfx, use: c => { if (c && !ac) ac = c; }, playing: () => on };
 })();
 </script>
