@@ -68,7 +68,7 @@ function take(r) {
   S = r; if (r.game !== game) { game = r.game; recall(); shown = 0; hall.reset(); build(); } else if (dealt) { recall(); build(); if (!drill) told = false; }   // handed out while they were waiting: show them what they got
   document.querySelectorAll('.file').forEach(n => { n.textContent = drill ? 'Practice' : 'File ' + file; });
   if (view === 'dead') { view = 'gate'; }
-  if (picked) stage(); else if (file) $('gate-s').textContent = 'This line is yours alone, file ' + file + '. It\'s better with the sound on.';
+  if (picked) stage(); else gateNote();
 }
 /** the right screen for what we know */
 function stage() {
@@ -82,16 +82,27 @@ function stage() {
 }
 function go(v) {
   if (view === v) return; view = v; for (const id of ['gate', 'bill', 'lobby', 'game', 'end', 'dead']) $(id).hidden = id !== v;
-  document.body.classList.toggle('playing', v === 'game'); bedside.stop(); hall.stop(); hall2.stop(); if (v === 'game') hall.play(); if (v === 'end') hall2.play();
+  document.body.classList.toggle('playing', v === 'game'); sound.hang(); bedside.stop(); hall.stop(); hall2.stop(); if (v === 'game') hall.play(); if (v === 'end') hall2.play();
   scrollTo(0, 0); $(v + '-h').focus({ preventScroll: true }); if (v === 'lobby' || v === 'bill') sound.music('lobby'); if (v === 'game') sound.music('game'); if (v === 'dead') sound.music('');
 }
 
 /* ---------- picking up ---------- */
 const bedside = new Bedside($('bedside')), hall = new Hall($('hall')), hall2 = new Hall($('hall2'));
-$('sound').onclick = () => { sound.set(!sound.on, true); chip(); };
+$('sound').onclick = () => { sound.set(!sound.on, true); chip(); if (sound.on) hear(); gateNote(); };
+/** The phone rings out loud as soon as the browser allows it: right away for some, for most at the first tap or key anywhere on the page. */
+async function hear() {
+  const no = () => view !== 'gate' || picked || sound.muted || sound.call; if (no() || !await sound.allowed() || no()) return;
+  sound.set(true); chip(); bedside.t0 = performance.now(); sound.phone(() => bedside.now, () => { if (!calm.matches) buzz([850, 300, 850]); }); gateNote();   // from the top of a ring, so the picture and the bell start together
+}
+function gateNote() { if (view === 'gate') $('gate-s').textContent = (file ? 'This line is yours alone, file ' + file + '. ' : '') + (sound.call || sound.muted ? 'It\'s better with the sound on.' : 'Tap anywhere to hear it ring.'); }
+for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, v => { if (view === 'gate' && !picked && !(v.target.closest && v.target.closest('#sound'))) hear(); }, { passive: true });
 function chip() { $('sound').textContent = sound.on ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', sound.on); }
+let reach = false;
 $('pick').onclick = async () => {
-  if (picked) return; picked = true; if (!sound.muted) sound.set(true); chip(); sound.lift(); buzz(20);
+  if (!picked && !reach && !sound.muted) {   // if this tap is what let the sound in, it rings for a second before they lift it. A second tap doesn't wait
+    reach = true; hear(); if (await sound.allowed()) { await wait(0); const c = sound.call; if (c) await wait(1100 - (performance.now() - c.at)); }
+  }
+  if (picked) return; picked = true; if (!sound.muted) sound.set(true); chip(); sound.hang(); buzz(0); sound.lift(); buzz(20);
   $('gate').classList.add('up'); bedside.answer(); await wait(calm.matches ? 0 : 900);
   if (Q.has('practice') && !TOKEN) return drillStart();
   if (view === 'gate') { stage(); if (miss > 3) dead('lost'); }
@@ -280,7 +291,7 @@ function sleepy() { if (lock) lock.release().catch(() => {}); lock = null; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (view === 'game' && !drill) awake(); if (S || miss) { const p = pace(); if (p != null && !asking) again(Math.random() * 700); } });
 addEventListener('online', () => { if (miss && view !== 'dead') again(200); });
 
-if (Q.has('practice') && !TOKEN) { $('gate-tag').textContent = 'Practice line'; $('gate-p').textContent = 'Room Call is how a few people get into room signups before everybody else. This line is only for practice, so you can see how it works.'; bedside.play(); }
+if (Q.has('practice') && !TOKEN) { $('gate-tag').textContent = 'Practice line'; $('gate-p').textContent = 'Room Call is how a few people get into room signups before everybody else. This line is only for practice, so you can see how it works.'; bedside.play(); gateNote(); hear(); }
 else if (!TOKEN) dead('token');
-else { bedside.play(); beat(); }
+else { bedside.play(); beat(); gateNote(); hear(); }
 document.fonts && document.fonts.load('40px Anton').then(() => { hall.redo(); hall2.redo(); });
