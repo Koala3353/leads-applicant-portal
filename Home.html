@@ -427,7 +427,7 @@
      shows it), and the Apply card (done). The page goes hero → your status → your steps. */
   body.applied .feeds,body.applied .ticker,body.applied .path,body.applied #hint{display:none}
   @media (max-width:559px){
-    body.applied h1.rgb{font-size:clamp(2rem,11vw,2.6rem)}
+    body.applied h1.rgb{font-size:clamp(2.9rem,16.4vw,5.4rem);white-space:nowrap}
     body.applied .rec .seen{display:none}
     body.applied .watcher{display:none}           /* no stray eyes over the cards on a small screen */
     /* the announcement ranks below the title and the apply button: smaller headline, quieter small print, tighter box */
@@ -807,6 +807,160 @@
   @media (hover:none){
     body.panic-tier-3 .reye,body.panic-tier-4 .reye,body.panic-tier-5 .reye{filter:sepia(1) hue-rotate(-50deg) saturate(4) brightness(.92)}
   }
+
+  /* ================= the participants' pass (Dec 2026): camp camera, evidence bags, tally, headcount, tape deck, tap sizes ================= */
+  /* text floor: nothing people read is under 12px */
+  .substat-tag,.status::before,.track span,.cnote-k,.cf-finding b,.clock-next .cn-tag,.dz-k,.dz-facts dt,.dz-moves .tag,.dz-bar p,.duestrip .ds-k,.duestrip .ds-go,.rec,.who,.mod .why,.hint{font-size:.76rem}
+  .clock-next .cn-date{font-size:.78rem}.cf-photo figcaption{font-size:.62rem}
+  .substat-row{font-size:.86rem;min-height:40px}.substat-tag{opacity:1}
+  footer,.rcall .rc-s{font-size:.8rem}
+
+  /* taps: 44px and up, everywhere */
+  .top .lights,.top .report-btn,.top .acct,.top .admin-chip,.logo{min-height:44px}
+  .top .lights,.top .report-btn,.top .acct,.top .admin-chip{padding-inline:.9em}
+  footer{align-items:flex-start}
+  footer .report-btn{min-height:48px;padding-inline:1.1em;font-size:1.2rem}
+  #contact .ct-row a{display:inline-flex;align-items:center;min-height:44px}
+  .mono.rank,#statusRank,.hub-head .eyebrow,footer span{font-size:.76rem}
+  .sih-x{min-width:44px;min-height:44px}
+  .mod .go .btn,.status .status-act,.status .next-act,.replay-tape{min-height:52px;font-size:1.35rem}
+  .status .next-act{display:flex;justify-content:center;margin:16px 0 6px;text-align:center;line-height:1.1}
+  .status .next-act[hidden],.status .status-act[hidden]{display:none}
+  .dz-moves a.t{display:flex;flex-wrap:wrap;align-items:center;min-height:44px}
+  .dz-moves li{padding:3px 4px;min-height:48px}
+  .file summary{min-height:60px}
+
+  /* CAM 05: the camp at night */
+  .campfeed{margin:0;padding:4px;background:var(--win);box-shadow:var(--bevel-out),6px 6px 0 #000;min-width:0}
+  .campfeed[hidden]{display:none}
+  .cf-scr{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0a0a0a;box-shadow:var(--bevel-dark-in)}
+  .cf-stage{position:absolute;top:0;bottom:0;left:50%;aspect-ratio:16/9;translate:-50% 0}   /* the drawing and the detection box share this frame, however it's cropped */
+  .cf-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .cf-scr::before{content:"";position:absolute;inset:-30px;z-index:1;opacity:.2;pointer-events:none;animation:grain .4s steps(3) infinite;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .cf-scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 48%,rgba(0,0,0,.62) 100%)}
+  .cf-lbl,.cf-scr time{position:absolute;z-index:2;font:400 1.05rem/1 var(--os);letter-spacing:.05em;color:#fff;text-shadow:0 0 4px #000,1px 1px 0 #000}
+  .cf-lbl{left:10px;top:9px}.cf-scr time{right:10px;bottom:9px;font-variant-numeric:tabular-nums}
+  .cf-lbl i{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--danger);animation:rec 1.2s steps(1) infinite}
+  .cf-fog{animation:cfFog 26s ease-in-out infinite alternate}.cf-fog.b{animation-duration:37s;animation-direction:alternate-reverse}
+  @keyframes cfFog{from{transform:translateX(-70px)}to{transform:translateX(70px)}}
+  .cf-lamp{animation:lamp 11s steps(1) infinite}
+  .cf-win,.cf-glow{animation:cfWin 19s steps(1) infinite}
+  @keyframes cfWin{0%,71%,76%,100%{opacity:1}72%,75%{opacity:.12}}
+  .cf-who{transition:opacity .12s linear}
+  .cf-cam{transform-origin:45% 74%;transition:transform 1.1s cubic-bezier(.16,1,.3,1)}
+  .campfeed.gone .cf-who{opacity:0}
+  .campfeed.look .cf-cam{transform:scale(1.55)}
+  .campfeed.look .cf-stage svg{animation:cfFlare 1.1s ease-out 1}   /* one slow lift in brightness, never a strobe */
+  @keyframes cfFlare{0%{filter:brightness(1)}22%{filter:brightness(2.1) contrast(.9)}100%{filter:brightness(1)}}
+  .cf-box{position:absolute;z-index:2;translate:-50% -50%;transition:opacity .2s;
+    --c:linear-gradient(var(--danger),var(--danger));background:var(--c) 0 0/9px 1.5px,var(--c) 0 0/1.5px 9px,var(--c) 100% 0/9px 1.5px,var(--c) 100% 0/1.5px 9px,var(--c) 0 100%/9px 1.5px,var(--c) 0 100%/1.5px 9px,var(--c) 100% 100%/9px 1.5px,var(--c) 100% 100%/1.5px 9px;background-repeat:no-repeat}
+  .cf-box b{position:absolute;left:0;bottom:calc(100% + 4px);width:max-content;font:400 1rem/1 var(--os);letter-spacing:.05em;color:#ff5a5a;text-shadow:0 0 3px #000,1px 1px 0 #000}
+  .campfeed.gone .cf-box{background:none}
+  .campfeed figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px 6px 6px 10px}
+  .campfeed figcaption p{flex:1 1 9em;margin:0;min-width:0;font:400 1.2rem/1.15 var(--os);letter-spacing:.02em;color:#000}
+  .campfeed .btn{min-height:44px;font-size:1.2rem;box-shadow:var(--bevel-out)}
+  body.camper .hero > div:first-child{display:flex;flex-direction:column}
+  body.camper .hero .campfeed{order:5;margin-top:40px}
+  @media (min-width:861px){
+    body.camper .hero > div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:34px;align-content:start}
+    body.camper .hero > div:first-child > *{grid-column:1/-1}
+    body.camper .hero > div:first-child > h1{grid-column:1}
+    body.camper .hero > div:first-child > .campfeed{grid-column:2;order:0;margin:0;align-self:center;rotate:1.2deg}
+  }
+
+  /* step cards: the evidence bag on the left, what it is on the right. Locked = still sealed, and no dead button. */
+  .mod{display:grid;grid-template-columns:92px minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;gap:0 16px;align-items:start}
+  .mod > .winbar{grid-column:1/-1}
+  .mod .ev{grid-column:1;grid-row:2/4}
+  .mod .row{grid-column:2;grid-row:2;justify-content:flex-start;padding-top:16px}
+  .mod h3{grid-column:2;grid-row:3;padding-top:10px;font-size:clamp(1.55rem,2.2vw,1.8rem);overflow-wrap:anywhere}
+  .mod .fix{grid-column:1/-1;padding-top:14px}
+  .mod .go{grid-column:1/-1;align-self:end;padding-top:16px;margin:0}
+  .mod .go .why{min-height:0;margin:0 0 10px;line-height:1.4;color:color-mix(in srgb,var(--text) 70%,var(--muted))}
+  .mod .n{display:none}   /* the title bar already says which file this is */
+  .mod.is-locked .go .btn,.mod.is-stopped .go .btn{display:none}
+  .mod.is-locked,.mod.is-stopped{opacity:1}
+  .mod.is-locked h3,.mod.is-stopped h3{color:#a9a9a9}
+  .mod.is-locked .fix,.mod.is-stopped .fix{color:#9a9a9a}
+  .mod.is-locked .go .why{margin:0;padding-top:10px;border-top:1px dashed var(--line);color:var(--text)}
+  .ev{position:relative;display:block;width:92px;margin-top:14px;rotate:-3deg}
+  .mod:nth-child(even) .ev{rotate:2.5deg}
+  .ev svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(3px 4px 0 #000)}
+  .ev .bag{fill:rgba(210,214,220,.17);stroke:#8d9094;stroke-width:1.3}
+  .ev .zip{fill:#c9c9c9}.ev .zipl{stroke:var(--danger);stroke-width:4;fill:none}
+  .ev .shine{stroke:rgba(255,255,255,.4);stroke-width:2;fill:none;stroke-linecap:round}
+  .ev .pap{fill:#e6dfca}.ev .tag{fill:#d9c48f}.ev .brd{fill:#5b4a30}.ev .hrn{fill:#b9b6ac}.ev .hol{fill:#1a1a1a}.ev .hol.i{fill:#6d6d6d}
+  .ev .ink{fill:none;stroke:#2b2b2b;stroke-width:1.5}.ev .ink.b{stroke-width:2.2}.ev .red{fill:none;stroke:#c01212;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .ev .met{fill:none;stroke:#a7a7a7;stroke-width:3;stroke-linecap:round}.ev .met.f{fill:#a7a7a7;stroke:none}
+  .ev .key{fill:none;stroke:#c9c9c9;stroke-width:5;stroke-linecap:square}
+  .ev text{font:400 17px var(--display);fill:#c01212;text-anchor:middle;letter-spacing:.06em}.ev text.no{font-size:26px;fill:#2b2b2b}
+  .ev .paid{opacity:0}.mod.is-done .ev .paid{opacity:.9}
+  .ev .seal{display:none;position:absolute;left:-9px;right:-9px;top:52%;padding:4px 0 3px;background:var(--glow);color:#000;border-block:2px solid #000;text-align:center;font:400 1.02rem/1 var(--os);letter-spacing:.14em;rotate:-13deg}
+  .mod.is-locked .seal,.mod.is-stopped .seal{display:block}
+  .mod.is-locked .ev svg,.mod.is-stopped .ev svg{filter:brightness(.52) drop-shadow(3px 4px 0 #000)}
+
+  /* the nights left, scratched into the wall */
+  .dz-tally{display:flex;flex-wrap:wrap;gap:8px 12px;margin:0 0 16px}
+  .dz-tally:empty{display:none}
+  .dz-tally svg{width:34px;height:27px;overflow:visible}
+  .dz-tally path{fill:none;stroke:#c9c9c9;stroke-width:1.9;stroke-linecap:round}
+  /* the headcount: one figure each, and one of them is you */
+  .dz-crowd{display:grid;grid-template-columns:repeat(auto-fill,minmax(15px,1fr));gap:5px 3px;margin:0 0 18px}
+  .dz-crowd:empty{display:none}
+  .dz-crowd i{height:24px;translate:0 var(--h,0);background:#6a6a6a;-webkit-mask:var(--who) center/contain no-repeat;mask:var(--who) center/contain no-repeat;
+    --who:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 26'><circle cx='8' cy='5' r='4.4'/><path d='M1.500 26V16c0-4 2.500-5.500 6.500-5.500s6.500 1.500 6.500 5.500v10Z'/></svg>")}
+  .dz-crowd i.you{background:var(--glow);animation:dzYou 3.6s steps(1) infinite}
+  @keyframes dzYou{0%,88%,94%,100%{opacity:1}89%,93%{opacity:.25}}
+
+  /* somebody leans on the other side of the glass when you stop moving */
+  .palm{position:fixed;z-index:2;right:3%;bottom:20%;width:min(190px,34vw);opacity:0;pointer-events:none;rotate:9deg;filter:blur(2.5px);mix-blend-mode:screen;transition:opacity .5s ease-out}
+  body.still.camper .palm{opacity:.13;transition:opacity 3.5s ease-in 1.5s}
+  html.calm .palm{display:none}
+
+  /* the tape deck */
+  .sound-chip{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:5px 13px 5px 7px;font:400 1.15rem/1 var(--os);letter-spacing:.04em;text-transform:none}
+  .sound-chip[aria-pressed="false"]{color:#3d3d3d}
+  .sound-chip[aria-pressed="false"] svg{filter:grayscale(1) brightness(.75)}
+  .sound-chip .reel{animation:cfReel 2.6s linear infinite paused}
+  .sound-chip.rolling .reel{animation-play-state:running}
+  @keyframes cfReel{to{transform:rotate(360deg)}}
+  html.calm .cf-scr::before,html.calm .cf-scr *,html.calm .reel,html.calm .dz-crowd i{animation:none!important}
+  @media (prefers-reduced-motion:reduce){.cf-scr::before,.cf-scr *,.sound-chip .reel,.dz-crowd i{animation:none!important}.cf-cam,.palm{transition:none}.palm{display:none}}
+
+  @media (max-width:560px){
+    /* the taskbar: four buttons in an even two by two */
+    .who{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:.76rem}
+    .who .acct,.who .lights,.who .report-btn{min-height:46px;font-size:clamp(.92rem,4.7vw,1.12rem);white-space:nowrap;padding-inline:3px;justify-content:center}
+    .rec,.hint{font-size:.76rem}h1 .kicker{font-size:.78rem}
+    body.applied .hub-head{margin-top:34px}
+    /* cards: big enough to tap, short enough to scan. A finished one drops its pitch. */
+    .mods{gap:26px}
+    .mod{gap:0 14px;padding:16px;--py:16px;--px:16px}
+    .mod h3{font-size:1.6rem;padding-top:8px}
+    .mod.is-done .fix{display:none}
+    .mod .go .btn,.status .next-act,.status .status-act,.replay-tape,footer .report-btn{width:100%;justify-content:center;min-height:54px}
+    .campfeed .btn{flex:1 0 auto;justify-content:center;min-height:48px}
+    .cf-scr{aspect-ratio:4/3}
+    .dz-moves li{grid-template-columns:22px minmax(0,1fr);padding:9px 2px}
+    .dz-moves .tag{grid-column:2;text-align:left;margin-top:-2px}
+    .dz-moves a.t{margin-top:-4px;line-height:1.3}
+    .dz-moves a.t + .tag{margin-top:0}
+    /* a locked file is short: a small bag, and its one line of news */
+    .mod.is-locked,.mod.is-stopped{grid-template-columns:66px minmax(0,1fr)}
+    .mod.is-locked .ev,.mod.is-stopped .ev{width:66px}
+    .mod.is-locked .row,.mod.is-stopped .row{padding-top:12px}
+    .mod.is-locked h3,.mod.is-stopped h3{font-size:1.4rem}
+    .mod.is-locked .fix,.mod.is-stopped .fix{padding-top:8px;font-size:.92rem}
+    .mod.is-locked .go,.mod.is-stopped .go{padding-top:12px}
+    .ev .seal{font-size:.9rem;letter-spacing:.08em}
+    .rcall .rc-go .btn{width:100%;justify-content:center;min-height:54px}
+    #contact .ct-row{padding:4px 0}
+    /* just the cassette on a phone, so it never sits on a button's words; off = a red bar across it */
+    .sound-chip{min-height:46px;padding:5px 7px;position:fixed}
+    .sound-chip #soundLbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .sound-chip[aria-pressed="false"]::after{content:"";position:absolute;left:8px;right:8px;top:calc(50% - 2px);height:4px;background:var(--danger);rotate:-28deg}
+  }
 </style>
 </head>
 <body data-base="<?= baseUrl ?>" data-ref="<?= ref ?>" data-reveal="<?= revealAsked ? '1' : '' ?>" data-reveal-as="<?= revealAs ?>" data-viewas="<?= typeof viewAs === 'undefined' ? '' : viewAs ?>" data-loader-wait>
@@ -814,7 +968,7 @@
 <p class="preview-bar" id="previewBar" role="status" hidden></p>
 <?!= include_('Loader') ?>
 <?!= include_('Ambience') ?>
-<button type="button" class="sound-chip" id="soundChip" aria-pressed="true" aria-label="Background music"><svg class="snd-ic" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg> Sound ON &middot; tap to mute</button>
+<button type="button" class="sound-chip" id="soundChip" aria-pressed="true" aria-label="Background music"><svg viewBox="0 0 44 28" width="44" height="28" aria-hidden="true"><path d="M1 1h42v26H1Z" fill="#161616"/><path d="M4 4h36v13H4Z" fill="#e9e3d0"/><path d="M4 4h36v3H4Z" fill="#e00000"/><path d="M11 9h22v7H11Z" fill="#161616"/><g class="reel" style="transform-origin:15.5px 12.5px"><circle cx="15.5" cy="12.500" r="2.800" fill="#fff"/><path d="M15.500 9.700v5.600M12.700 12.500h5.600" stroke="#161616"/></g><g class="reel" style="transform-origin:28.5px 12.5px"><circle cx="28.500" cy="12.500" r="2.800" fill="#fff"/><path d="M28.500 9.700v5.600M25.700 12.500h5.600" stroke="#161616"/></g><path d="M12 27l2-6h16l2 6Z" fill="#3a3a3a"/></svg><span id="soundLbl">Sound on</span></button>
 <?!= includeOptional_('Mascot', { BRAND: BRAND, page: page }) ?>
 <div class="dark" id="dark" aria-hidden="true"></div>
 <? if (BRAND.effects.eyes) { ?>
@@ -827,6 +981,8 @@
 <div class="watcher hide-sm" style="--s0:56px;top:44%;right:48%;--d:-.5s;--o:.3" aria-hidden="true"><span class="reye wide noblink"><span class="reye-ball"><i></i></span></span></div>
 <? } ?>
 
+<!-- stop moving and somebody leans on the other side of the glass (body.still; decorative) -->
+<svg class="palm" viewBox="0 0 120 150" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round"><path stroke-width="15" d="M34 74L24 34M51 66L47 16M69 66L74 18M86 74L98 36"/><path stroke-width="16" d="M30 112L8 88"/></g><path fill="#fff" d="M28 84c10-12 52-13 64-1 8 12 5 42-9 54-12 8-32 7-42-2-12-12-19-36-13-51Z"/></svg>
 <!-- idle protocol: a broadcast card when you stop moving -->
 <div class="idle-veil" id="idleVeil" aria-hidden="true">
   <div class="bcast">
@@ -869,6 +1025,37 @@
     <div>
       <p class="rec" aria-hidden="true"><span class="dot">REC</span><span>CAM 01</span><time id="recClock">--:--:--</time><span class="seen" id="seen"></span></p>
       <h1 class="rgb"><span class="kicker<?= BRAND.effects.shiver ? ' shiver' : '' ?>"><?= BRAND.hero.kicker ?></span><? var hl = String(BRAND.hero.headline).split(/ (?=\S+$)/); ?><span class="line"><?= hl[0] ?></span><? if (hl[1]) { ?><span class="line big" style="--n:<?= hl[0].length / hl[1].length ?>"><?= hl[1] ?></span><? } ?></h1>
+      <!-- CAM 05: the camp, right now. Accepted people only (renderCampFeed). The figure is nearer the fewer nights are left. -->
+      <figure class="campfeed" id="campFeed" hidden>
+        <div class="cf-scr">
+          <div class="cf-stage">
+          <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><linearGradient id="cfSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141414"/><stop offset=".62" stop-color="#4a4a4a"/></linearGradient>
+              <radialGradient id="cfMoon"><stop offset="0" stop-color="#e8e8e8"/><stop offset=".22" stop-color="#d2d2d2"/><stop offset=".26" stop-color="#8d8d8d" stop-opacity=".5"/><stop offset="1" stop-color="#8d8d8d" stop-opacity="0"/></radialGradient>
+              <radialGradient id="cfGlow"><stop offset="0" stop-color="#ffff44" stop-opacity=".5"/><stop offset="1" stop-color="#ffff44" stop-opacity="0"/></radialGradient>
+              <radialGradient id="cfMist"><stop offset="0" stop-color="#9a9a9a" stop-opacity=".75"/><stop offset="1" stop-color="#9a9a9a" stop-opacity="0"/></radialGradient>
+              <linearGradient id="cfFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bbb" stop-opacity="0"/><stop offset=".5" stop-color="#bbb" stop-opacity=".3"/><stop offset="1" stop-color="#bbb" stop-opacity="0"/></linearGradient></defs>
+            <g class="cf-cam">
+              <rect width="480" height="270" fill="url(#cfSky)"/><circle cx="118" cy="52" r="62" fill="url(#cfMoon)"/>
+              <path d="M0 150C70 104 128 112 188 134S300 84 372 108s84 30 108 26v136H0Z" fill="#2c2c2c"/>
+              <path d="M0 270L0 166q19 -19 39 2q23 -19 46 3q12 -14 24 3q20 -21 39 -2q17 -11 35 0q19 -8 37 -2q15 -21 30 2q14 -19 28 -2q19 -9 38 -3q22 -11 45 -2q24 -21 47 -1q23 -16 47 1q14 -22 29 1L520 270Z" fill="#1b1b1b"/>
+              <path d="M286 206C250 222 190 238 150 270h176c-6-26-14-46-8-64Z" fill="#474747"/>
+              <g><path d="M262 206v-44l66-34 66 34v44Z" fill="#0f0f0f"/><path d="M250 166l78-44 78 44-6 5-72-40-72 40Z" fill="#060606"/><path d="M262 178h132M262 190h132" stroke="#1e1e1e" fill="none"/>
+                <path class="cf-door" d="M288 206v-30h16v30Z" fill="#000"/><path d="M322 174h14v14h-14zM344 174h14v14h-14z" fill="#050505" stroke="#2c2c2c"/>
+                <circle class="cf-glow" cx="373" cy="181" r="34" fill="url(#cfGlow)"/><path class="cf-win" d="M366 174h14v14h-14z" fill="#ffff44"/><path d="M373 174v14M366 181h14" stroke="#111" stroke-width="1.2"/></g>
+              <g class="cf-lamp"><path d="M226 214v-58h12" stroke="#0a0a0a" stroke-width="2.6" fill="none"/><path d="M234 157h9l24 57h-52Z" fill="#d8d8d8" opacity=".13"/><path d="M233 155h11v3h-11z" fill="#ddd"/></g>
+              <ellipse cx="196" cy="188" rx="92" ry="34" fill="url(#cfMist)"/>
+              <g class="cf-who" id="cfWho"><path d="M0 -46c3.4 0 5.4 2.6 5.2 6.2-.1 2.8-1.2 4.8-2.6 5.8l.2 2.4c3.6.8 6 2.4 6.6 6.4l1.6 25.4-2.4 1-2.6-17.6-1 15.4L4.2 26l-3.4 0L0 3l-.9 23-3.4 0L-5 -1.2l-1-15.4L-8.6 1l-2.4-1 1.6-25.4c.6-4 3-5.6 6.6-6.4l.2-2.4c-1.4-1-2.5-3-2.6-5.8C-5.4-43.4-3.4-46 0-46Z" fill="#020202"/></g>
+              <rect class="cf-fog" x="-120" y="172" width="760" height="54" fill="url(#cfFog)"/><rect class="cf-fog b" x="-120" y="196" width="760" height="62" fill="url(#cfFog)"/>
+              <g stroke="#040404" fill="none" stroke-linecap="round"><path d="M38 270Q42 187.5 58 120" stroke-width="4.6"/><path d="M58.0 120.0Q28.0 108.8 3.4 138.1Q29.1 119.2 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q31.0 92.2 8.9 124.4Q32.1 102.6 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q45.8 80.9 35.7 115.0Q46.9 91.2 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q56.4 67.4 55.1 103.9Q57.5 77.7 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q73.6 81.2 86.3 115.3Q74.7 91.6 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q86.2 100.2 109.2 131.0Q87.3 110.5 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q87.5 112.4 111.7 141.1Q88.7 122.8 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q83.0 124.3 103.5 150.9Q84.2 134.7 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q27.0 96.6 1.6 128.1Q28.1 107.0 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M84 270Q81.2 212.8 70 166" stroke-width="3.44"/><path d="M70.0 166.0Q48.8 156.2 31.4 178.3Q49.7 163.9 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q47.6 145.8 29.3 169.8Q48.5 153.5 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q56.6 135.7 45.7 161.4Q57.5 143.5 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q73.2 133.8 75.9 159.9Q74.1 141.6 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q84.4 135.5 96.2 161.3Q85.3 143.3 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q88.5 145.2 103.6 169.2Q89.3 152.9 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q91.9 159.4 109.8 181.0Q92.8 167.1 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q88.6 169.8 103.8 189.6Q89.5 177.5 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q51.0 153.3 35.4 176.0Q51.8 161.1 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M446 270Q442 176.5 426 100" stroke-width="5"/><path d="M426.0 100.0Q391.8 89.2 363.8 120.8Q393.0 100.5 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q395.0 64.7 369.7 100.6Q396.3 76.0 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q409.6 57.1 396.2 94.2Q410.8 68.3 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q430.3 45.5 433.8 84.7Q431.5 56.7 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q445.7 53.3 461.8 91.1Q446.9 64.5 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q457.6 70.8 483.4 105.6Q458.8 82.0 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q455.3 84.7 479.2 117.1Q456.5 95.9 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q454.4 108.2 477.6 136.5Q455.6 119.4 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q391.9 79.1 364.0 112.5Q393.2 90.3 426.0 100.0" fill="#040404" stroke-width="1.4"/></g>
+              <path d="M0 270L0 247l6 -6 l6 6l5 -5 l5 5l6 -4 l6 5l5 -11 l5 12l7 -9 l7 9l6 -15 l6 14l7 -6 l7 6l5 -13 l5 14l4 -13 l4 12l7 -7 l7 7l3 -4 l3 3l5 -10 l5 11l6 -9 l6 9l4 -14 l4 13l7 -8 l7 8l5 -5 l5 4l5 -12 l5 11l5 -8 l5 9l7 -5 l7 5l3 -13 l3 14l6 -10 l6 9l3 -7 l3 6l4 -15 l4 14l7 -12 l7 13l7 -12 l7 11l5 -8 l5 7l3 -10 l3 10l7 -11 l7 11l5 -10 l5 11l3 -4 l3 4l4 -9 l4 8l4 -5 l4 5l3 -4 l3 5l5 -4 l5 5l5 -14 l5 15l5 -8 l5 8l7 -9 l7 8l4 -11 l4 12l5 -13 l5 13l5 -11 l5 12l7 -4 l7 4l4 -5 l4 4l5 -6 l5 6l3 -14 l3 14l3 -6 l3 7l4 -12 l4 11l5 -11 l5 12l6 -14 l6 15l3 -9 l3 9l6 -6 l6 6l3 -4 l3 4l4 -10 l4 10l6 -8 l6 7l6 -7 l6 7l7 -10 l7 10l3 -7 l3 8L520 270Z" fill="#020202"/>
+            </g>
+          </svg>
+          <span class="cf-box" id="cfBox" aria-hidden="true"><b><?= BRAND.campFeed.one ?></b></span></div>
+          <b class="cf-lbl" aria-hidden="true"><i></i><?= BRAND.campFeed.cam ?></b><time data-feedtime aria-hidden="true"></time>
+        </div>
+        <figcaption><p id="cfCap" role="status"></p><button type="button" class="btn ghost" id="cfLook"><?= BRAND.campFeed.look ?></button></figcaption>
+      </figure>
       <p class="tagline"><?= released ? HR.tagline : BRAND.hero.tagline ?></p>
       <p class="lede"><?= released ? HR.blurb : BRAND.hero.lede ?></p>
       <div class="cta">
@@ -930,6 +1117,7 @@
         <p class="big" id="statusBig"></p>
         <p class="cf-finding" id="cfFinding" hidden><b><?= BRAND.caseFile.findingLabel ?>:</b> <span></span></p>
         <p id="statusMsg"></p>
+        <a class="btn next-act" id="nextAct" target="_top" hidden></a>
         <a class="btn status-act" id="statusAct" target="_blank" rel="noopener" hidden></a>
         <p class="mono rank" id="statusRank" hidden></p>
         <div class="cnote" id="statusNote" hidden><p class="cnote-k"><?= BRAND.hub.noteLabel ?></p><p class="cnote-t" id="statusNoteText"></p></div>
@@ -1045,9 +1233,19 @@
     </section>
 
     <ul class="mods" id="mods">
-      <? ['apply', 'pay', 'req', 'ga', 'room', 'sheet'].forEach(function (key) { var m = BRAND.modules[key]; var pg = { apply: 'apply', pay: 'pay', req: 'reqs', ga: 'ga', room: 'room' }[key]; ?>
+      <? // the evidence bag on each step card (drawn for this page; the PAID stamp shows once payment is verified)
+      var EVIDENCE = {
+        apply: '<svg viewBox="0 0 96 104" aria-hidden="true"><path class="bag" d="M7 15h82l3 84H4Z"/><g transform="rotate(-5 48 58)"><path class="pap" d="M22 26h50v64H22Z"/><path class="ink" d="M29 34h24M29 41h34M29 47h30"/><g class="ink" transform="translate(47 70)"><path d="M-11 9C-13-9 13-9 11 9M-7 11C-9-4 9-4 7 11M-3 12C-4 0 4 0 3 12M0 5v8"/></g><path class="red" d="M59 78l5 5 9-13"/></g><path class="met" d="M60 21v17a5 5 0 0 1-10 0V25a3 3 0 0 1 6 0v12"/><path class="shine" d="M16 24l-3 62M80 22l4 40"/><path class="zip" d="M5 6h86v11H5Z"/><path class="zipl" d="M5 11.5h86"/></svg>',
+        pay: '<svg viewBox="0 0 96 104" aria-hidden="true"><path class="bag" d="M7 15h82l3 84H4Z"/><g transform="rotate(4 48 58)"><path class="pap" d="M28 25h38v62l-4.75-5-4.75 5-4.75-5-4.75 5-4.75-5-4.75 5-4.75-5-4.75 5Z"/><path class="ink" d="M34 34h26M34 41h17M56 41h4M34 47h14M56 47h4M34 58h26"/><path class="ink b" d="M43 74V63h5a3.5 3.5 0 0 1 0 7h-5M39 65.5h14M39 68h14"/></g><g class="paid" transform="rotate(-16 50 66)"><path class="red" d="M22 57h56v19H22Z"/><text x="50" y="72">PAID</text></g><path class="shine" d="M16 24l-3 62M80 22l4 40"/><path class="zip" d="M5 6h86v11H5Z"/><path class="zipl" d="M5 11.5h86"/></svg>',
+        req: '<svg viewBox="0 0 96 104" aria-hidden="true"><path class="bag" d="M7 15h82l3 84H4Z"/><g transform="rotate(-3 48 58)"><path class="brd" d="M20 27h54v65H20Z"/><path class="pap" d="M25 34h44v53H25Z"/><path class="ink" d="M31 43h30M31 49h32M31 55h24"/><path class="ink" d="M31 77h32"/><path class="red" d="M33 68l6 7M39 68l-6 7"/><path class="red" d="M44 75c3-8 5-8 5-2s4-7 6-4 1 5 7 3"/><path class="met f" d="M36 23h22v9H36Z"/></g><path class="shine" d="M16 24l-3 62M80 22l4 40"/><path class="zip" d="M5 6h86v11H5Z"/><path class="zipl" d="M5 11.5h86"/></svg>',
+        ga: '<svg viewBox="0 0 96 104" aria-hidden="true"><path class="bag" d="M7 15h82l3 84H4Z"/><path class="met" d="M48 62v32M36 94h24"/><path class="brd" d="M20 46l14-6v22l-14-6Z"/><path class="hrn" d="M34 41l38-16c5 14 5 36 0 50L34 61Z"/><ellipse class="hol" cx="72" cy="50" rx="7" ry="25"/><ellipse class="hol i" cx="72" cy="50" rx="3" ry="9"/><path class="met" d="M20 51c-10 2-8 18 4 20s6 14 14 16"/><path class="shine" d="M16 24l-3 62M80 22l4 40"/><path class="zip" d="M5 6h86v11H5Z"/><path class="zipl" d="M5 11.5h86"/></svg>',
+        room: '<svg viewBox="0 0 96 104" aria-hidden="true"><path class="bag" d="M7 15h82l3 84H4Z"/><g transform="rotate(12 48 58)"><path class="met" d="M47 36a4 8 0 0 0 10 4"/><path class="tag" d="M52 34l24 8-4 36-28-4Z"/><circle class="hol" cx="56" cy="43" r="3"/><text class="no" x="59" y="68">?</text></g><g class="key"><circle cx="30" cy="40" r="11"/><path d="M30 51v38M30 78h9M30 86h7"/></g><path class="shine" d="M16 24l-3 62M80 22l4 40"/><path class="zip" d="M5 6h86v11H5Z"/><path class="zipl" d="M5 11.5h86"/></svg>',
+        sheet: '<svg viewBox="0 0 96 104" aria-hidden="true"><path class="bag" d="M7 15h82l3 84H4Z"/><path class="brd" d="M24 26h48v64H24Z"/><path class="ink" d="M24 47h48M24 69h48"/><path class="met f" d="M41 34h14v4H41zM41 56h14v4H41zM41 78h14v4H41z"/><path class="shine" d="M16 24l-3 62M80 22l4 40"/><path class="zip" d="M5 6h86v11H5Z"/><path class="zipl" d="M5 11.5h86"/></svg>'
+      };
+      ['apply', 'pay', 'req', 'ga', 'room', 'sheet'].forEach(function (key) { var m = BRAND.modules[key]; var pg = { apply: 'apply', pay: 'pay', req: 'reqs', ga: 'ga', room: 'room' }[key]; ?>
       <li class="card mod is-locked" data-key="<?= key ?>">
         <div class="winbar"><span>FILE_<?= m.n ?>.EXE</span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
+        <span class="ev" aria-hidden="true"><?!= EVIDENCE[key] ?><i class="seal"><?= BRAND.hub.sealed ?></i></span>
         <div class="row"><span class="n"><?= m.n ?></span><span class="pill dim" data-pill>…</span></div>
         <h3><?= m.title ?></h3>
         <p class="fix"><?= m.fix ?></p>
@@ -1065,6 +1263,7 @@
         <div class="winbar"><span><?= BRAND.dossier.briefTitle ?></span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
         <p class="dz-k"><?= BRAND.dossier.briefK ?></p>
         <p class="dz-days" id="dzDays">--</p>
+        <div class="dz-tally" id="dzTally" aria-hidden="true"></div>
         <dl class="dz-facts">
           <dt><?= BRAND.dossier.when ?></dt><dd id="dzWhen">—</dd>
           <dt><?= BRAND.dossier.where ?></dt><dd id="dzWhere">—</dd>
@@ -1081,6 +1280,7 @@
         <div class="winbar"><span><?= BRAND.dossier.batchTitle ?></span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
         <p class="dz-k"><?= BRAND.dossier.batchK ?></p>
         <p class="dz-big" id="dzAcc">--</p>
+        <div class="dz-crowd" id="dzCrowd" aria-hidden="true"></div>
         <div class="dz-bar"><p><?= BRAND.dossier.payK ?> <b id="dzPayN">--</b></p><i><span id="dzPayBar"></span></i></div>
         <div class="dz-bar"><p><?= BRAND.dossier.reqK ?> <b id="dzReqN">--</b></p><i><span id="dzReqBar"></span></i></div>
         <p class="dz-note"><?= BRAND.dossier.batchNote ?></p>
@@ -1745,6 +1945,7 @@
       $('dzDays').textContent = '';
       if (days > 1) { $('dzDays').append(String(days)); const sm = document.createElement('small'); sm.textContent = D.days; $('dzDays').append(sm); }
       else $('dzDays').textContent = days === 1 ? D.tomorrow : D.today;
+      drawTally(days);
     }
     $('dzWhen').textContent = ctx.event.dates || '—';
     $('dzWhere').textContent = ctx.event.venue || BRAND.faq.venueFallback || '—';
@@ -1754,15 +1955,19 @@
     const reqIn = a.requirements === 'SUBMITTED' || a.requirements === 'APPROVED';
     const reqOpen = !!(p.requirements && p.requirements.unlocked);
     const moves = [
-      { t: I.pay.t, page: 'pay', st: paid ? 'done' : 'now',
+      { k: 'pay', t: I.pay.t, page: 'pay', st: paid ? 'done' : 'now',
         tag: a.payment === 'VERIFIED' ? I.pay.done : paid ? I.pay.wait : dls.payment ? I.pay.todo.replace('{date}', short(dls.payment)) : I.pay.todoNoDate },
-      { t: I.form.t, page: 'pay', st: a.formDone ? 'done' : 'now', tag: a.formDone ? I.form.done : I.form.todo },
-      { t: I.ohs.t, page: 'pay', st: a.ohs ? 'done' : 'now', tag: a.ohs === 'YES' ? I.ohs.yes : a.ohs === 'NO' ? I.ohs.no : I.ohs.todo },
-      { t: I.reqs.t, page: reqOpen ? 'reqs' : '', st: reqIn ? 'done' : reqOpen ? 'now' : 'later',
+      { k: 'form', t: I.form.t, page: 'pay', st: a.formDone ? 'done' : 'now', tag: a.formDone ? I.form.done : I.form.todo },
+      { k: 'ohs', t: I.ohs.t, page: 'pay', st: a.ohs ? 'done' : 'now', tag: a.ohs === 'YES' ? I.ohs.yes : a.ohs === 'NO' ? I.ohs.no : I.ohs.todo },
+      { k: 'reqs', t: I.reqs.t, page: reqOpen ? 'reqs' : '', st: reqIn ? 'done' : reqOpen ? 'now' : 'later',
         tag: a.requirements === 'APPROVED' ? I.reqs.approved : reqIn ? I.reqs.done : !reqOpen ? I.reqs.locked : dls.requirements ? I.reqs.todo.replace('{date}', short(dls.requirements)) : I.reqs.todoNoDate },
       { t: I.ga.t, page: '', st: 'later', tag: dls.ga ? I.ga.todo.replace('{date}', short(dls.ga)) : I.ga.noDate },
       { t: I.camp.t, page: '', st: 'later', tag: ctx.event.dates || (camp ? short(camp) : '') }
     ];
+    // the first thing still on them becomes the big button on their case file
+    const nx = moves.find(m => m.st === 'now' && m.page), na = $('nextAct');
+    na.hidden = !nx || !!ctx.preview;
+    if (nx) { na.textContent = BRAND.caseFile.next[nx.k] || nx.t; na.href = base + '?page=' + nx.page; }
     const ol = $('dzMoves'); ol.textContent = '';
     moves.forEach(m => {
       const li = document.createElement('li'); li.className = 'is-' + m.st;
@@ -1779,6 +1984,7 @@
     $('dzBatch').hidden = !(c && c.accepted);
     if (c && c.accepted) {
       $('dzAcc').textContent = String(c.accepted);
+      drawCrowd(c.accepted, a.id);
       $('dzPayN').textContent = c.paid + ' / ' + c.accepted;
       $('dzReqN').textContent = c.reqs + ' / ' + c.accepted;
       requestAnimationFrame(() => {
@@ -1787,6 +1993,55 @@
       });
     }
     box.hidden = false;
+  }
+
+  /* a small repeatable random, so the scratches and your place in the crowd stay put between visits */
+  const seeded = str => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = (h ^ (h >>> 13)) >>> 0; return h / 4294967296; }; };
+  /** The nights left, scratched into the wall in fives. */
+  function drawTally(n) {
+    const box = $('dzTally'), r = seeded('wall'); box.textContent = '';
+    if (n < 2 || n > 90) return;
+    for (let left = n; left > 0; left -= 5) {
+      const k = Math.min(5, left), j = () => (r() * 3 - 1.5).toFixed(1); let d = '';
+      for (let i = 0; i < Math.min(4, k); i++) d += 'M' + (5 + i * 7 + +j()) + ' ' + (3 + +j()) + 'L' + (5 + i * 7 + +j()) + ' ' + (25 + +j());
+      if (k === 5) d += 'M' + j() + ' ' + (21 + +j()) + 'L31 ' + (6 + +j());
+      box.insertAdjacentHTML('beforeend', '<svg viewBox="-2 0 36 28"><path d="' + d + '"/></svg>');
+    }
+  }
+  /** One figure per accepted person (a count, never names). One of them is you. */
+  function drawCrowd(n, id) {
+    const box = $('dzCrowd'), r = seeded(id), you = Math.floor(r() * n), h = seeded('crowd'); box.textContent = '';
+    if (n > 200) return;
+    for (let i = 0; i < n; i++) { const p = document.createElement('i'); if (i === you) p.className = 'you'; p.style.setProperty('--h', (h() * 4 - 2).toFixed(1) + 'px'); box.appendChild(p); }
+  }
+
+  /** CAM 05: the camp at night, for accepted people. Fewer nights left = the figure is nearer. "Look closer" and it's gone. */
+  function renderCampFeed(ctx) {
+    const a = ctx.applicant, box = $('campFeed'), C = BRAND.campFeed, camp = (ctx.deadlines || {}).camp || ctx.campStart;
+    const days = camp ? Math.ceil((new Date(camp).getTime() - Date.now()) / 864e5) : 0;
+    const on = !!(ctx.resultsReleased && a && (a.status === 'ACCEPTED' || a.status === 'CONFIRMED'));
+    document.body.classList.toggle('camper', on);
+    if (window.HubSound) HubSound.retune();
+    box.hidden = !on || days < 1;
+    if (box.hidden) return;
+    // where it stands: [x, y, size] in the drawing. By the trees, down the path, under the lamp, at the door.
+    const SPOTS = [[186, 204, .72], [206, 216, .95], [236, 230, 1.3], [296, 208, .72]];
+    const nearest = days > 30 ? 0 : days > 14 ? 1 : days > 6 ? 2 : 3;
+    let at = nearest, line = 0, timer = 0;
+    const cap = () => { $('cfCap').textContent = (days === 1 ? C.night : C.nights).replace('{n}', days); };
+    const stand = i => {
+      const [x, y, k] = SPOTS[i]; at = i;
+      $('cfWho').setAttribute('transform', 'translate(' + x + ' ' + (y - 26 * k) + ') scale(' + k + ')');
+      const b = $('cfBox').style; b.left = (x / 4.8) + '%'; b.top = ((y - 36 * k) / 2.7) + '%'; b.width = (30 * k / 4.8) + '%'; b.height = (84 * k / 2.7) + '%';
+      box.classList.remove('gone');
+    };
+    cap(); stand(nearest);
+    $('cfLook').onclick = () => {
+      clearTimeout(timer); box.classList.remove('look'); void box.offsetWidth; box.classList.add('look', 'gone');
+      $('cfBox').querySelector('b').textContent = C.none;
+      $('cfCap').textContent = C.found[line++ % C.found.length];
+      timer = setTimeout(() => { box.classList.remove('look'); $('cfBox').querySelector('b').textContent = C.one; cap(); stand((at + 1) % SPOTS.length); }, 7000);
+    };
   }
 
   /** The core team's VIEW AS panel: Home as one person (ID or email) or as a sample of each result. Admins and previews only. */
@@ -2021,6 +2276,7 @@
     try { renderDueStrip(ctx); } catch (e) { console.error(e); }
     try { renderRoomCall(ctx); } catch (e) { console.error(e); }
     try { renderDossier(ctx); } catch (e) { console.error(e); }
+    try { renderCampFeed(ctx); } catch (e) { console.error(e); }
     try { renderReferral(R ? null : ctx.referral); } catch (e) { console.error(e); }
     try {   // Pre-LEADS banner: hidden after its date and for confirmed campers (copy + date in BRAND.preleadsBanner)
       const pb = BRAND.preleadsBanner, until = pb && new Date(pb.until);
@@ -2066,6 +2322,7 @@
       };
       place();
       if (!window.__statusPlaced) { window.__statusPlaced = 1; try { one.addEventListener('change', place); } catch (e) { /* old Safari: fine */ } }
+      if (!main.dataset.scroll) $('nextAct').hidden = true;   // the big button up top already says it
       if (main.dataset.scroll) main.closest('.cta').hidden = true;   // "Check my status" would only scroll to the card right below
     }
     if (!a) renderIntel(ctx);
@@ -2445,8 +2702,8 @@
     const chip = $('soundChip');
     let want = true, film = false;
     try { want = localStorage.getItem('leads-sound') !== 'off'; } catch (e) { /* storage blocked: default on */ }
-    const paint = () => { chip.innerHTML = want ? '<svg class="snd-ic" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg> Sound ON &middot; tap to mute' : '<svg class="snd-ic" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg> Sound OFF &middot; tap to turn on'; chip.setAttribute('aria-pressed', String(want)); };
-    const go = () => { if (want && !film && window.Ambience) Ambience.start('hub'); };
+    const paint = () => { $('soundLbl').textContent = want ? 'Sound on' : 'Sound off'; chip.setAttribute('aria-pressed', String(want)); chip.classList.toggle('rolling', !!(want && window.Ambience && Ambience.playing())); };
+    const go = () => { if (want && !film && window.Ambience) Ambience.start(document.body.classList.contains('camper') ? 'camp' : 'hub'); paint(); };   // accepted people get the song, everybody else the hub score
     const first = e => {
       if (chip.contains(e.target)) return;   // the chip's own click decides
       window.removeEventListener('click', first, true); window.removeEventListener('touchend', first, true); window.removeEventListener('keydown', first, true); go();
@@ -2456,10 +2713,10 @@
     chip.addEventListener('click', () => {
       want = !want; paint();
       try { localStorage.setItem('leads-sound', want ? 'on' : 'off'); } catch (e) { /* fine */ }
-      if (want) go(); else if (window.Ambience) Ambience.stop(.6);
+      if (want) go(); else { if (window.Ambience) Ambience.stop(.6); paint(); }
     });
     paint();
-    return { film(on) { film = on; if (on) { if (window.Ambience) Ambience.stop(.5); } else go(); }, wanted() { return want; } };
+    return { film(on) { film = on; if (on) { if (window.Ambience) Ambience.stop(.5); paint(); } else go(); }, retune() { if (window.Ambience && Ambience.playing()) go(); }, wanted() { return want; } };
   })();
 
   // ?viewas=APP-xxxx (core team): Home after results as that applicant (home_viewAs checks the account; read-only)

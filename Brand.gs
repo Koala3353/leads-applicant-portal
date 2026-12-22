@@ -247,6 +247,7 @@ const BRAND = {
 
   /* ---------- the hub: one card per step, in order ---------- */
   hub: {
+    sealed: 'Sealed',   // the tape across a locked step's evidence bag
     eyebrow: 'Your file // live',
     noteLabel: 'Note from the core team',   // above Applicants › MessageToApplicant on the status card
     title: 'What we have on you.',
@@ -369,7 +370,14 @@ const BRAND = {
     finding: { ACCEPTED: 'Cleared for transfer to Kasile Hills.', CONFIRMED: 'Cleared. Expected on site.',
                WAITLISTED: 'On hold. The file stays open.', WITHDRAWN: 'Withdrawn by the subject.' },
     findingLabel: 'Finding',
-    exhibit: 'Exhibit A // CAM 03'
+    exhibit: 'Exhibit A // CAM 03',
+    next: { pay: 'Confirm my slot', form: 'Finish my form', ohs: 'Answer the OHS question', reqs: 'Send my requirements' }   // the big button: their first open step
+  },
+  // CAM 05 on Home (accepted people): the camp at night. {n} = nights left. "Look closer" shows one found line, in turn.
+  campFeed: {
+    cam: 'CAM 05 // KASILE HILLS', one: '1 PERSON', none: '0 PERSONS', look: 'Look closer',
+    nights: '{n} nights until you get here.', night: 'One more night until you get here.',
+    found: ['Nobody there. The light is on for you.', 'Nobody there. Your bed is made.', 'Nobody there. We left the door open.']
   },
   /* ---------- the front desk, ?page=rooms (Rooms.html, RoomsApi.gs). {when} = Manila date and time ---------- */
   rooms: {

@@ -2,7 +2,7 @@
      music file to license, download or host. Included by Home.html (hub music, with a sound toggle) and Game.html (the
      search, tension rises with each room). Browsers only allow sound after a tap or key press, so callers start it from one.
 
-     Ambience.start('hub' | 'game' | 'form')   fades in (no-op if already playing; switching mode restarts it)
+     Ambience.start('hub' | 'camp' | 'game' | 'form')   fades in (no-op if already playing; switching mode restarts it)
      Ambience.stop(seconds)           fades out and stops every timer and node
      Ambience.setTension(0..1)        game: faster heartbeat, louder drone, more creaks
      Ambience.use(audioContext)       share the page's own AudioContext (the Game has one) instead of making a second
@@ -12,7 +12,9 @@
 
      Layers: a low detuned drone through a slowly moving filter; slow minor chords (A minor, F, D minor, E) under a long
      reverb; a sparse music box (hub), a heartbeat with distant creaks and swells (game), or dread stings, creaks and
-     swells with PA announcements (form: the Apply page). Paused while the tab is hidden. -->
+     swells with PA announcements (form: the Apply page). 'camp' (Home, accepted people) is a written song instead: "Lights
+     out at Kasile", an original slow 12/8 ballad for this portal (felt piano, strings, a theremin for the voice, a
+     little record crackle), about two minutes, then round again. The notes are in SONG below. Paused while the tab is hidden. -->
 <script>
 window.Ambience = (function () {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -111,6 +113,80 @@ window.Ambience = (function () {
     later(dread, 16000 + Math.random() * 14000);
   }
 
+  /* ---------- 'camp': "Lights out at Kasile" ----------
+     C minor, 12/8, 56 beats a minute. A chord is [bass, three piano/string notes]; a tune note is [eighth 0-11, MIDI, eighths held].
+     Order: A alone on piano, A with strings and the tune, B (the lift, with the borrowed Ab minor), A's last half to come home. */
+  const SONG = {
+    A: [[48, 60, 63, 67], [44, 60, 63, 67], [41, 60, 63, 68], [43, 60, 62, 65], [46, 60, 63, 67], [44, 60, 63, 68], [37, 60, 65, 68], [43, 59, 62, 65]],
+    B: [[39, 58, 63, 67], [38, 58, 62, 65], [44, 60, 63, 68], [44, 59, 63, 65], [43, 58, 63, 67], [48, 60, 63, 67], [41, 60, 63, 67], [43, 59, 65, 68]],
+    tuneA: [[[3, 79, 7], [10, 77, 1], [11, 75, 1]], [[0, 74, 3], [3, 72, 8]], [[3, 80, 6], [9, 79, 2], [11, 77, 1]], [[0, 77, 5], [6, 74, 6]],
+            [[3, 75, 6], [9, 74, 3]], [[0, 72, 3], [3, 67, 8]], [[3, 68, 3], [6, 72, 3], [9, 77, 3]], [[0, 74, 6], [6, 71, 6]]],
+    tuneB: [[[0, 79, 6], [6, 82, 6]], [[0, 80, 3], [3, 77, 8]], [[3, 75, 3], [6, 80, 6]], [[0, 83, 6], [6, 80, 5]],
+            [[0, 79, 9], [9, 77, 3]], [[0, 75, 10]], [[3, 77, 3], [6, 79, 3], [9, 80, 3]], [[0, 79, 4], [4, 77, 2], [6, 74, 6]]]
+  };
+  // the whole form, one entry per bar: [chord, tune (or null), strings 0..1]
+  const FORM = [].concat(
+    SONG.A.map((c, i) => [c, null, i < 4 ? 0 : .45]),
+    SONG.A.map((c, i) => [c, SONG.tuneA[i], .75]),
+    SONG.B.map((c, i) => [c, SONG.tuneB[i], 1]),
+    SONG.A.slice(4).map((c, i) => [c, i ? null : [[0, 72, 11]], .5 - i * .12]));
+  const EIGHTH = 60 / 56 / 3;
+  let bar = 0, barAt = 0, felt = null, wow = null;
+  function pianoNote(t, m, v, hold) {   // one soft hammer: a mellow wave that gets duller as it rings
+    const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(), len = hold + 1.6;
+    o.setPeriodicWave(felt); o.frequency.value = hz(m); wow.connect(o.detune);
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(700 + v * 2600 + m * 8, t); lp.frequency.exponentialRampToValueAtTime(380, t + len);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .16, t + .012); g.gain.exponentialRampToValueAtTime(v * .05, t + .5); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    o.connect(lp); lp.connect(g); g.connect(master); g.connect(verb); o.start(t); o.stop(t + len + .05);
+  }
+  function strings(t, chordNotes, v, len) {   // a small section, bowed in slowly: two detuned players a note
+    const lp = ac.createBiquadFilter(), g = ac.createGain();
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(700 + v * 900, t + len * .6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .011, t + len * .4); g.gain.setValueAtTime(v * .011, t + len * .85); g.gain.linearRampToValueAtTime(0, t + len + 1.4);
+    [chordNotes[0] + 12, chordNotes[1], chordNotes[2], chordNotes[3], chordNotes[2] + 12].forEach(m => [-7, 6].forEach(d => {
+      const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = d; wow.connect(o.detune);
+      o.connect(lp); o.start(t); o.stop(t + len + 1.5);
+    }));
+    lp.connect(g); g.connect(verb); g.connect(master);
+  }
+  function theremin(t, notes, prev) {   // the voice: slides between notes, and the vibrato arrives late, like a held breath
+    notes.forEach(([at, m, held], i) => {
+      const s = t + at * EIGHTH, len = held * EIGHTH, from = i ? notes[i - 1][1] : prev || m;
+      const o = ac.createOscillator(), h = ac.createOscillator(), hg = ac.createGain(), g = ac.createGain(), v = ac.createOscillator(), vg = ac.createGain();
+      [o, h].forEach((x, k) => { x.type = k ? 'triangle' : 'sine'; x.frequency.setValueAtTime(hz(from), s); x.frequency.exponentialRampToValueAtTime(hz(m), s + Math.min(.16, len * .4)); vg.connect(x.detune); wow.connect(x.detune); });
+      v.frequency.value = 5.3; vg.gain.setValueAtTime(0, s); vg.gain.linearRampToValueAtTime(0, s + Math.min(.4, len * .4)); vg.gain.linearRampToValueAtTime(22, s + Math.max(.6, len * .8)); v.connect(vg);
+      hg.gain.value = .3;
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.034, s + Math.min(.22, len * .4)); g.gain.setValueAtTime(.034, s + len * .75); g.gain.linearRampToValueAtTime(0, s + len + .12);
+      o.connect(g); h.connect(hg); hg.connect(g); g.connect(verb); g.connect(master);
+      [o, h, v].forEach(x => { x.start(s); x.stop(s + len + .15); });
+    });
+  }
+  function crackle() {   // an old record: a hush and a few ticks, on a loop
+    const len = ac.sampleRate * 7, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0), n = keep(ac.createBufferSource()), g = keep(ac.createGain()), hp = keep(ac.createBiquadFilter());
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * .05;
+    for (let k = 0; k < 34; k++) { const at = Math.floor(Math.random() * (len - 90)), a = .2 + Math.random() * .6; for (let i = 0; i < 70; i++) d[at + i] += (Math.random() * 2 - 1) * a * Math.pow(1 - i / 70, 3); }
+    n.buffer = b; n.loop = true; hp.type = 'highpass'; hp.frequency.value = 900; g.gain.value = .02;
+    n.connect(hp); hp.connect(g); g.connect(master); n.start();
+  }
+  function songBar() {
+    const now = ac.currentTime; if (barAt < now + .03) barAt = now + .08;   // late (a busy phone, or the tab was away): carry on from here
+    const t = barAt, [c, tune, str] = FORM[bar % FORM.length], len = EIGHTH * 12, last = bar % FORM.length === FORM.length - 1;
+    const before = FORM[(bar + FORM.length - 1) % FORM.length][1];
+    // left hand on 1 and 3, right hand rolling over it. A hand is never exactly on the grid.
+    const roll = [0, 1, 2, 3, 2, 1, 2, 3, 4, 3, 2, 1], pick = k => k === 0 ? c[0] + 12 : k === 4 ? c[1] + 12 : c[k];
+    pianoNote(t, c[0], .62, len * .8); pianoNote(t + EIGHTH * 6, c[0] + (bar % 2 ? 7 : 12), .34, len * .35);
+    roll.forEach((k, i) => { if (last && i > 6) return; pianoNote(t + i * EIGHTH + Math.random() * .014 + (last ? i * .03 : 0), pick(k), (i % 3 ? .3 : .42) + Math.random() * .07, EIGHTH * 2.5); });
+    if (str > 0) strings(t, c, str, len);
+    if (tune) theremin(t, tune, before && before.length ? before[before.length - 1][1] : 0);
+    bar++; barAt = t + len + (last ? EIGHTH * 6 : 0);   // a breath before it comes round again
+    later(songBar, Math.max(60, (barAt - ac.currentTime - .7) * 1000));
+  }
+  function song() {
+    felt = ac.createPeriodicWave(new Float32Array(9), new Float32Array([0, 1, .42, .16, .1, .035, .03, .012, .008]));
+    const l = keep(ac.createOscillator()); wow = keep(ac.createGain()); l.frequency.value = .38; wow.gain.value = 5; l.connect(wow); l.start();   // a slightly warped record
+    bar = 0; barAt = 0; crackle(); later(songBar, 900);
+  }
+
   /* PA announcements (form). Fetched from GitHub Pages (CORS is open there) and decoded once. */
   const PA_BASE = 'https://koala3353.github.io/leads-applicant-portal/pa/', paBuf = {}, paSaid = {};
   function chime(t) {   // the two-note "ding dong" before an announcement
@@ -137,7 +213,7 @@ window.Ambience = (function () {
   }
 
   function start(m) {
-    m = m === 'game' || m === 'form' ? m : 'hub';
+    m = m === 'game' || m === 'form' || m === 'camp' ? m : 'hub';
     if (on && m === mode) return;
     if (on) stop(.3);
     if (!ctx()) return;
@@ -145,6 +221,7 @@ window.Ambience = (function () {
     master = ac.createGain(); master.gain.setValueAtTime(0, ac.currentTime); master.gain.linearRampToValueAtTime(mode === 'game' ? .4 : .35, ac.currentTime + 2.5);   // quiet: RecSec asked for much lower (Oct 2026)
     master.connect(ac.destination);
     verb = makeVerb();
+    if (mode === 'camp') { drone.gain = null; song(); return; }
     drone(); chord();
     if (mode === 'hub') later(musicBox, 2500);
     else if (mode === 'form') { later(dread, 7000); later(creak, 12000); later(swell, 20000); }
