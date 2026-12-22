@@ -320,10 +320,10 @@ function finish(won) {
   if (won) {
     $('end-h').textContent = drill ? 'That\'s how you do it.' : 'You got a key.'; $('code').textContent = S.code.slice(0, 4) + '\n' + S.code.slice(4);
     $('end-p').textContent = drill ? 'In the real game, there\'s a code here that gets you into room signups early. This one doesn\'t open anything.' : open ? 'Room signups are open to everybody now, so you can walk straight in.' : 'Type this code at the front desk and you\'re into room signups before everybody else. It works once, for whoever uses it first, so keep it to yourself.';
-    $('end-s').textContent = drill ? '' : 'Closed the page? Your link will always bring you back to this key.';
+    $('end-s').textContent = drill ? '' : 'The front desk asks you to sign in, so use the Ateneo account you applied with. If you close this page, your link will always bring you back to this key.';
   } else {
     $('end-h').textContent = drill ? 'Nobody called it in.' : S.left ? 'That was the last room.' : 'The keys are all gone.';
-    $('end-p').textContent = drill ? 'The other people on the line were faster this time. It\'s only practice, so go again.' : open ? 'Room signups are open to everybody now, and you don\'t need a key.' : all ? 'Room signups open to everybody on ' + when(all) + '. You won\'t need a key then, so come back and pick yours.' : 'Room signups open to everybody soon. We\'ll tell you when, and you won\'t need a key.'; $('end-s').textContent = '';
+    $('end-p').textContent = drill ? 'The other people on the line were faster this time. It\'s only practice, so go again.' : open ? 'Room signups are open to everybody now, and you don\'t need a key.' : all ? 'Room signups open to everybody on ' + when(all) + '. You won\'t need a key then, so come back and pick yours.' : 'Room signups open to everybody soon. We\'ll tell you when, and you won\'t need a key.'; $('end-s').textContent = drill ? '' : 'When you go, sign in with the Ateneo account you applied with.';
   }
   hall2.reset(); hall2.show(was, true); go('end'); $('end').querySelector('.wrap').classList.toggle('come', played);
   if (won) hall2.open(); else hall2.lightsOut(); if (played) sound.once(won ? 'win' : 'over', won ? .7 : .5); else sound.music('lobby');

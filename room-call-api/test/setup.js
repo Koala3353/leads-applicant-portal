@@ -17,7 +17,7 @@ function world(n = 30, o = {}) {
   B.tab('TRACK', '[01] AddReq Tracker', [...Array.from({ length: 8 }, () => ['', 'some title']), ['', 'Applicant ID', 'Full Name', 'Nickname', 'Task/s Finished', 'Task Difficulty', 'Points', '', 'Rank', 'Applicant ID', 'Points'],
     ...people.slice(0, n - (o.missing || 0)).map((p, i) => ['', p[0], p[2], p[3], '', '', pts(i) == null ? '' : pts(i), '', i + 1, 'APP-0001', 999])]);
   B.book('ROOM', 'LEADS room call'); B.props.room = { PORTAL_SHEET_ID: 'PORTAL', TRACKER_SHEET_ID: 'TRACK' };
-  const said = [], env = { email: 'owner@example.com', active: 'ROOM', now: () => B.now(), ui: (t, x, b) => { said.push(t + '\n' + x); return b === 'YES_NO' ? (env.yes === false ? 'NO' : 'YES') : 'OK'; } };
+  const said = [], env = { email: 'owner@student.example.edu', active: 'ROOM', now: () => B.now(), ui: (t, x, b) => { said.push(t + '\n' + x); return b === 'YES_NO' ? (env.yes === false ? 'NO' : 'YES') : 'OK'; } };
   const call = (op, a) => B.do('room', op, a), app = load(API, call, env);
   const run = fn => { app.begin(); try { return app.ctx[fn](); } finally { app.end(); } };
   const post = o => { app.begin(); try { return JSON.parse(app.ctx.doPost({ postData: { contents: typeof o === 'string' ? o : JSON.stringify(o) } })); } finally { app.end(); } };

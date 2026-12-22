@@ -16,6 +16,8 @@ function desk(codes = 3, o = {}) {
   await check('who can stand at the desk: not guests, not people without a file, not anybody who wasn\'t accepted', () => {
     const w = desk(); const state = e => w.as(e, 'rooms_get').state;
     assert.equal(state(''), 'guest'); assert.equal(state('nobody@student.example.edu'), 'nofile'); assert.equal(state(mail(1)), 'code');
+    assert.deepEqual([w.as('stranger@gmail.com', 'rooms_get'), w.as('', 'rooms_get'), w.as(mail(3), 'rooms_get')].map(v => [v.state, v.email]), [['nofile', 'stranger@gmail.com'], ['guest', ''], ['code', mail(3)]]);   // the page names the account it was opened with
+    assert.equal(w.as('stranger@gmail.com', 'rooms_redeem', w.codes[0]).state, 'nofile'); assert.equal(w.row(w.codes[0]).Status, 'UNUSED');   // the wrong account can't use a key up
     for (const e of ['no1@x.edu', 'no2@x.edu', 'no3@x.edu', 'no4@x.edu']) { const v = w.as(e, 'rooms_get'); assert.deepEqual([v.state, v.board, v.until], ['noteligible', undefined, undefined]); assert.equal(w.as(e, 'rooms_redeem', w.codes[0]).state, 'noteligible'); }
     assert.equal(w.row(w.codes[0]).Status, 'UNUSED'); assert.equal(w.read('Flags').length, 0);
     w.go(w.open + DAY); w.fresh(); assert.equal(state('no1@x.edu'), 'noteligible'); assert.equal(state(mail(9)), 'in');

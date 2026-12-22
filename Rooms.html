@@ -68,6 +68,9 @@
   @keyframes no{20%{transform:translateX(-9px) rotate(-2deg)}50%{transform:translateX(8px) rotate(2deg)}80%{transform:translateX(-4px)}}
   .tag.going{animation:going .55s cubic-bezier(.5,0,.8,.4) forwards}
   @keyframes going{to{transform:translateY(-46%) scale(.42);opacity:0}}
+  .act .as{margin:0 0 14px!important}
+  .as{margin:12px 0 0;font:400 .82rem/1.5 var(--mono);overflow-wrap:anywhere}
+  .as .sih-trigger{min-height:44px;padding:0 2px}
   .say{min-height:3em;margin:12px 0 0!important;padding:0;font:400 1rem/1.5 var(--type)}
   .say:not(:empty){padding:9px 12px;border-left:5px solid var(--red);background:var(--paper);color:var(--paper-ink)}
   .bell{display:inline-flex;min-height:52px;gap:.55em}
@@ -140,6 +143,7 @@
     <div class="winbar off"><span><?= R.file ?></span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
     <p class="stamp-ink big"><?= BRAND.steps.locked ?></p>
     <p id="lockedMsg"></p>
+    <p class="as" id="lockedAs" hidden></p>
     <div class="s-actions"><a class="btn ghost" href="<?= baseUrl ?>">Back to the hub</a></div>
   </div>
 
@@ -161,6 +165,7 @@
         </label>
         <div class="ask"><h2><?= R.codeTitle ?></h2><p><?= R.codeText ?></p></div>
         <div class="act">
+          <p class="as" id="deskAs" hidden></p>
           <button class="btn bell" id="hand" type="submit"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 20h20v3H3zM5 18a8 8 0 0 1 16 0zM12 6h2v4h-2zM10 4h6v2h-6z" fill="currentColor"/></svg><span id="handText"><?= R.hand ?></span></button>
           <p class="say" id="say" role="status" aria-live="polite"></p>
         </div>
@@ -196,6 +201,7 @@
 <script>
   const BRAND = <?!= brand_json_() ?>;
   const T = BRAND.rooms, SIZE = 8;
+  const DESK = <?!= JSON.stringify(baseUrl + '?page=rooms') ?>, HELP = Object.assign({}, BRAND.signInHelp, T.help);
   const $ = id => document.getElementById(id);
   const kuya = say => { try { window.Iris && window.Iris.say(say); } catch (e) { /* no mascot, no problem */ } };
   const when = ms => new Date(ms).toLocaleString('en-US', { timeZone: 'Asia/Manila', weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -234,9 +240,16 @@
     $('peek').hidden = !d.admin || (!d.rehearsal && !words); $('peekText').textContent = d.rehearsal ? T.peekRehearsal : words; $('peekBtn').hidden = d.state !== 'code' && d.state !== 'cheat';
     if (d.state === 'in') return inside(d, before);
     if (d.state === 'code' || d.state === 'cheat') return desk(d, before);
-    $('peek').hidden = true;
-    $('lockedMsg').textContent = { guest: BRAND.steps.guest, nofile: BRAND.steps.noFile }[d.state] || T[d.state] || T.closed;
+    $('peek').hidden = true; whose('lockedAs', d.email ? T.asLocked : '', d.email, d.email ? T.notMe : T.which);
+    $('lockedMsg').textContent = { guest: BRAND.steps.guest }[d.state] || T[d.state] || T.closed;
     show('locked');
+    if (d.state !== 'noteligible' && d.state !== 'closed') SignInHelp.show(HELP, DESK, { auto: true });   // no account, or one that never applied: most likely Google picked the wrong one
+  }
+
+  /* ---------- which Google account this is ---------- */
+  function whose(id, text, email, ask) {
+    const p = $(id), at = text.split('{email}'), b = document.createElement('b'); b.textContent = email || '';
+    p.replaceChildren(...(text ? [at[0], b, at[1] + ' '] : []), SignInHelp.trigger(Object.assign({}, HELP, { trigger: ask }), DESK)); p.hidden = false;
   }
 
   function desk(d, before) {
@@ -246,7 +259,7 @@
     if (cheat) {
       $('cheatWhen').textContent = d.until ? T.cheatWhen.replace('{when}', when(d.until)) : T.cheatTba;
       $('tapeTime').textContent = new Date(now()).toLocaleTimeString('en-GB', { timeZone: 'Asia/Manila' });
-    } else $('waitText').textContent = d.until ? T.waitText.replace('{when}', when(d.until)) : T.waitTba;
+    } else whose('deskAs', T.as, d.email, T.notMe), $('waitText').textContent = d.until ? T.waitText.replace('{when}', when(d.until)) : T.waitTba;
     show('desk'); tick();
     if (before !== d.state) { kuya(T.iris[d.state]); if (cheat && before) { box.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); $('cheatH').focus({ preventScroll: true }); } }
   }

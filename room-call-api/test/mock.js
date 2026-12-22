@@ -230,13 +230,14 @@ ok('rehearsal: fast, core team only, never touches a real row, and Reset clears 
 
 ok('invites: one each, nobody twice, a failure is tried again, and nothing goes out without a yes', () => quiet(() => {
   const w = world(8); w.run('make_tokens'); w.run('send_invites'); a.equal(w.B.mails.length, 0); w.run('deal_cards'); w.run('send_invites'); a.equal(w.B.mails.length, 0); a(/GAME_START/.test(w.said.at(-1)));
-  w.scheduled(); w.env.yes = false; w.run('send_invites'); a.equal(w.B.mails.length, 0); w.env.yes = true;
+  w.scheduled(); const own = w.env.email; for (const e of ['owner@gmail.com', '']) { w.env.email = e; w.run('send_invites'); a.equal(w.B.mails.length, 0); a(/isn't a school account/.test(w.said.at(-1))); } w.env.email = own;   // Google picked another signed-in account
+  w.env.yes = false; w.run('send_invites'); a(w.said.at(-1).includes('from ' + own + '.')); a.equal(w.B.mails.length, 0); w.env.yes = true;
   const real = w.B.do.bind(w.B); w.B.do = (p, op, x) => { if (op === 'mail' && x[0].to === mail(4)) throw new Error('bounced'); return real(p, op, x); }; w.run('send_invites'); a.equal(w.B.mails.length, 7); a(w.said.at(-1).includes(id(4))); a.equal(w.players()[3].InviteSentAt, '');
   w.B.do = real; w.run('send_invites'); a.equal(w.B.mails.length, 8); w.run('send_invites'); a.equal(w.B.mails.length, 8);
   for (const p of w.players()) { const m = w.B.mails.filter(x => x.to === p.Email); a.equal(m.length, 1); a(m[0].html.includes('?t=' + p.Token)); a(m[0].text.includes('?t=' + p.Token)); a(p.InviteSentAt instanceof Date); w.players().filter(q => q !== p && q.Token !== p.Token).forEach(q => a(!m[0].html.includes(q.Token))); }
   const m = w.B.mails[0]; a.equal(m.subject, 'Room Call: your phone rings Friday at 8:00 PM'); a.equal(m.replyTo, 'contact@example.edu'); a(/Friday, January 15 at 8:00 PM/.test(m.text));
   w.B.mails.length = 0; w.env.email = 'keene@example.com'; w.run('send_test_invite'); a.equal(w.B.mails.length, 1); a.equal(w.B.mails[0].to, 'keene@example.com'); a(w.B.mails[0].html.includes('?practice=1')); a(/^\[TEST\]/.test(w.B.mails[0].subject));
-  w.set('REHEARSAL', 'ON'); w.run('make_tokens'); w.run('deal_cards'); w.B.mails.length = 0; w.run('send_invites'); a.equal(w.B.mails.length, 9); a(w.B.mails.every(x => /^core/.test(x.to)));   // a rehearsal can't reach an applicant
+  w.env.email = own; w.set('REHEARSAL', 'ON'); w.run('make_tokens'); w.run('deal_cards'); w.B.mails.length = 0; w.run('send_invites'); a.equal(w.B.mails.length, 9); a(w.B.mails.every(x => /^core/.test(x.to)));   // a rehearsal can't reach an applicant
 }));
 
 ok('the invite follows EMAIL_DARK_MODE.md', () => {

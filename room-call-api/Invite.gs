@@ -30,9 +30,12 @@ function send_invites() {
     const sh = tab_('Players', mode), head = head_(sh), col = head.indexOf('InviteSentAt') + 1, tok = head.indexOf('Token') + 1; if (!col) return 'The Players tab has no InviteSentAt column. Run setup_sheet.';
     const all = rows_(sh).filter(r => TOKEN.test(String(r.Token).trim()) && email_(r.Email)), due = all.filter(r => Number(r.Cards) > 0 && !r.InviteSentAt), none = all.filter(r => String(r.Cards).trim() === '').length;
     if (!due.length) return none ? 'Nobody to send to: ' + plural_(none, 'player') + ' still need cards. Run Deal cards.' : 'Everybody has their invite already.';
+    // several Google accounts in one browser: Google can run this as another one than the Sheet seems to be open in
+    const from = email_(Session.getEffectiveUser().getEmail()), at = e => e.split('@')[1] || '';
+    if (!from || !due.some(r => at(email_(r.Email)) === at(from))) return 'Google is running this as ' + (from || 'an account it won\'t name') + ', which isn\'t a school account, so nothing was sent. Open the Sheet in a window where only your Ateneo account is signed in.';
     const quota = MailApp.getRemainingDailyQuota(), now = Math.min(due.length, quota);
     if (!now) return 'Google\'s email limit for today is used up. Try again tomorrow.';
-    if (!ask_('Send Room Call invites' + (mode === 'R' ? ' (rehearsal, core team only)' : ''), 'This emails ' + plural_(now, 'player') + ' now, from your account. The game time in it is ' + when_text_(g.start) + '.' +
+    if (!ask_('Send Room Call invites' + (mode === 'R' ? ' (rehearsal, core team only)' : ''), 'This emails ' + plural_(now, 'player') + ' now, from ' + from + '. The game time in it is ' + when_text_(g.start) + '.' +
       (now < due.length ? '\n\n' + plural_(due.length - now, 'more player') + ' will have to wait: that is all Google lets you send today.' : '') + (none ? '\n\n' + plural_(none, 'player') + ' without cards will be skipped.' : '') + '\n\nSend them?')) return null;
     const nick = {}; if (mode === 'L') applicants_().forEach(a => { nick[id_(a.id)] = a.nick; });
     const began = Date.now(), failed = []; let sent = 0;
@@ -69,6 +72,7 @@ function invite_(r, nick, g) {
   v.text = 'Keep your phone close, ' + name + '.\n\n' + long + ', I\'ll be reading out room numbers over the phone, one after another. You\'ll have your own floor plans in front of you. Whenever I call a room that\'s on one of them, circle it.\n\n' +
     'Some of the rooms on each plan are shaded in the shape of a ' + shape + '. Once you\'ve circled all of those, call it in. The first ' + keys + ' people who do get a code that lets them into room signups before everybody else.\n\n' +
     'Rooms come up more than once, so don\'t panic if you miss one. Do keep an ear out for housekeeping, though. They wipe a whole row every now and then, and those rooms have to be called again.\n\nYour line: ' + link + '\nThat link is yours alone, so please don\'t pass it around.\n\n' +
+    'You don\'t have to sign in to play, so it doesn\'t matter which Google account your phone is on. If you win, the front desk will ask you to sign in. Use the Ateneo account you applied with.\n\n' +
     'Come a few minutes early if you can. There\'s a practice round while you wait, and if you\'re late you can still play what\'s left of the game.\n\nWe have been watching. Now pick up the phone.\nI.R.I.S.';
   v.html = inviteHtml_(v);
   return v;
@@ -105,6 +109,7 @@ function inviteHtml_(v) {
     p('Rooms come up more than once, so don&rsquo;t panic if you miss one. Do keep an ear out for housekeeping, though. They wipe a whole row every now and then, and those rooms have to be called again.') +
     kv([['When', v.when], ['Where', 'On your phone, through the button below'], ['How long', 'About ' + v.mins + ' minutes at most'], ['Bring', 'Your thumbs, and sound if you can']]) +
     p(hl('This link is yours alone.') + ' It opens your floor plans and nobody else&rsquo;s, so please don&rsquo;t pass it around.') +
+    p('You don&rsquo;t have to sign in to play, so it doesn&rsquo;t matter which Google account your phone is on. If you win, the front desk will ask you to sign in. Use the ' + strong('Ateneo account you applied with') + '.') +
     button(v.link, 'Open my line') + '<div style="height:10px;font-size:0;line-height:0;">&nbsp;</div>' +
     p('Come a few minutes early if you can. There&rsquo;s a practice round while you wait, and if you&rsquo;re late you can still play what&rsquo;s left of the game.', true);
 

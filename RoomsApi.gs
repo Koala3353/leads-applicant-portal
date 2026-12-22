@@ -74,12 +74,12 @@ function rooms_ctx_(w, s) {
 }
 
 function rooms_view_(w, peek) {
-  const why = rooms_blocked_(w), out = { state: why, now: Date.now(), admin: w.admin, rehearsal: w.mode === 'R' };
+  const why = rooms_blocked_(w), out = { state: why, now: Date.now(), admin: w.admin, rehearsal: w.mode === 'R', email: w.email };   // their own address: with several Google accounts signed in, the page says which one this is
   if (why) return out;
   let s = rooms_standing_(w), ctx = rooms_ctx_(w, s);
   if (!ctx && peek && w.admin) { ctx = Object.assign(rooms_ctx_(w, { how: 'open', at: Date.now() }), { preview: true }); s = { how: 'open' }; }
   if (!ctx) return Object.assign(out, { state: s.flagged ? 'cheat' : 'code', until: s.until || 0 });
-  Object.assign(out, { state: 'in', how: s.how, preview: ctx.preview, board: '' });
+  delete out.email; Object.assign(out, { state: 'in', how: s.how, preview: ctx.preview, board: '' });
   try {   // the other half of the page: if it breaks, they're still in, and the page says so
     const b = rooms_board_(ctx);
     out.board = b && typeof b.getContent === 'function' ? b.getContent() : String(b || '');
