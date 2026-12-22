@@ -373,11 +373,36 @@ const BRAND = {
     exhibit: 'Exhibit A // CAM 03',
     next: { pay: 'Confirm my slot', form: 'Finish my form', ohs: 'Answer the OHS question', reqs: 'Send my requirements' }   // the big button: their first open step
   },
-  // CAM 05 on Home (accepted people): the camp at night. {n} = nights left. "Look closer" shows one found line, in turn.
+  // CAM 05 on Home (accepted people): the tag on whoever is on the camera. "Look closer" shows one found line, in turn.
   campFeed: {
-    cam: 'CAM 05 // KASILE HILLS', one: '1 PERSON', none: '0 PERSONS', look: 'Look closer',
-    nights: '{n} nights until you get here.', night: 'One more night until you get here.',
-    found: ['Nobody there. The light is on for you.', 'Nobody there. Your bed is made.', 'Nobody there. We left the door open.']
+    cam: 'CAM 05 // KASILE HILLS', one: '1 PERSON', none: '0 PERSONS', look: 'Look closer at the person on the camera',
+    found: ['There\'s nobody there. We left the light on for you, though.', 'There\'s nobody there. Your bed is already made.', 'There\'s nobody there now, and the door is open.']
+  },
+  /* ---------- the night watch: all of Home for accepted people (#nw in Home.html). They walk from the trees to the cabin.
+     Each time line is [big, the words after it] and follows their name, so read them together: "Mika, 38 nights until you
+     get here." {n} = nights left on Manila's calendar. ---------- */
+  nightWatch: {
+    menu: 'Menu', close: 'Close', down: 'Scroll to walk in', you: 'You',
+    status: { ACCEPTED: 'Accepted', CONFIRMED: 'Confirmed' },
+    nights: ['{n} nights', 'until you get here.'], last: ['One night', 'and then you\'re here.'], today: ['Tonight', 'you sleep at Kasile Hills.'],
+    here: ['You\'re here', 'so try to get some sleep. We\'ll keep watch.'], over: ['You left', 'and we never turned your light off.'], tba: ['You\'re in', 'and the dates will show up here once they\'re set.'],
+    walk: 'Walk to the cabin',
+    path: 'Five lamps to the cabin',
+    lit: ['None of them are lit yet. Each one comes on when you finish a step.', 'One of them is lit. The rest come on as you finish each step.', 'Two of them are lit, so you can see a little further now.',
+          'Three of them are lit, and you\'re more than halfway.', 'Four of them are lit. There\'s only one dark stretch left.', 'All five are lit. There\'s nothing left to do except show up.'],
+    why: { apply: 'We read all of it. That\'s how you got this far.', payIn: 'We checked your payment and it\'s in.', paySent: 'We have your proof and we\'re checking it now.',
+           reqSent: 'We have your PNF and D&U and we\'re checking them now.', reqIn: 'Your PNF and D&U are approved.' },
+    view: { apply: 'Read my application', pay: 'See my payment', req: 'See my requirements', ga: 'See the details', room: 'See my room' },
+    more: 'What is this?', less: 'Put it away',
+    cabin: 'Kasile Hills',
+    lights: 'There\'s one light here for each of the {n} people who got in, and the yellow one is yours.', counts: 'So far {paid} of you have paid, and {reqs} have sent the PNF and D&U.',
+    light: 'The yellow light is yours. It\'s been on since we read your file.',
+    end: 'The door isn\'t locked. Come whenever you\'re ready.',
+    cut: 'The power went out for a second. One of you moved.',
+    // what the flashlight (their pointer or finger) finds, in the order of HIDDEN in Home.html
+    count: '{n} of {of} found.', foundAll: 'That\'s all seven. You know this path better than we do now.',
+    found: ['Something in the trees is looking at you. It blinked first.', 'So this is CAM 05. It turns a little whenever you do.', 'Somebody carved the days into this tree, and then they stopped.',
+            'That\'s a muddy handprint, about the same size as yours.', 'There are more people out here than the camera counted.', 'Somebody left their slippers beside the path, very neatly.', 'Your name is already over the door.']
   },
   /* ---------- the front desk, ?page=rooms (Rooms.html, RoomsApi.gs). {when} = Manila date and time ---------- */
   rooms: {
@@ -410,31 +435,32 @@ const BRAND = {
     go: 'Open my line', goLive: 'Pick up', desk: 'Go to the front desk', have: 'I already have a code', sample: 'Preview: this opens a practice round, never their real link.'
   },
 
-  // the thin strip above the cards for ACCEPTED applicants, once results are out ({date} = Manila date and time)
-  /* ---------- the accepted dossier on Home (results phase, ACCEPTED / CONFIRMED only; renderDossier in Home.html) ---------- */
+  /* ---------- Home, accepted people: the steps' three parts and the briefing sheet (campMoves, renderDossier in Home.html) ---------- */
   dossier: {
-    briefTitle: 'OFFSITE_BRIEFING.DOC', briefK: 'Offsite in', days: 'days', today: 'Today.', tomorrow: 'Tomorrow.',
+    briefTitle: 'The Offsite', tba: 'To be announced', tally: 'There\'s one scratch for every night you have left.',
     when: 'When', where: 'Where', stay: 'Stay', stayV: '3 days, 2 nights', covers: 'Covered', coversV: 'Accommodations, transportation, food and activities',
-    listTitle: 'NEXT_MOVES.TXT', listLead: 'What your file still needs. It updates on its own.',
     items: {
-      pay:   { t: 'Pay the fee and send your proof', done: 'Verified', wait: 'For verification', todo: 'Due {date}', todoNoDate: 'Open now' },
-      form:  { t: 'Emergency contact and your last-day answer', done: 'On file', todo: 'With your payment' },
-      ohs:   { t: 'OHS clearance question', yes: 'On file', no: 'Details to follow', todo: 'Answer it' },
-      reqs:  { t: 'PNF and D&U', done: 'Received', approved: 'Approved', locked: 'Opens after payment', todo: 'Due {date}', todoNoDate: 'Open now' },
-      ga:    { t: '1st General Assembly', todo: '{date}', noDate: 'Date to follow' },
-      camp:  { t: 'LEADS Offsite', todo: '{date}' }
-    },
-    batchTitle: 'BATCH_2627.LOG', batchK: 'Accepted this year', payK: 'Payments in', reqK: 'PNF and D&U in',
-    batchNote: 'You are one of them. We counted.'
+      pay:   { t: 'Pay the fee and send your proof', done: 'We have it, and it\'s verified', wait: 'We have it and we\'re checking it', todo: 'Due {date}', todoNoDate: 'You can do this now' },
+      form:  { t: 'Emergency contact and your last-day answer', done: 'It\'s in your file', todo: 'This goes in with your payment' },
+      ohs:   { t: 'OHS clearance question', yes: 'It\'s in your file', no: 'We\'ll send you the details', todo: 'This one still needs an answer' },
+      reqs:  { t: 'PNF and D&U' }
+    }
   },
 
+  // accepted people: the one line under the big button ({date} = Manila date and time)
   dueStrip: {
-    pay: 'Payment due {date}',
-    payNoDate: 'Payment open. Send your proof.',
-    payRejected: 'Proof not accepted. Send a new one by {date}',
-    paySent: 'Proof received. Next: your PNF and D&U',
-    reqs: 'PNF and D&U due {date}',
-    reqsNoDate: 'Payment verified. PNF and D&U are next.'
+    pay: 'Your payment is due {date}.',
+    payLate: 'Your payment was due {date}. If you still need to send it, message the core team.',
+    payNoDate: 'Payment is open, so you can send your proof any time.',
+    payClosed: 'Payment isn\'t open yet, so there\'s nothing you need to do.',
+    payRejected: 'We couldn\'t accept your proof of payment. Please send a new one by {date}.',
+    payRejectedNoDate: 'We couldn\'t accept your proof of payment. Please send a new one.',
+    form: 'Your payment is in, and the form still has a question or two for you.',
+    reqs: 'Your PNF and D&U are due {date}.',
+    reqsLate: 'Your PNF and D&U were due {date}. If you still need to send them, message the core team.',
+    reqsNoDate: 'Your PNF and D&U are next.',
+    noneGa: 'You don\'t owe us anything right now. The 1st General Assembly is on {date}.',
+    none: 'You don\'t owe us anything right now.'
   },
   // WAITLISTED status card, once results are out: reply by Settings › WaitlistReplyBy (to Settings › ContactEmail)
   waitlist: {
