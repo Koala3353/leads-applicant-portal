@@ -273,41 +273,11 @@
     transform:rotate(-2deg);background:color-mix(in srgb,var(--danger) 7%,transparent);max-width:100%}
   .closed-stamp b{font:400 clamp(1.3rem,4.6vw,1.9rem)/1 var(--display);text-transform:uppercase;letter-spacing:.03em}
   .closed-stamp span{font:400 1rem/1.3 var(--type);color:var(--text)}
-  /* accepted: a thin strip of warning tape above the cards with their next date */
-  .duestrip{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:20px 0 0;padding:8px 14px;background:var(--glow);color:#000;
-    text-decoration:none;font:700 .8rem/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;border-block:2px solid #000;box-shadow:0 0 0 1.5px var(--glow)}
-  .duestrip .ds-k{padding:2px 6px;background:#000;color:var(--glow);font-weight:700;font-size:.7rem;letter-spacing:.12em}
-  .duestrip b{flex:1 1 12em;min-width:0;overflow-wrap:anywhere}
-  .duestrip .ds-go{font-size:.72rem}
-  .duestrip.wait{background:var(--win,#c0c0c0)}
-  .duestrip.warn{background:var(--danger);color:#fff;box-shadow:0 0 0 1.5px var(--danger)}
-  .duestrip.warn .ds-k{color:var(--danger)}
-  .duestrip:focus-visible{outline:2px dotted var(--glow);outline-offset:3px}
-  .duestrip:hover .ds-go{text-decoration:underline}
-  /* Room Call (the bingo game that wins a key to room signups): the room phone. It only rings while the game is on */
-  .rcall{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:6px 26px;margin:24px 0 0;padding:20px 22px 22px;overflow:hidden;color:#e9e6dc;box-shadow:var(--bevel-dark),6px 5px 0 -2px #000,6px 5px 0 -1px rgba(192,18,18,.7);
-    background:radial-gradient(60% 120% at 82% 20%,rgba(233,230,220,.24),transparent 70%),#0b0a09}
-  .rcall::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(0,0,0,.6) 0 .9px,transparent 1.35px) 0 0/4px 4px}
-  .rcall .rc-k{display:flex;align-items:center;gap:9px;margin:0;font:400 1.15rem/1 var(--os);letter-spacing:.08em;text-transform:uppercase}
-  .rcall .rc-k::before{content:"";width:10px;height:10px;border-radius:50%;background:#5a1512}
-  .rcall.live .rc-k::before{background:#ff3a2a;box-shadow:0 0 10px #ff3a2a}
-  .rcall h3{margin:8px 0 6px;font:400 clamp(1.6rem,5.6vw,2.5rem)/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
-  .rcall p.rc-t{margin:0;max-width:36em;font:400 1.02rem/1.55 var(--type)}
-  .rcall .rc-go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:16px}
-  .rcall .rc-have{display:inline-flex;align-items:center;min-height:44px;color:#e9e6dc;font:400 1rem/1.3 var(--type)}
-  .rcall .rc-s{margin:12px 0 0;font:400 .85rem/1.4 var(--mono);color:#ffe45c}
-  .rcall svg{display:block;width:min(200px,46vw);height:auto;margin:0 auto 4px;order:-1}
-  .rcall.live .rc-hs{transform-origin:100px 40px;animation:rcRing 1.7s linear infinite}
-  .rcall.live .rc-lamp{fill:#ff3a2a;animation:rcLamp .85s steps(1) infinite}
-  html.calm .rcall *{animation:none}
-  @keyframes rcRing{0%,46%,100%{transform:none}4%,12%,20%,28%,36%{transform:rotate(-2.4deg) translateY(-2px)}8%,16%,24%,32%,40%{transform:rotate(2.4deg)}}
-  @keyframes rcLamp{50%{fill:#5a1512}}
-  @media (min-width:720px){.rcall{grid-template-columns:minmax(0,1fr) 230px;align-items:center}.rcall svg{order:0;width:220px}}
   /* waitlisted: the reply button on the status card */
   .status .status-act{display:inline-flex;margin:14px 0 4px}
   /* rejected / withdrawn: a closed file. Only the status card and the filed application stay. */
   body.file-closed .mod[data-key="pay"],body.file-closed .mod[data-key="req"],body.file-closed .mod[data-key="ga"],body.file-closed .mod[data-key="room"],
-  body.file-closed #refCard,body.file-closed .facts li.fact-pay,body.file-closed .duestrip,body.file-closed .rcall{display:none}
+  body.file-closed #refCard,body.file-closed .facts li.fact-pay{display:none}
   body.file-closed .mods:not(.with-admin){grid-template-columns:minmax(0,520px)}
   body.file-closed .substat-row:has(#sig-payment),body.file-closed .substat-row:has(#sig-requirements),body.file-closed .substat-row:has(#sig-confirmed){display:none}
   body.file-closed .path{grid-template-columns:repeat(2,1fr)}
@@ -340,41 +310,7 @@
   .cf-photo figcaption{margin-top:4px;font:400 .58rem/1.2 var(--type);letter-spacing:.08em;text-transform:uppercase;color:#4a4436;text-align:center}
   @media (max-width:480px){ .cf-photo{width:88px;margin-left:10px} body.results #statusCard{padding:18px 16px 16px} }
   /* the core team's ?viewas= preview */
-  /* the accepted dossier: briefing, next moves, batch (results phase, ACCEPTED / CONFIRMED) */
-  .dossier{display:grid;grid-template-columns:1fr;gap:16px;margin:24px 0 0}
-  @media (min-width:760px){.dossier{grid-template-columns:repeat(2,minmax(0,1fr))}.dz-list{grid-row:span 2}}
-  @media (min-width:1000px){.dossier{grid-template-columns:1fr 1.35fr 1fr}.dz-list{grid-row:auto}}
-  .dossier .card{min-width:0}
   .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-  .dz-k{margin:14px 0 0;font:700 .7rem/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-  .dz-days{margin:2px 0 12px;font-family:var(--display);font-size:clamp(2.6rem,7vw,3.6rem);line-height:.95;color:var(--glow);text-transform:uppercase}
-  .dz-days small{font-size:.4em;color:var(--text);margin-left:.25em;letter-spacing:.06em}
-  .dz-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:.92rem}
-  .dz-facts dt{font:700 .68rem/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .dz-facts dd{margin:0;overflow-wrap:anywhere}
-  .dz-lead{margin:12px 0 10px;color:var(--muted);font-size:.9rem}
-  .dz-moves{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-  .dz-moves li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:6px 10px;padding:9px 4px;border-bottom:1px dashed var(--line)}
-  .dz-moves li:last-child{border-bottom:0}
-  .dz-moves .mk{width:18px;height:18px;border:2px solid var(--muted);display:grid;place-items:center;font:700 .75rem/1 var(--mono)}
-  .dz-moves li.is-done .mk{background:var(--glow);border-color:var(--glow);color:#000}
-  .dz-moves li.is-now .mk{border-color:var(--danger);animation:dzBlink 1.2s steps(2) infinite}
-  .dz-moves li.is-later{opacity:.62}
-  @keyframes dzBlink{50%{border-color:transparent}}
-  .dz-moves .t{min-width:0;overflow-wrap:anywhere}
-  .dz-moves a.t{color:var(--text);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
-  .dz-moves a.t:hover,.dz-moves a.t:focus-visible{text-decoration-color:var(--glow)}
-  .dz-moves .tag{font:700 .64rem/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right}
-  .dz-moves li.is-done .tag{color:var(--text)}
-  .dz-moves li.is-now .tag{color:var(--danger)}
-  .dz-big{margin:14px 0 14px;font-family:var(--display);font-size:clamp(2.4rem,6vw,3.2rem);line-height:.95;color:var(--text)}
-  .dz-bar{margin:0 0 12px}
-  .dz-bar p{display:flex;justify-content:space-between;gap:8px;margin:0 0 5px;font:700 .68rem/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .dz-bar p b{color:var(--text)}
-  .dz-bar i{display:block;height:10px;background:#060606;border:1.5px solid var(--line)}
-  .dz-bar i span{display:block;height:100%;width:0;background:var(--glow);transition:width .9s ease-out}
-  .dz-note{margin:6px 0 0;font:400 .82rem/1.4 var(--mono);color:var(--muted)}
-  @media (prefers-reduced-motion:reduce){.dz-moves li.is-now .mk{animation:none}.dz-bar i span{transition:none}}
   /* the core team's VIEW AS panel (Home, bottom left above the sound chip) */
   .viewas{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:65;
     width:min(300px,calc(100vw - 24px));background:#0b0b0b;border:2px solid var(--danger);box-shadow:5px 5px 0 #000;font-family:var(--mono)}
@@ -808,12 +744,12 @@
     body.panic-tier-3 .reye,body.panic-tier-4 .reye,body.panic-tier-5 .reye{filter:sepia(1) hue-rotate(-50deg) saturate(4) brightness(.92)}
   }
 
-  /* ================= the participants' pass (Dec 2026): camp camera, evidence bags, tally, headcount, tape deck, tap sizes ================= */
+  /* ================= the participants' pass (Dec 2026): evidence bags, tape deck, tap sizes ================= */
   /* text floor: nothing people read is under 12px */
-  .substat-tag,.status::before,.track span,.cnote-k,.cf-finding b,.clock-next .cn-tag,.dz-k,.dz-facts dt,.dz-moves .tag,.dz-bar p,.duestrip .ds-k,.duestrip .ds-go,.rec,.who,.mod .why,.hint{font-size:.76rem}
+  .substat-tag,.status::before,.track span,.cnote-k,.cf-finding b,.clock-next .cn-tag,.rec,.who,.mod .why,.hint{font-size:.76rem}
   .clock-next .cn-date{font-size:.78rem}.cf-photo figcaption{font-size:.62rem}
   .substat-row{font-size:.86rem;min-height:40px}.substat-tag{opacity:1}
-  footer,.rcall .rc-s{font-size:.8rem}
+  footer{font-size:.8rem}
 
   /* taps: 44px and up, everywhere */
   .top .lights,.top .report-btn,.top .acct,.top .admin-chip,.logo{min-height:44px}
@@ -823,51 +759,9 @@
   #contact .ct-row a{display:inline-flex;align-items:center;min-height:44px}
   .mono.rank,#statusRank,.hub-head .eyebrow,footer span{font-size:.76rem}
   .sih-x{min-width:44px;min-height:44px}
-  .mod .go .btn,.status .status-act,.status .next-act,.replay-tape{min-height:52px;font-size:1.35rem}
-  .status .next-act{display:flex;justify-content:center;margin:16px 0 6px;text-align:center;line-height:1.1}
-  .status .next-act[hidden],.status .status-act[hidden]{display:none}
-  .dz-moves a.t{display:flex;flex-wrap:wrap;align-items:center;min-height:44px}
-  .dz-moves li{padding:3px 4px;min-height:48px}
+  .mod .go .btn,.status .status-act,.replay-tape{min-height:52px;font-size:1.35rem}
+  .status .status-act[hidden]{display:none}
   .file summary{min-height:60px}
-
-  /* CAM 05: the camp at night */
-  .campfeed{margin:0;padding:4px;background:var(--win);box-shadow:var(--bevel-out),6px 6px 0 #000;min-width:0}
-  .campfeed[hidden]{display:none}
-  .cf-scr{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0a0a0a;box-shadow:var(--bevel-dark-in)}
-  .cf-stage{position:absolute;top:0;bottom:0;left:50%;aspect-ratio:16/9;translate:-50% 0}   /* the drawing and the detection box share this frame, however it's cropped */
-  .cf-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .cf-scr::before{content:"";position:absolute;inset:-30px;z-index:1;opacity:.2;pointer-events:none;animation:grain .4s steps(3) infinite;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-  .cf-scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 48%,rgba(0,0,0,.62) 100%)}
-  .cf-lbl,.cf-scr time{position:absolute;z-index:2;font:400 1.05rem/1 var(--os);letter-spacing:.05em;color:#fff;text-shadow:0 0 4px #000,1px 1px 0 #000}
-  .cf-lbl{left:10px;top:9px}.cf-scr time{right:10px;bottom:9px;font-variant-numeric:tabular-nums}
-  .cf-lbl i{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--danger);animation:rec 1.2s steps(1) infinite}
-  .cf-fog{animation:cfFog 26s ease-in-out infinite alternate}.cf-fog.b{animation-duration:37s;animation-direction:alternate-reverse}
-  @keyframes cfFog{from{transform:translateX(-70px)}to{transform:translateX(70px)}}
-  .cf-lamp{animation:lamp 11s steps(1) infinite}
-  .cf-win,.cf-glow{animation:cfWin 19s steps(1) infinite}
-  @keyframes cfWin{0%,71%,76%,100%{opacity:1}72%,75%{opacity:.12}}
-  .cf-who{transition:opacity .12s linear}
-  .cf-cam{transform-origin:45% 74%;transition:transform 1.1s cubic-bezier(.16,1,.3,1)}
-  .campfeed.gone .cf-who{opacity:0}
-  .campfeed.look .cf-cam{transform:scale(1.55)}
-  .campfeed.look .cf-stage svg{animation:cfFlare 1.1s ease-out 1}   /* one slow lift in brightness, never a strobe */
-  @keyframes cfFlare{0%{filter:brightness(1)}22%{filter:brightness(2.1) contrast(.9)}100%{filter:brightness(1)}}
-  .cf-box{position:absolute;z-index:2;translate:-50% -50%;transition:opacity .2s;
-    --c:linear-gradient(var(--danger),var(--danger));background:var(--c) 0 0/9px 1.5px,var(--c) 0 0/1.5px 9px,var(--c) 100% 0/9px 1.5px,var(--c) 100% 0/1.5px 9px,var(--c) 0 100%/9px 1.5px,var(--c) 0 100%/1.5px 9px,var(--c) 100% 100%/9px 1.5px,var(--c) 100% 100%/1.5px 9px;background-repeat:no-repeat}
-  .cf-box b{position:absolute;left:0;bottom:calc(100% + 4px);width:max-content;font:400 1rem/1 var(--os);letter-spacing:.05em;color:#ff5a5a;text-shadow:0 0 3px #000,1px 1px 0 #000}
-  .campfeed.gone .cf-box{background:none}
-  .campfeed figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px 6px 6px 10px}
-  .campfeed figcaption p{flex:1 1 9em;margin:0;min-width:0;font:400 1.2rem/1.15 var(--os);letter-spacing:.02em;color:#000}
-  .campfeed .btn{min-height:44px;font-size:1.2rem;box-shadow:var(--bevel-out)}
-  body.camper .hero > div:first-child{display:flex;flex-direction:column}
-  body.camper .hero .campfeed{order:5;margin-top:40px}
-  @media (min-width:861px){
-    body.camper .hero > div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:34px;align-content:start}
-    body.camper .hero > div:first-child > *{grid-column:1/-1}
-    body.camper .hero > div:first-child > h1{grid-column:1}
-    body.camper .hero > div:first-child > .campfeed{grid-column:2;order:0;margin:0;align-self:center;rotate:1.2deg}
-  }
 
   /* step cards: the evidence bag on the left, what it is on the right. Locked = still sealed, and no dead button. */
   .mod{display:grid;grid-template-columns:92px minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;gap:0 16px;align-items:start}
@@ -900,24 +794,6 @@
   .mod.is-locked .seal,.mod.is-stopped .seal{display:block}
   .mod.is-locked .ev svg,.mod.is-stopped .ev svg{filter:brightness(.52) drop-shadow(3px 4px 0 #000)}
 
-  /* the nights left, scratched into the wall */
-  .dz-tally{display:flex;flex-wrap:wrap;gap:8px 12px;margin:0 0 16px}
-  .dz-tally:empty{display:none}
-  .dz-tally svg{width:34px;height:27px;overflow:visible}
-  .dz-tally path{fill:none;stroke:#c9c9c9;stroke-width:1.9;stroke-linecap:round}
-  /* the headcount: one figure each, and one of them is you */
-  .dz-crowd{display:grid;grid-template-columns:repeat(auto-fill,minmax(15px,1fr));gap:5px 3px;margin:0 0 18px}
-  .dz-crowd:empty{display:none}
-  .dz-crowd i{height:24px;translate:0 var(--h,0);background:#6a6a6a;-webkit-mask:var(--who) center/contain no-repeat;mask:var(--who) center/contain no-repeat;
-    --who:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 26'><circle cx='8' cy='5' r='4.4'/><path d='M1.500 26V16c0-4 2.500-5.500 6.500-5.500s6.500 1.500 6.500 5.500v10Z'/></svg>")}
-  .dz-crowd i.you{background:var(--glow);animation:dzYou 3.6s steps(1) infinite}
-  @keyframes dzYou{0%,88%,94%,100%{opacity:1}89%,93%{opacity:.25}}
-
-  /* somebody leans on the other side of the glass when you stop moving */
-  .palm{position:fixed;z-index:2;right:3%;bottom:20%;width:min(190px,34vw);opacity:0;pointer-events:none;rotate:9deg;filter:blur(2.5px);mix-blend-mode:screen;transition:opacity .5s ease-out}
-  body.still.camper .palm{opacity:.13;transition:opacity 3.5s ease-in 1.5s}
-  html.calm .palm{display:none}
-
   /* the tape deck */
   .sound-chip{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:5px 13px 5px 7px;font:400 1.15rem/1 var(--os);letter-spacing:.04em;text-transform:none}
   .sound-chip[aria-pressed="false"]{color:#3d3d3d}
@@ -925,8 +801,8 @@
   .sound-chip .reel{animation:cfReel 2.6s linear infinite paused}
   .sound-chip.rolling .reel{animation-play-state:running}
   @keyframes cfReel{to{transform:rotate(360deg)}}
-  html.calm .cf-scr::before,html.calm .cf-scr *,html.calm .reel,html.calm .dz-crowd i{animation:none!important}
-  @media (prefers-reduced-motion:reduce){.cf-scr::before,.cf-scr *,.sound-chip .reel,.dz-crowd i{animation:none!important}.cf-cam,.palm{transition:none}.palm{display:none}}
+  html.calm .reel{animation:none!important}
+  @media (prefers-reduced-motion:reduce){.sound-chip .reel{animation:none!important}}
 
   @media (max-width:560px){
     /* the taskbar: four buttons in an even two by two */
@@ -939,13 +815,7 @@
     .mod{gap:0 14px;padding:16px;--py:16px;--px:16px}
     .mod h3{font-size:1.6rem;padding-top:8px}
     .mod.is-done .fix{display:none}
-    .mod .go .btn,.status .next-act,.status .status-act,.replay-tape,footer .report-btn{width:100%;justify-content:center;min-height:54px}
-    .campfeed .btn{flex:1 0 auto;justify-content:center;min-height:48px}
-    .cf-scr{aspect-ratio:4/3}
-    .dz-moves li{grid-template-columns:22px minmax(0,1fr);padding:9px 2px}
-    .dz-moves .tag{grid-column:2;text-align:left;margin-top:-2px}
-    .dz-moves a.t{margin-top:-4px;line-height:1.3}
-    .dz-moves a.t + .tag{margin-top:0}
+    .mod .go .btn,.status .status-act,.replay-tape,footer .report-btn{width:100%;justify-content:center;min-height:54px}
     /* a locked file is short: a small bag, and its one line of news */
     .mod.is-locked,.mod.is-stopped{grid-template-columns:66px minmax(0,1fr)}
     .mod.is-locked .ev,.mod.is-stopped .ev{width:66px}
@@ -954,13 +824,200 @@
     .mod.is-locked .fix,.mod.is-stopped .fix{padding-top:8px;font-size:.92rem}
     .mod.is-locked .go,.mod.is-stopped .go{padding-top:12px}
     .ev .seal{font-size:.9rem;letter-spacing:.08em}
-    .rcall .rc-go .btn{width:100%;justify-content:center;min-height:54px}
     #contact .ct-row{padding:4px 0}
     /* just the cassette on a phone, so it never sits on a button's words; off = a red bar across it */
     .sound-chip{min-height:46px;padding:5px 7px;position:fixed}
     .sound-chip #soundLbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
     .sound-chip[aria-pressed="false"]::after{content:"";position:absolute;left:8px;right:8px;top:calc(50% - 2px);height:4px;background:var(--danger);rotate:-28deg}
   }
+
+  /* ================= the night watch: Home for accepted people =================
+     The page is the camp at night and scrolling walks you in: the gate (#nwGate), five lamps (#nwPath), a dark room with the
+     Room Call phone (#nwRoom) and the cabin (#nwCabin). The camera picture is one fixed canvas (NightWorld, Night in the
+     script). Paper, ink and red only: yellow is kept for one thing, the light that is theirs. */
+  .nw[hidden],.nw-menu[hidden]{display:none}
+  body.camper{background:#060607}
+  body.camper .hero,body.camper .wall,body.camper .feeds,body.camper .ticker,body.camper #hub,body.camper .dark,body.camper .watcher{display:none}
+  body.camper .wrap{position:relative;z-index:3}
+  body.camper::before{opacity:.45}   /* the page's scanlines would beat against the halftone dots */
+  .nw{position:relative;z-index:1;isolation:isolate;color:#e9e6dc;--ink:#060607;--pap:#e6e1d1;--halo:0 0 2px #060607,0 0 5px #060607,0 0 9px #060607,0 0 16px #060607,0 0 26px #060607}
+  .nw p{max-width:none}
+  .campfeed{position:fixed;inset:0;z-index:-1;margin:0;overflow:hidden;background:var(--ink)}
+  .campfeed canvas{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;image-rendering:pixelated}
+  /* the detection box around whoever is on the camera. Tapping it = "Look closer". */
+  .cf-box{position:absolute;left:0;top:0;padding:0;border:0;color:#ff6a6a;cursor:pointer;transition:opacity .3s;-webkit-tap-highlight-color:transparent;
+    --c:linear-gradient(var(--danger),var(--danger));background:var(--c) 0 0/11px 2px,var(--c) 0 0/2px 11px,var(--c) 100% 0/11px 2px,var(--c) 100% 0/2px 11px,var(--c) 0 100%/11px 2px,var(--c) 0 100%/2px 11px,var(--c) 100% 100%/11px 2px,var(--c) 100% 100%/2px 11px;background-repeat:no-repeat}
+  .cf-box b{position:absolute;left:0;bottom:calc(100% + 5px);max-width:46vw;padding:2px 6px 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#060607;font:400 1.05rem/1.1 var(--os);letter-spacing:.05em}
+  .cf-box.off{opacity:0;pointer-events:none;visibility:hidden}
+  .cf-box.none{background:none}
+  .cf-box:focus-visible{outline:2px dashed #fff;outline-offset:4px}
+  /* one line from the camera, now and then */
+  .nw-cap{position:fixed;z-index:5;left:50%;top:calc(14px + env(safe-area-inset-top,0px));width:max-content;max-width:min(34em,calc(100vw - 32px))!important;margin:0;padding:8px 13px 7px;translate:-50% 0;
+    background:#060607;color:var(--pap);box-shadow:0 0 0 1px #55534d;font:400 1.2rem/1.2 var(--os);letter-spacing:.02em;text-align:center;text-wrap:balance;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;pointer-events:none}
+  .nw-cap.on{opacity:1;visibility:visible;transition:opacity .2s}
+  .nw .btn{min-height:54px;justify-content:center;padding:.5em 1.3em;background:var(--pap);color:#111;border:0;font-size:1.5rem;text-align:center;line-height:1.05;
+    box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -3px -3px #9d988a,inset 3px 3px #fbf8ee,0 0 0 3px #060607}
+  @media (hover:hover){.nw .btn:hover{filter:brightness(1.08);box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -3px -3px #9d988a,inset 3px 3px #fbf8ee,0 0 0 3px #060607}}
+  .nw .btn:active{transform:translate(2px,2px);box-shadow:inset 1px 1px #000,inset -1px -1px #fff,inset 3px 3px #9d988a,0 0 0 3px #060607}
+  .nw .btn:focus-visible{outline:3px solid #fff;outline-offset:5px}
+  .nw .btn[aria-disabled="true"]{background:#8f8b80;color:#111;text-shadow:none}
+
+  /* 1. the gate: who, how long, one thing to do */
+  .nw-gate{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:max(500px,calc(100vh - var(--nw-top,76px)));min-height:max(500px,calc(100svh - var(--nw-top,76px)));
+    padding:16px max(20px,5vw) calc(104px + env(safe-area-inset-bottom,0px));pointer-events:none;--big:clamp(3.2rem,min(22vw,15vh),8.6rem)}
+  .nw-gate a,.nw-gate button{pointer-events:auto}
+  .cf-lbl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;margin:0;font:400 1.1rem/1.15 var(--os);letter-spacing:.05em;color:#fff;text-shadow:0 0 4px #000,1px 1px 0 #000}
+  .cf-lbl i{width:10px;height:10px;border-radius:50%;background:var(--danger);animation:rec 1.2s steps(1) infinite}
+  .cf-lbl time{font-variant-numeric:tabular-nums}
+  .nw h1{margin:18px 0 0;font:400 clamp(1.5rem,7vw,2.5rem)/1.05 var(--type);letter-spacing:0;text-transform:none;color:#fff;overflow-wrap:anywhere;text-shadow:var(--halo);transform:none}
+  .nw h1 b{display:block;margin:.06em 0 .1em;font:400 var(--big)/.92 var(--display);letter-spacing:.005em;text-transform:uppercase;overflow-wrap:normal}
+  .nw h1 b.long{font-size:calc(var(--big)*.74)}
+  .nw h1 small{display:block;max-width:20em;text-wrap:balance;font-size:clamp(1.12rem,4.9vw,1.5rem);line-height:1.3}
+  .nw-do{display:grid;gap:12px;justify-items:start}
+  .nw-do .btn{width:100%;max-width:420px;min-height:60px;font-size:clamp(1.35rem,7.2vw,1.65rem)}
+  .nw-due{margin:0;max-width:26em!important;text-wrap:balance;font:400 1.05rem/1.4 var(--type);color:#fff;text-shadow:var(--halo)}
+  .nw-due.warn{padding:6px 10px;background:#a30d0d;text-shadow:none}
+  .nw-due[hidden]{display:none}
+  .nw-down{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));translate:-50% 0;margin:0;font:400 1.1rem/1 var(--os);letter-spacing:.05em;color:#fff;text-shadow:0 0 4px #000,1px 1px 0 #000;white-space:nowrap}
+  .nw-down::after{content:"";display:block;width:9px;height:9px;margin:7px auto 0;border:solid #fff;border-width:0 2px 2px 0;rotate:45deg}
+
+  /* 2. the path: five lamps. Lit = done, flickering = next, dark = locked */
+  .nw-path{max-width:1240px;margin:0 auto;padding:34vh 0 22vh}
+  .nw-h{max-width:640px;margin:0 max(20px,5vw) 11vh;text-shadow:var(--halo)}
+  .nw h2{margin:0;font:400 clamp(2.3rem,11vw,4.4rem)/.96 var(--display);text-transform:uppercase;letter-spacing:.005em;color:#fff;transform:none}
+  .nw-h p{margin:12px 0 0;font:400 1.15rem/1.5 var(--type);color:#fff}
+  .nw .cnote{max-width:520px;margin:0 max(20px,5vw) 13vh;background:var(--pap);border-left-color:var(--danger)}
+  .nw .mods{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(56px,12vh,130px);margin:0;padding:0}
+  .nw .mods .mod{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-column:auto;align-content:center;gap:0;width:100%;min-height:270px;margin:0;padding:52px max(20px,5vw) 50px var(--lamp);
+    background:none;box-shadow:none;opacity:1;transform:none;--lamp:138px}
+  .nw .mods .mod[data-key]{grid-column:1}
+  .nw .mods .mod[data-key="sheet"]{display:none}.nw .mods .mod[data-key="sheet"].show{display:grid}
+  .nw .mod > .winbar{display:none}
+  .nw .mod > canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%;image-rendering:pixelated}
+  .nw .mod > canvas.lit{opacity:0}
+  .nw .mod.lamp-on > canvas.lit{opacity:1}.nw .mod.lamp-wait > canvas.lit{opacity:.5}
+  .nw .mod.lamp-next > canvas.lit{opacity:.95;animation:nwFlick 7.3s steps(1) infinite}
+  @keyframes nwFlick{0%,100%{opacity:.95}67%{opacity:.15}72%{opacity:.85}77%{opacity:.08}82%{opacity:.6}88%{opacity:.12}93%{opacity:.95}}   /* never more than three changes a second */
+  .nw .mod > *{grid-column:1!important;grid-row:auto!important}
+  .nw .mod > canvas,.nw .mod > .ev{grid-area:auto!important}   /* placed on the whole row, not on a grid cell */
+  .nw .mod .ev{position:absolute;left:33px;bottom:52px;width:74px;margin:0;rotate:-3deg}
+  .nw .mod:nth-child(even) .ev{rotate:3deg}
+  .nw .mod.lamp-off .ev svg,.nw .mod.is-locked .ev svg{filter:brightness(.42) drop-shadow(3px 4px 0 #000)}
+  .nw .mod .ev .seal{background:var(--pap);font-size:.95rem;letter-spacing:.08em}
+  .nw .mod .row{padding:0}
+  .nw .mod .pill{padding:.1em .55em .06em;background:#060607;box-shadow:0 0 0 1px #6f6c64;color:var(--pap);font-size:1.08rem}
+  .nw .mod.lamp-next .pill{background:var(--pap);color:#111;box-shadow:none}
+  .nw .mod h3{padding:0;margin:10px 0 0;font-size:clamp(1.75rem,7.4vw,2.5rem);line-height:1;color:#fff;overflow-wrap:break-word}
+  .nw .mod.is-locked h3,.nw .mod.is-stopped h3{color:#b9b6ac}
+  .nw .mod .why{margin:9px 0 0;padding:0;border:0;min-height:0;font:400 1rem/1.45 var(--type);letter-spacing:0;color:#dcd8cc}
+  .nw .mod .why:empty{display:none}
+  .nw .mod .go{display:flex;flex-direction:column;align-items:flex-start;padding:0}
+  .nw .mod .go .why{margin:9px 0 0;padding:0;border:0;color:#dcd8cc}
+  .nw .mod.has-subs .why{display:none}
+  .nw .subs{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:9px;font:400 1rem/1.35 var(--type)}
+  .nw .subs li{position:relative;padding-left:25px}
+  .nw .subs li::before{content:"";position:absolute;left:0;top:.12em;width:12px;height:12px;border:1.5px solid #b9b6ac}
+  .nw .subs li.is-done::before{background:var(--pap);border-color:var(--pap)}
+  .nw .subs li.is-done::after{content:"";position:absolute;left:5px;top:.18em;width:4px;height:8px;border:solid #111;border-width:0 2px 2px 0;rotate:42deg}
+  .nw .subs span{display:block;color:#b9b6ac;font-size:.94rem}
+  .nw .subs li.is-now span{color:#ff8b80}
+  .nw .mod .fix{display:none;margin:12px 0 0;padding:0;font:400 1rem/1.5 var(--type);color:#dcd8cc}
+  .nw .mod.open .fix{display:block}
+  .nw .mod .go .btn{display:inline-flex;margin-top:16px;width:auto;min-height:54px;font-size:1.45rem}
+  .nw .mod .go .btn[aria-disabled="true"]{display:none}
+  .nw .mod:not(.lamp-next) .go .btn,.nw .more,.nw .replay-tape,.nw .rc-have{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;box-shadow:none;color:var(--pap);font:400 1.05rem/1.3 var(--type);letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}
+  .nw .mod:not(.lamp-next) .go .btn[aria-disabled="true"]{display:none}
+  .nw .mod.is-locked .go .btn{display:none}
+  .nw .more:focus-visible,.nw .replay-tape:focus-visible,.nw .rc-have:focus-visible,.nw .mod .go .btn:focus-visible{outline:2px solid #fff;outline-offset:4px}
+  .nw .mod.next-up{outline:0;animation:none}
+
+  /* 3. the phone, in a room with the lights off */
+  .nw-room{position:relative;isolation:isolate;display:grid;align-content:center;min-height:118vh;min-height:118svh;padding:17vh max(20px,5vw)}
+  .nw-room[hidden]{display:none}
+  .nw-room > canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%;image-rendering:pixelated}
+  .rcall{display:grid;grid-template-columns:minmax(0,1fr);gap:0;width:100%;max-width:1080px;margin:0 auto}
+  .rcall svg{display:block;width:min(250px,62vw);height:auto;margin:0 auto 44px;order:-1}
+  .rcall .rc-k{display:flex;align-items:center;gap:10px;margin:0;font:400 1.2rem/1 var(--os);letter-spacing:.06em;color:#fff}
+  .rcall .rc-k::before{content:"";width:11px;height:11px;border-radius:50%;background:#6b1a16}
+  .rcall.live .rc-k::before{background:#ff3a2a}
+  .rcall h3{margin:12px 0 0;font:400 clamp(2.1rem,9.4vw,3.7rem)/1 var(--display);text-transform:uppercase;letter-spacing:.005em;color:#fff;overflow-wrap:break-word;text-wrap:balance}
+  .rcall p.rc-t{margin:14px 0 0;max-width:34em!important;font:400 1.08rem/1.55 var(--type);color:#e9e6dc}
+  .rcall .rc-go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin-top:20px}
+  .rcall .rc-have[hidden]{display:none}
+  .rcall .rc-s{margin:14px 0 0;font:400 .95rem/1.45 var(--type);color:#e9e6dc}
+  .rcall.live .rc-hs{transform-origin:100px 40px;animation:rcRing 2.4s linear infinite}
+  .rcall.live .rc-lamp{fill:#ff3a2a;animation:rcLamp 1.2s steps(1) infinite}
+  @keyframes rcRing{0%,58%,100%{transform:none}5%,17%,29%,41%,53%{transform:rotate(-2.2deg) translateY(-2px)}11%,23%,35%,47%{transform:rotate(2.2deg)}}
+  @keyframes rcLamp{50%{fill:#5a1512}}
+
+  /* 4. the cabin */
+  .nw-cabin{padding:26vh max(20px,5vw) 0}
+  .dossier{position:relative;max-width:560px;margin:0 auto;padding:30px 24px 28px;background:var(--pap);color:#1b1b1b;rotate:-.7deg;box-shadow:0 0 0 1px #060607,9px 10px 0 #060607;
+    background-image:radial-gradient(circle,rgba(27,27,27,.16) 0 .8px,transparent 1.2px);background-size:5px 5px}
+  .dossier::before{content:"";position:absolute;left:50%;top:-13px;width:92px;height:26px;margin-left:-46px;background:#c9c4b3;rotate:1.6deg;box-shadow:0 1px 0 rgba(0,0,0,.4)}
+  .dossier h3{margin:0;font:400 1.9rem/1 var(--display);text-transform:uppercase;color:#1b1b1b}
+  .dz-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 16px;margin:18px 0 0;font:400 1.05rem/1.4 var(--type)}
+  .dz-facts dt{color:#2c2922}.dz-facts dd{margin:0;overflow-wrap:anywhere}
+  .dz-tally{display:flex;flex-wrap:wrap;gap:8px 13px;margin:22px 0 0;padding-top:20px;border-top:1px dashed #6f6a5c}
+  .dz-tally:empty{display:none}
+  .dz-tally svg{width:34px;height:27px;overflow:visible}
+  .dz-tally path{fill:none;stroke:#1b1b1b;stroke-width:2;stroke-linecap:round}
+  .dz-note{margin:12px 0 0;font:400 1rem/1.5 var(--type);color:#2c2922}
+  .dz-note:empty{display:none}
+  .nw-last{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:100vh;min-height:100svh;margin-top:30vh;padding:8vh 0 calc(98px + env(safe-area-inset-bottom,0px));text-align:center}
+  .nw-last p{margin:12px auto 0;max-width:27em!important;font:400 1.15rem/1.5 var(--type);color:#fff;text-shadow:var(--halo);text-wrap:balance}
+  .nw-last h2{text-shadow:var(--halo)}
+  .nw-last .nw-end{display:grid;justify-items:center;width:100%}
+  body.camper footer{margin-top:0;background:#060607;padding:22px 18px}
+
+  /* somebody leans on the other side of the glass when you stop moving */
+  .palm{position:fixed;z-index:2;right:3%;bottom:20%;width:min(190px,34vw);opacity:0;pointer-events:none;rotate:9deg;filter:blur(2.5px);mix-blend-mode:screen;transition:opacity .5s ease-out}
+  body.still.camper .palm{opacity:.13;transition:opacity 3.5s ease-in 1.5s}
+  html.calm .palm{display:none}
+
+  @media (max-width:900px),(max-height:480px){
+    /* the taskbar is one row: the logo and a Menu button that opens the rest */
+    body.camper .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px}
+    .nw-menu{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:78px;padding:.2em .9em;background:var(--win);color:#000;border:0;box-shadow:var(--bevel-out);font:400 1.2rem/1 var(--os);letter-spacing:.04em;cursor:pointer}
+    .nw-menu[aria-expanded="true"]{box-shadow:var(--bevel-in)}
+    .nw-menu:focus-visible{outline:2px dotted #000;outline-offset:-5px}
+    body.camper .top .logo{justify-self:start;min-width:0}
+    body.camper .top:not(.open) .who{display:none}
+    body.camper .top.open .who{grid-column:1/-1}
+  }
+  @media (min-width:901px) and (min-height:481px){.nw-menu{display:none}}
+  /* I.R.I.S. talks beside her screen instead of over the button */
+  @media (max-width:860px){
+    body.camper .kuya:not(.placed){flex-direction:row;align-items:flex-end;gap:2px}
+    body.camper .kuya:not(.placed) .kuya-bubble{max-width:min(250px,calc(100vw - 150px));margin:0;font-size:.76rem;line-height:1.35}
+    body.camper .kuya:not(.placed) .kuya-bubble b{display:none}
+    body.camper .kuya:not(.placed) .kuya-line{padding:6px 9px 0}
+    body.camper .kuya:not(.placed) .kuya-hide{min-height:0;padding:3px 9px 6px;font-size:.7rem;color:#a5a5a5}
+    body.camper:has(.kuya:not(.placed) .kuya-bubble:not([hidden])) .nw-down{opacity:0}
+  }
+  @media (min-width:861px){
+    .nw-gate{justify-content:center;gap:34px;padding-bottom:92px;--big:clamp(4rem,min(11vw,21vh),11rem)}
+    .nw h1{font-size:clamp(1.8rem,2.9vw,2.9rem)}
+    .nw h1 small{font-size:clamp(1.25rem,1.7vw,1.6rem)}
+    .nw .mods .mod{width:min(640px,54vw);min-height:330px;padding:62px 54px 60px 212px}
+    .nw .mods .mod:nth-child(even){margin-left:auto}
+    .nw .mod .ev{left:70px;bottom:62px;width:98px}
+    .nw .mod h3{font-size:2.5rem}
+    .nw .mods{gap:clamp(40px,9vh,110px)}
+    .rcall{grid-template-columns:minmax(0,1fr) auto;gap:0 7vw;align-items:end}
+    .rcall svg{order:0;width:330px;margin:0}
+    .nw-cap{font-size:1.3rem}
+  }
+  @media (max-height:480px) and (min-width:560px){   /* a phone on its side */
+    body.camper .top{margin-top:6px;margin-bottom:0;rotate:0deg}
+    .nw-gate{flex-direction:row;align-items:flex-start;justify-content:space-between;min-height:calc(100vh - var(--nw-top,64px));min-height:max(250px,calc(100svh - var(--nw-top,64px)));padding:12px max(20px,4vw) 84px;--big:clamp(2.8rem,21vh,5rem)}
+    .nw h1{margin-top:10px;font-size:1.3rem}.nw h1 small{font-size:1.05rem}
+    .nw-do{flex:0 1 310px;padding-top:4px}.nw-do .btn{font-size:1.45rem;min-height:54px}.nw-down{display:none}
+    body.camper .sound-chip span:not(.sr-only){display:none}
+    .nw .mods{gap:40vh}
+  }
+  html.calm .nw *{animation:none!important}
+  @media (prefers-reduced-motion:reduce){.nw *{animation:none!important;transition:none!important}.palm{display:none}}
 </style>
 </head>
 <body data-base="<?= baseUrl ?>" data-ref="<?= ref ?>" data-reveal="<?= revealAsked ? '1' : '' ?>" data-reveal-as="<?= revealAs ?>" data-viewas="<?= typeof viewAs === 'undefined' ? '' : viewAs ?>" data-loader-wait>
@@ -1003,7 +1060,8 @@
 <div class="wrap">
   <header class="top">
     <a class="logo" href="<?= baseUrl ?>" target="_top"><?= BRAND.logoText ?><span><?= BRAND.logoAccent ?></span></a>
-    <div class="who"><span id="who"><?= BRAND.hub.checking ?></span>
+    <button type="button" class="nw-menu" id="nwMenu" aria-expanded="false" aria-controls="topWho" hidden><?= BRAND.nightWatch.menu ?></button>
+    <div class="who" id="topWho"><span id="who"><?= BRAND.hub.checking ?></span>
       <a class="admin-chip" id="adminChip" target="_blank" rel="noopener"><?= BRAND.buttons.admin ?></a>
       <a class="acct" id="acctBtn" target="_top" hidden></a>
       <button type="button" class="lights" data-lights data-on="<?= BRAND.horror.lightsOn ?>" data-off="<?= BRAND.horror.lightsOff ?>" aria-pressed="false"><?= BRAND.horror.lightsOn ?></button></div>
@@ -1025,37 +1083,6 @@
     <div>
       <p class="rec" aria-hidden="true"><span class="dot">REC</span><span>CAM 01</span><time id="recClock">--:--:--</time><span class="seen" id="seen"></span></p>
       <h1 class="rgb"><span class="kicker<?= BRAND.effects.shiver ? ' shiver' : '' ?>"><?= BRAND.hero.kicker ?></span><? var hl = String(BRAND.hero.headline).split(/ (?=\S+$)/); ?><span class="line"><?= hl[0] ?></span><? if (hl[1]) { ?><span class="line big" style="--n:<?= hl[0].length / hl[1].length ?>"><?= hl[1] ?></span><? } ?></h1>
-      <!-- CAM 05: the camp, right now. Accepted people only (renderCampFeed). The figure is nearer the fewer nights are left. -->
-      <figure class="campfeed" id="campFeed" hidden>
-        <div class="cf-scr">
-          <div class="cf-stage">
-          <svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <defs><linearGradient id="cfSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141414"/><stop offset=".62" stop-color="#4a4a4a"/></linearGradient>
-              <radialGradient id="cfMoon"><stop offset="0" stop-color="#e8e8e8"/><stop offset=".22" stop-color="#d2d2d2"/><stop offset=".26" stop-color="#8d8d8d" stop-opacity=".5"/><stop offset="1" stop-color="#8d8d8d" stop-opacity="0"/></radialGradient>
-              <radialGradient id="cfGlow"><stop offset="0" stop-color="#ffff44" stop-opacity=".5"/><stop offset="1" stop-color="#ffff44" stop-opacity="0"/></radialGradient>
-              <radialGradient id="cfMist"><stop offset="0" stop-color="#9a9a9a" stop-opacity=".75"/><stop offset="1" stop-color="#9a9a9a" stop-opacity="0"/></radialGradient>
-              <linearGradient id="cfFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bbb" stop-opacity="0"/><stop offset=".5" stop-color="#bbb" stop-opacity=".3"/><stop offset="1" stop-color="#bbb" stop-opacity="0"/></linearGradient></defs>
-            <g class="cf-cam">
-              <rect width="480" height="270" fill="url(#cfSky)"/><circle cx="118" cy="52" r="62" fill="url(#cfMoon)"/>
-              <path d="M0 150C70 104 128 112 188 134S300 84 372 108s84 30 108 26v136H0Z" fill="#2c2c2c"/>
-              <path d="M0 270L0 166q19 -19 39 2q23 -19 46 3q12 -14 24 3q20 -21 39 -2q17 -11 35 0q19 -8 37 -2q15 -21 30 2q14 -19 28 -2q19 -9 38 -3q22 -11 45 -2q24 -21 47 -1q23 -16 47 1q14 -22 29 1L520 270Z" fill="#1b1b1b"/>
-              <path d="M286 206C250 222 190 238 150 270h176c-6-26-14-46-8-64Z" fill="#474747"/>
-              <g><path d="M262 206v-44l66-34 66 34v44Z" fill="#0f0f0f"/><path d="M250 166l78-44 78 44-6 5-72-40-72 40Z" fill="#060606"/><path d="M262 178h132M262 190h132" stroke="#1e1e1e" fill="none"/>
-                <path class="cf-door" d="M288 206v-30h16v30Z" fill="#000"/><path d="M322 174h14v14h-14zM344 174h14v14h-14z" fill="#050505" stroke="#2c2c2c"/>
-                <circle class="cf-glow" cx="373" cy="181" r="34" fill="url(#cfGlow)"/><path class="cf-win" d="M366 174h14v14h-14z" fill="#ffff44"/><path d="M373 174v14M366 181h14" stroke="#111" stroke-width="1.2"/></g>
-              <g class="cf-lamp"><path d="M226 214v-58h12" stroke="#0a0a0a" stroke-width="2.6" fill="none"/><path d="M234 157h9l24 57h-52Z" fill="#d8d8d8" opacity=".13"/><path d="M233 155h11v3h-11z" fill="#ddd"/></g>
-              <ellipse cx="196" cy="188" rx="92" ry="34" fill="url(#cfMist)"/>
-              <g class="cf-who" id="cfWho"><path d="M0 -46c3.4 0 5.4 2.6 5.2 6.2-.1 2.8-1.2 4.8-2.6 5.8l.2 2.4c3.6.8 6 2.4 6.6 6.4l1.6 25.4-2.4 1-2.6-17.6-1 15.4L4.2 26l-3.4 0L0 3l-.9 23-3.4 0L-5 -1.2l-1-15.4L-8.6 1l-2.4-1 1.6-25.4c.6-4 3-5.6 6.6-6.4l.2-2.4c-1.4-1-2.5-3-2.6-5.8C-5.4-43.4-3.4-46 0-46Z" fill="#020202"/></g>
-              <rect class="cf-fog" x="-120" y="172" width="760" height="54" fill="url(#cfFog)"/><rect class="cf-fog b" x="-120" y="196" width="760" height="62" fill="url(#cfFog)"/>
-              <g stroke="#040404" fill="none" stroke-linecap="round"><path d="M38 270Q42 187.5 58 120" stroke-width="4.6"/><path d="M58.0 120.0Q28.0 108.8 3.4 138.1Q29.1 119.2 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q31.0 92.2 8.9 124.4Q32.1 102.6 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q45.8 80.9 35.7 115.0Q46.9 91.2 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q56.4 67.4 55.1 103.9Q57.5 77.7 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q73.6 81.2 86.3 115.3Q74.7 91.6 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q86.2 100.2 109.2 131.0Q87.3 110.5 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q87.5 112.4 111.7 141.1Q88.7 122.8 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q83.0 124.3 103.5 150.9Q84.2 134.7 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M58.0 120.0Q27.0 96.6 1.6 128.1Q28.1 107.0 58.0 120.0" fill="#040404" stroke-width="1.3"/><path d="M84 270Q81.2 212.8 70 166" stroke-width="3.44"/><path d="M70.0 166.0Q48.8 156.2 31.4 178.3Q49.7 163.9 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q47.6 145.8 29.3 169.8Q48.5 153.5 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q56.6 135.7 45.7 161.4Q57.5 143.5 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q73.2 133.8 75.9 159.9Q74.1 141.6 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q84.4 135.5 96.2 161.3Q85.3 143.3 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q88.5 145.2 103.6 169.2Q89.3 152.9 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q91.9 159.4 109.8 181.0Q92.8 167.1 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q88.6 169.8 103.8 189.6Q89.5 177.5 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M70.0 166.0Q51.0 153.3 35.4 176.0Q51.8 161.1 70.0 166.0" fill="#040404" stroke-width="0.9"/><path d="M446 270Q442 176.5 426 100" stroke-width="5"/><path d="M426.0 100.0Q391.8 89.2 363.8 120.8Q393.0 100.5 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q395.0 64.7 369.7 100.6Q396.3 76.0 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q409.6 57.1 396.2 94.2Q410.8 68.3 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q430.3 45.5 433.8 84.7Q431.5 56.7 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q445.7 53.3 461.8 91.1Q446.9 64.5 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q457.6 70.8 483.4 105.6Q458.8 82.0 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q455.3 84.7 479.2 117.1Q456.5 95.9 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q454.4 108.2 477.6 136.5Q455.6 119.4 426.0 100.0" fill="#040404" stroke-width="1.4"/><path d="M426.0 100.0Q391.9 79.1 364.0 112.5Q393.2 90.3 426.0 100.0" fill="#040404" stroke-width="1.4"/></g>
-              <path d="M0 270L0 247l6 -6 l6 6l5 -5 l5 5l6 -4 l6 5l5 -11 l5 12l7 -9 l7 9l6 -15 l6 14l7 -6 l7 6l5 -13 l5 14l4 -13 l4 12l7 -7 l7 7l3 -4 l3 3l5 -10 l5 11l6 -9 l6 9l4 -14 l4 13l7 -8 l7 8l5 -5 l5 4l5 -12 l5 11l5 -8 l5 9l7 -5 l7 5l3 -13 l3 14l6 -10 l6 9l3 -7 l3 6l4 -15 l4 14l7 -12 l7 13l7 -12 l7 11l5 -8 l5 7l3 -10 l3 10l7 -11 l7 11l5 -10 l5 11l3 -4 l3 4l4 -9 l4 8l4 -5 l4 5l3 -4 l3 5l5 -4 l5 5l5 -14 l5 15l5 -8 l5 8l7 -9 l7 8l4 -11 l4 12l5 -13 l5 13l5 -11 l5 12l7 -4 l7 4l4 -5 l4 4l5 -6 l5 6l3 -14 l3 14l3 -6 l3 7l4 -12 l4 11l5 -11 l5 12l6 -14 l6 15l3 -9 l3 9l6 -6 l6 6l3 -4 l3 4l4 -10 l4 10l6 -8 l6 7l6 -7 l6 7l7 -10 l7 10l3 -7 l3 8L520 270Z" fill="#020202"/>
-            </g>
-          </svg>
-          <span class="cf-box" id="cfBox" aria-hidden="true"><b><?= BRAND.campFeed.one ?></b></span></div>
-          <b class="cf-lbl" aria-hidden="true"><i></i><?= BRAND.campFeed.cam ?></b><time data-feedtime aria-hidden="true"></time>
-        </div>
-        <figcaption><p id="cfCap" role="status"></p><button type="button" class="btn ghost" id="cfLook"><?= BRAND.campFeed.look ?></button></figcaption>
-      </figure>
       <p class="tagline"><?= released ? HR.tagline : BRAND.hero.tagline ?></p>
       <p class="lede"><?= released ? HR.blurb : BRAND.hero.lede ?></p>
       <div class="cta">
@@ -1117,7 +1144,6 @@
         <p class="big" id="statusBig"></p>
         <p class="cf-finding" id="cfFinding" hidden><b><?= BRAND.caseFile.findingLabel ?>:</b> <span></span></p>
         <p id="statusMsg"></p>
-        <a class="btn next-act" id="nextAct" target="_top" hidden></a>
         <a class="btn status-act" id="statusAct" target="_blank" rel="noopener" hidden></a>
         <p class="mono rank" id="statusRank" hidden></p>
         <div class="cnote" id="statusNote" hidden><p class="cnote-k"><?= BRAND.hub.noteLabel ?></p><p class="cnote-t" id="statusNoteText"></p></div>
@@ -1195,6 +1221,69 @@
   </div>
 </div>
 
+<? var NW = BRAND.nightWatch; ?>
+<!-- the night watch: the whole of Home for accepted people (ACCEPTED / CONFIRMED, results out). Everybody else never sees it.
+     Filled by renderCampFeed, renderSteps, renderDueStrip, renderRoomCall and renderDossier; the step cards (#mods) and the
+     core team's note (#statusNote) move in here. The camera picture and every effect is Night, in the script. -->
+<section class="nw" id="nw" aria-labelledby="nwName" hidden>
+  <div class="campfeed" id="campFeed"><canvas id="nwWorld" aria-hidden="true"></canvas><button type="button" class="cf-box off" id="cfLook" aria-label="<?= BRAND.campFeed.look ?>"><b id="cfTag" aria-hidden="true"><?= BRAND.campFeed.one ?></b></button></div>
+  <p class="nw-cap" id="cfCap" role="status"></p>
+
+  <div class="nw-gate" id="nwGate">
+    <div class="nw-say">
+      <p class="cf-lbl"><i aria-hidden="true"></i><span aria-hidden="true"><?= BRAND.campFeed.cam ?></span><time data-feedtime aria-hidden="true"></time><span id="nwFile"></span></p>
+      <h1 id="nwName"><span id="nwWho"></span> <b id="nwNights"></b> <small id="nwLine"></small></h1>
+    </div>
+    <div class="nw-do">
+      <a class="btn" id="nwGo" target="_top"></a>
+      <p class="nw-due" id="dueStrip" hidden></p>
+    </div>
+    <p class="nw-down" aria-hidden="true"><?= NW.down ?></p>
+  </div>
+
+  <div class="nw-path" id="nwPath">
+    <div class="nw-h"><h2><?= NW.path ?></h2><p id="nwLit"></p></div>
+  </div>
+
+  <!-- Room Call: accepted people with a game link (renderRoomCall; HomeApi.gs roomCall). It rings while the game is on. -->
+  <div class="nw-room" id="nwRoom" hidden>
+    <canvas aria-hidden="true"></canvas>
+    <section class="rcall" id="rcall" aria-labelledby="rcH">
+      <div>
+        <p class="rc-k"><?= BRAND.roomCall.k ?></p>
+        <h3 id="rcH"></h3>
+        <p class="rc-t" id="rcT"></p>
+        <div class="rc-go"><a class="btn" id="rcGo" target="_top" rel="noopener"></a><a class="rc-have" id="rcHave" target="_top" href="<?= baseUrl ?>?page=rooms"><?= BRAND.roomCall.have ?></a></div>
+        <p class="rc-s" id="rcS" hidden><?= BRAND.roomCall.sample ?></p>
+      </div>
+      <svg id="rcPhone" viewBox="8 8 184 138" aria-hidden="true">
+        <path d="M44 62h112l22 74c1 5-1 8-6 8H28c-5 0-7-3-6-8z" fill="#a9a598"/><path d="M44 62h112l5 17H39z" fill="#d8d4c6"/><path d="M62 82h62v52H62z" fill="#14120f"/>
+        <g fill="#e9e6dc"><path d="M66 86h16v9H66zM85 86h16v9H85zM104 86h16v9h-16zM66 98h16v9H66zM85 98h16v9H85zM104 98h16v9h-16zM66 110h16v9H66zM85 110h16v9H85zM104 110h16v9h-16zM66 122h16v9H66zM85 122h16v9H85zM104 122h16v9h-16z"/></g>
+        <rect class="rc-lamp" x="136" y="88" width="16" height="8" fill="#5a1512"/><path d="M56 50h18v14H56zM126 50h18v14h-18z" fill="#6d695e"/>
+        <g class="rc-hs"><path d="M18 58c-6-26 30-44 82-44s88 18 82 44c-1 5-5 7-10 7h-26c-6 0-9-3-9-9v-9c-22-5-52-5-74 0v9c0 6-3 9-9 9H28c-5 0-9-2-10-7z" fill="#e9e6dc"/><path d="M22 50c4-20 36-32 78-32s74 12 78 32c-10-15-40-23-78-23s-68 8-78 23z" fill="#fff"/></g>
+      </svg>
+    </section>
+  </div>
+
+  <div class="nw-cabin" id="nwCabin">
+    <div class="dossier" id="dossier">
+      <h3><?= BRAND.dossier.briefTitle ?></h3>
+      <dl class="dz-facts">
+        <dt><?= BRAND.dossier.when ?></dt><dd id="dzWhen"></dd>
+        <dt><?= BRAND.dossier.where ?></dt><dd id="dzWhere"></dd>
+        <dt><?= BRAND.dossier.stay ?></dt><dd><?= BRAND.dossier.stayV ?></dd>
+        <dt><?= BRAND.dossier.covers ?></dt><dd><?= BRAND.dossier.coversV ?></dd>
+      </dl>
+      <div class="dz-tally" id="dzTally" aria-hidden="true"></div>
+      <p class="dz-note" id="dzTallyNote"></p>
+    </div>
+    <div class="nw-last" id="nwLast">
+      <div><h2><?= NW.cabin ?></h2><p id="nwLights"></p></div>
+      <div class="nw-end" id="nwEnd"><p><?= NW.end ?></p></div>
+    </div>
+  </div>
+</section>
+
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 
 <div class="wrap">
@@ -1212,25 +1301,6 @@
       <li data-step="requirements"><?= BRAND.path.requirements ?></li>
       <li data-step="confirmed"><?= BRAND.path.confirmed ?></li>
     </ol>
-
-    <a class="duestrip" id="dueStrip" target="_top" hidden><span class="ds-k" id="dueKey">FILE 02</span><b id="dueText"></b><span class="ds-go" aria-hidden="true">Open &#8594;</span></a>
-
-    <!-- Room Call: accepted people with a game link, once results are out (renderRoomCall; HomeApi.gs roomCall) -->
-    <section class="rcall" id="rcall" aria-labelledby="rcH" hidden>
-      <div>
-        <p class="rc-k"><?= BRAND.roomCall.k ?></p>
-        <h3 id="rcH"></h3>
-        <p class="rc-t" id="rcT"></p>
-        <div class="rc-go"><a class="btn" id="rcGo" target="_top" rel="noopener"></a><a class="rc-have" id="rcHave" target="_top" href="<?= baseUrl ?>?page=rooms"><?= BRAND.roomCall.have ?></a></div>
-        <p class="rc-s" id="rcS" hidden><?= BRAND.roomCall.sample ?></p>
-      </div>
-      <svg viewBox="0 0 200 150" aria-hidden="true">
-        <path d="M44 62h112l22 74c1 5-1 8-6 8H28c-5 0-7-3-6-8z" fill="#a9a598"/><path d="M44 62h112l5 17H39z" fill="#d8d4c6"/><path d="M62 82h62v52H62z" fill="#14120f"/>
-        <g fill="#e9e6dc"><path d="M66 86h16v9H66zM85 86h16v9H85zM104 86h16v9h-16zM66 98h16v9H66zM85 98h16v9H85zM104 98h16v9h-16zM66 110h16v9H66zM85 110h16v9H85zM104 110h16v9h-16zM66 122h16v9H66zM85 122h16v9H85zM104 122h16v9h-16z"/></g>
-        <rect class="rc-lamp" x="136" y="88" width="16" height="8" fill="#5a1512"/><path d="M56 50h18v14H56zM126 50h18v14h-18z" fill="#6d695e"/>
-        <g class="rc-hs"><path d="M18 58c-6-26 30-44 82-44s88 18 82 44c-1 5-5 7-10 7h-26c-6 0-9-3-9-9v-9c-22-5-52-5-74 0v9c0 6-3 9-9 9H28c-5 0-9-2-10-7z" fill="#e9e6dc"/><path d="M22 50c4-20 36-32 78-32s74 12 78 32c-10-15-40-23-78-23s-68 8-78 23z" fill="#fff"/></g>
-      </svg>
-    </section>
 
     <ul class="mods" id="mods">
       <? // the evidence bag on each step card (drawn for this page; the PAID stamp shows once payment is verified)
@@ -1257,35 +1327,6 @@
       <? }); ?>
     </ul>
 
-    <!-- the accepted dossier (results phase, ACCEPTED / CONFIRMED): renderDossier -->
-    <div class="dossier" id="dossier" hidden>
-      <div class="card dz-brief">
-        <div class="winbar"><span><?= BRAND.dossier.briefTitle ?></span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
-        <p class="dz-k"><?= BRAND.dossier.briefK ?></p>
-        <p class="dz-days" id="dzDays">--</p>
-        <div class="dz-tally" id="dzTally" aria-hidden="true"></div>
-        <dl class="dz-facts">
-          <dt><?= BRAND.dossier.when ?></dt><dd id="dzWhen">—</dd>
-          <dt><?= BRAND.dossier.where ?></dt><dd id="dzWhere">—</dd>
-          <dt><?= BRAND.dossier.stay ?></dt><dd><?= BRAND.dossier.stayV ?></dd>
-          <dt><?= BRAND.dossier.covers ?></dt><dd><?= BRAND.dossier.coversV ?></dd>
-        </dl>
-      </div>
-      <div class="card dz-list">
-        <div class="winbar"><span><?= BRAND.dossier.listTitle ?></span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
-        <p class="dz-lead"><?= BRAND.dossier.listLead ?></p>
-        <ol class="dz-moves" id="dzMoves"></ol>
-      </div>
-      <div class="card dz-batch" id="dzBatch">
-        <div class="winbar"><span><?= BRAND.dossier.batchTitle ?></span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
-        <p class="dz-k"><?= BRAND.dossier.batchK ?></p>
-        <p class="dz-big" id="dzAcc">--</p>
-        <div class="dz-crowd" id="dzCrowd" aria-hidden="true"></div>
-        <div class="dz-bar"><p><?= BRAND.dossier.payK ?> <b id="dzPayN">--</b></p><i><span id="dzPayBar"></span></i></div>
-        <div class="dz-bar"><p><?= BRAND.dossier.reqK ?> <b id="dzReqN">--</b></p><i><span id="dzReqBar"></span></i></div>
-        <p class="dz-note"><?= BRAND.dossier.batchNote ?></p>
-      </div>
-    </div>
   </section>
 
   <!-- only for people without a file yet: hidden once they've applied -->
@@ -1424,7 +1465,7 @@
     (function loop() {
       setTimeout(() => {
         const busy = document.hidden || document.getElementById('ld').classList.contains('on') || document.documentElement.classList.contains('calm') ||
-          !!document.querySelector('.reveal-veil, .bcast-veil');   // never while a film or a broadcast card is up
+          !!document.querySelector('.reveal-veil, .bcast-veil') || Night.quiet();   // never while a film or a broadcast card is up, or over the camp gate and the cabin
         if (!busy) { (turn++ % 2 ? interrupt : whisper)(); if (window.Kuya && turn % 3 === 0) window.Kuya.say(['scared', 'You saw that too. Noted.'], 4000); }
         loop();
       }, wait());
@@ -1445,7 +1486,7 @@
     const calmOn = () => document.documentElement.classList.contains('calm');
     const busy = () => calmOn() || document.hidden || document.getElementById('ld').classList.contains('on') ||
       !!document.querySelector('dialog[open]') || $('interrupt').classList.contains('on') || !!document.querySelector('.creep-pop.on') ||
-      !!document.querySelector('.reveal-veil, .bcast-veil');   // the film's clicks happen inside its frame: don't pop up over it
+      !!document.querySelector('.reveal-veil, .bcast-veil') || Night.quiet();   // the film's clicks happen inside its frame: don't pop up over it. Nor over the camp gate and the cabin
 
     /* the alert window */
     let pop = null, popTimer = null;
@@ -1504,7 +1545,7 @@
     ];
     const gap = () => 1000 * ((C.every || [10, 22])[0] + Math.random() * ((C.every || [10, 22])[1] - (C.every || [10, 22])[0]));
     (function loop() {
-      setTimeout(() => { if (!busy()) pick(events)(); loop(); }, gap());
+      setTimeout(() => { if (!busy()) pick(events)(); loop(); }, gap() * (window.HUB ? 2.2 - 1.2 * Night.depth() : 1));   // accepted people: rare by the trees, closer together near the cabin (Night doesn't exist yet while the page loads)
     })();
 
     /* leaving the tab: the title calls you back; coming back after a while gets a note */
@@ -1894,34 +1935,54 @@
     return '';
   }
 
-  /** ACCEPTED / CONFIRMED: the thin strip above the cards. Payment due → proof received → PNF and D&U due → gone. */
-  function renderDueStrip(ctx) {
-    const a = ctx.applicant, ds = $('dueStrip'), dls = ctx.deadlines || {}, D = BRAND.dueStrip, base = document.body.dataset.base;
-    ds.hidden = true;
-    if (!ctx.resultsReleased || !a || (a.status !== 'ACCEPTED' && a.status !== 'CONFIRMED')) return;
-    let text = '', page = 'pay', tone = '';
-    // the countdown already shows the payment / PNF-D&U deadline when it has one: the strip only says what it doesn't
-    const ahead = iso => iso && new Date(iso).getTime() > Date.now();
-    if (a.payment === 'NONE') text = ahead(dls.payment) ? '' : D.payNoDate;
-    else if (a.payment === 'REJECTED') { text = dls.payment ? D.payRejected.replace('{date}', whenShort(dls.payment)) : D.payNoDate; tone = 'warn'; }
-    else if (a.payment === 'SUBMITTED' && a.requirements !== 'SUBMITTED' && a.requirements !== 'APPROVED') { text = D.paySent; page = 'reqs'; }   // proof in: requirements are open
-    else if (a.payment === 'VERIFIED' && a.requirements !== 'SUBMITTED' && a.requirements !== 'APPROVED') {
-      page = 'reqs'; text = ahead(dls.requirements) ? '' : D.reqsNoDate;
-    }
-    if (!text) return;
-    $('dueText').textContent = text;
-    $('dueKey').textContent = page === 'pay' ? 'FILE 02' : 'FILE 03';
-    ds.className = 'duestrip' + (tone ? ' ' + tone : '');
-    ds.href = base + '?page=' + page;
-    ds.hidden = false;
+  /** Accepted people: what their file still needs, in order. st: done, now (theirs to do) or later. next = the first one they can do. */
+  function campMoves(ctx) {
+    const a = ctx.applicant, I = BRAND.dossier.items, p = ctx.progress || {}, dls = ctx.deadlines || {}, due = iso => whenShort(iso);
+    const paid = a.payment === 'SUBMITTED' || a.payment === 'VERIFIED', reqIn = a.requirements === 'SUBMITTED' || a.requirements === 'APPROVED';
+    const payOpen = !!(p.payment && p.payment.unlocked), reqOpen = !!(p.requirements && p.requirements.unlocked), now = ok => ok ? 'now' : 'later';
+    const list = [
+      { k: 'pay', t: I.pay.t, page: 'pay', st: paid ? 'done' : now(payOpen), tag: a.payment === 'VERIFIED' ? I.pay.done : paid ? I.pay.wait : dls.payment ? I.pay.todo.replace('{date}', due(dls.payment)) : I.pay.todoNoDate },
+      { k: 'form', t: I.form.t, page: 'pay', st: a.formDone ? 'done' : now(payOpen), tag: a.formDone ? I.form.done : I.form.todo },
+      { k: 'ohs', t: I.ohs.t, page: 'pay', st: a.ohs ? 'done' : now(payOpen), tag: a.ohs === 'YES' ? I.ohs.yes : a.ohs === 'NO' ? I.ohs.no : I.ohs.todo },
+      { k: 'reqs', t: I.reqs.t, page: 'reqs', st: reqIn ? 'done' : now(reqOpen), tag: '' }
+    ];
+    return { list: list, next: list.find(m => m.st === 'now') || null };
   }
 
-  /** Room Call's card: before the game, while it's on, after it, and once room signups open to everybody. Keeps itself current. */
+  /** ACCEPTED / CONFIRMED: the one line under the big button. What's due and when, or that nothing is. */
+  function renderDueStrip(ctx) {
+    const a = ctx.applicant, ds = $('dueStrip'), dls = ctx.deadlines || {}, D = BRAND.dueStrip, p = ctx.progress || {};
+    ds.hidden = !isCamper(ctx); if (ds.hidden) return;
+    const ahead = iso => iso && new Date(iso).getTime() > Date.now(), dated = (iso, soon, late, none) => !iso ? none : (ahead(iso) ? soon : late).replace('{date}', whenShort(iso));
+    const next = campMoves(ctx).next, bad = a.payment === 'REJECTED';
+    ds.classList.toggle('warn', bad);
+    ds.textContent = bad ? dated(ahead(dls.payment) && dls.payment, D.payRejected, '', D.payRejectedNoDate)
+      : a.payment === 'NONE' && !(p.payment && p.payment.unlocked) ? D.payClosed
+      : next && next.k === 'pay' ? dated(dls.payment, D.pay, D.payLate, D.payNoDate)
+      : next && next.k === 'reqs' ? dated(dls.requirements, D.reqs, D.reqsLate, D.reqsNoDate)
+      : next ? D.form
+      : ahead(dls.ga) ? D.noneGa.replace('{date}', whenLong(dls.ga)) : D.none;
+  }
+
+  /** The one big button: pick up the phone if it's ringing, then their first open step, then their room. Nothing to do = walk in. */
+  function renderGo(ctx) {
+    const go = $('nwGo'), base = document.body.dataset.base, next = campMoves(ctx).next, p = ctx.progress || {}, live = ctx.roomCall && $('rcall').classList.contains('live');
+    const to = live ? [BRAND.roomCall.goLive, ctx.roomCall.link] : next ? [BRAND.caseFile.next[next.k] || next.t, base + '?page=' + next.page] : p.room && p.room.state === 'open' ? [BRAND.buttons.room, base + '?page=room'] : [BRAND.nightWatch.walk, ''];
+    go.textContent = to[0]; go.onclick = null; go.removeAttribute('aria-disabled'); go.removeAttribute('role'); go.removeAttribute('tabindex');
+    if (!to[1]) {   // no page to go to: the button scrolls, so it must work from the keyboard like one
+      go.removeAttribute('href'); go.setAttribute('role', 'button'); go.tabIndex = 0;
+      go.onclick = () => $('nwLast').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      go.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go.onclick(); } };
+    } else if (ctx.preview && !live) { go.removeAttribute('href'); go.setAttribute('aria-disabled', 'true'); go.onkeydown = null; }   // the core team is only looking
+    else { go.href = to[1]; go.onkeydown = null; }
+  }
+
+  /** Room Call's phone: before the game, while it's on, after it, and once room signups open to everybody. Keeps itself current. */
   function renderRoomCall(ctx) {
     const c = ctx.roomCall, box = $('rcall'), T = BRAND.roomCall, desk = document.body.dataset.base + '?page=rooms', sat = ms => whenLong(new Date(ms).toISOString());
     clearTimeout(renderRoomCall.timer);
-    box.hidden = !c; if (!c) return;
-    const now = Date.now(), open = c.openAt && now >= c.openAt, over = c.start && now >= c.ends, live = c.start && now >= c.start && !over;
+    $('nwRoom').hidden = !c; box.classList.remove('live'); if (!c) return;
+    const now = Date.now(), open = c.openAt && now >= c.openAt, over = c.start && now >= c.ends, live = c.start && now >= c.start && !over && !open;
     const v = open ? [T.open, T.textOpen, T.desk] : over ? [T.over, c.openAt ? T.textOver.replace('{when}', sat(c.openAt)) : T.textOverTba, T.desk]
       : live ? [T.live, T.textLive, T.goLive] : c.start ? [T.soon.replace('{when}', sat(c.start)), T.text, T.go] : [T.tba, T.textTba, T.go];
     box.classList.toggle('live', !!live);
@@ -1929,78 +1990,490 @@
     $('rcGo').href = open || over ? desk : c.link;
     $('rcHave').hidden = !!(open || over) || !c.start || now < c.start;   // nobody has a code before the game starts
     $('rcS').hidden = !c.sample;
+    if (isCamper(ctx)) renderGo(ctx);
     const next = [c.start, c.ends, c.openAt].filter(t => t && t > now).sort((a, b) => a - b)[0];
     if (next && next - now < 864e5) renderRoomCall.timer = setTimeout(() => renderRoomCall(ctx), next - now + 500);
   }
 
-  /** ACCEPTED / CONFIRMED after results: the briefing (days to Offsite), their next moves (from their own file) and the batch. */
-  function renderDossier(ctx) {
-    const a = ctx.applicant, box = $('dossier'), D = BRAND.dossier, base = document.body.dataset.base, dls = ctx.deadlines || {};
-    box.hidden = true;
-    if (!ctx.resultsReleased || !a || (a.status !== 'ACCEPTED' && a.status !== 'CONFIRMED')) return;
-    // briefing
-    const camp = dls.camp || ctx.campStart;
-    if (camp) {
-      const days = Math.ceil((new Date(camp).getTime() - Date.now()) / 864e5);
-      $('dzDays').textContent = '';
-      if (days > 1) { $('dzDays').append(String(days)); const sm = document.createElement('small'); sm.textContent = D.days; $('dzDays').append(sm); }
-      else $('dzDays').textContent = days === 1 ? D.tomorrow : D.today;
-      drawTally(days);
-    }
-    $('dzWhen').textContent = ctx.event.dates || '—';
-    $('dzWhere').textContent = ctx.event.venue || BRAND.faq.venueFallback || '—';
-    // next moves: done / now (theirs to do) / later (not open yet or an event)
-    const I = D.items, p = ctx.progress || {}, short = iso => iso ? whenShort(iso) : '';
-    const paid = a.payment === 'SUBMITTED' || a.payment === 'VERIFIED';
-    const reqIn = a.requirements === 'SUBMITTED' || a.requirements === 'APPROVED';
-    const reqOpen = !!(p.requirements && p.requirements.unlocked);
-    const moves = [
-      { k: 'pay', t: I.pay.t, page: 'pay', st: paid ? 'done' : 'now',
-        tag: a.payment === 'VERIFIED' ? I.pay.done : paid ? I.pay.wait : dls.payment ? I.pay.todo.replace('{date}', short(dls.payment)) : I.pay.todoNoDate },
-      { k: 'form', t: I.form.t, page: 'pay', st: a.formDone ? 'done' : 'now', tag: a.formDone ? I.form.done : I.form.todo },
-      { k: 'ohs', t: I.ohs.t, page: 'pay', st: a.ohs ? 'done' : 'now', tag: a.ohs === 'YES' ? I.ohs.yes : a.ohs === 'NO' ? I.ohs.no : I.ohs.todo },
-      { k: 'reqs', t: I.reqs.t, page: reqOpen ? 'reqs' : '', st: reqIn ? 'done' : reqOpen ? 'now' : 'later',
-        tag: a.requirements === 'APPROVED' ? I.reqs.approved : reqIn ? I.reqs.done : !reqOpen ? I.reqs.locked : dls.requirements ? I.reqs.todo.replace('{date}', short(dls.requirements)) : I.reqs.todoNoDate },
-      { t: I.ga.t, page: '', st: 'later', tag: dls.ga ? I.ga.todo.replace('{date}', short(dls.ga)) : I.ga.noDate },
-      { t: I.camp.t, page: '', st: 'later', tag: ctx.event.dates || (camp ? short(camp) : '') }
-    ];
-    // the first thing still on them becomes the big button on their case file
-    const nx = moves.find(m => m.st === 'now' && m.page), na = $('nextAct');
-    na.hidden = !nx || !!ctx.preview;
-    if (nx) { na.textContent = BRAND.caseFile.next[nx.k] || nx.t; na.href = base + '?page=' + nx.page; }
-    const ol = $('dzMoves'); ol.textContent = '';
-    moves.forEach(m => {
-      const li = document.createElement('li'); li.className = 'is-' + m.st;
-      const mk = document.createElement('span'); mk.className = 'mk'; mk.setAttribute('aria-hidden', 'true'); mk.textContent = m.st === 'done' ? '\u2713' : '';
-      const t = document.createElement(m.page && !ctx.preview ? 'a' : 'span'); t.className = 't'; t.textContent = m.t;
-      if (t.tagName === 'A') { t.href = base + '?page=' + m.page; t.target = '_top'; }
-      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = m.tag || '';
-      const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = m.st === 'done' ? ' (done)' : m.st === 'now' ? ' (to do)' : '';
-      t.append(sr);
-      li.append(mk, t, tag); ol.appendChild(li);
+  /** The five step cards as five lamps: lit = done, flickering = the next one, dark = still locked. Returns the lamps, in order. */
+  function renderSteps(ctx) {
+    const N = BRAND.nightWatch, p = ctx.progress || {}, a = ctx.applicant, dls = ctx.deadlines || {}, M = campMoves(ctx), base = document.body.dataset.base;
+    const STEP = { apply: 'apply', pay: 'payment', req: 'requirements', ga: 'ga', room: 'room' }, state = k => (p[STEP[k]] && p[STEP[k]].state) || 'locked';
+    const past = k => k === 'ga' && dls.ga && new Date(dls.ga).getTime() < Date.now() - 864e5;   // the assembly was yesterday or before: behind them
+    const next = M.next ? (M.next.k === 'reqs' ? 'req' : 'pay') : ['req', 'room', 'ga'].find(k => !past(k) && (state(k) === 'open' || state(k) === 'action'));
+    const WHY = { apply: N.why.apply, pay: a.payment === 'VERIFIED' ? N.why.payIn : a.payment === 'SUBMITTED' ? N.why.paySent : '', req: a.requirements === 'APPROVED' ? N.why.reqIn : a.requirements === 'SUBMITTED' ? N.why.reqSent : next === 'req' ? $('dueStrip').textContent : '' };
+    const lamps = Object.keys(STEP).map(k => {
+      const li = document.querySelector('.mod[data-key="' + k + '"]'), st = state(k), lamp = k === next ? 'next' : st === 'done' || past(k) ? 'on' : st === 'locked' || st === 'stopped' ? 'off' : 'wait';
+      li.classList.remove('lamp-on', 'lamp-next', 'lamp-wait', 'lamp-off', 'has-subs'); li.classList.add('lamp-' + lamp);
+      if (WHY[k]) li.querySelector('[data-why]').textContent = WHY[k];
+      const link = li.querySelector('[data-link]'), mv = M.next && k === next ? M.next : null;
+      if (link.getAttribute('aria-disabled') !== 'true') { link.textContent = mv ? BRAND.caseFile.next[mv.k] || mv.t : N.view[k]; link.classList.toggle('ghost', k !== next); if (mv) link.href = base + '?page=' + mv.page; }
+      // payment is really three things on one page: say which of them are in
+      const old = li.querySelector('.subs'); if (old) old.remove();
+      const parts = k === 'pay' && st !== 'locked' ? M.list.slice(0, 3) : [];
+      if (parts.some(m => m.st !== 'done')) {
+        const ul = document.createElement('ul'); ul.className = 'subs'; li.classList.add('has-subs');
+        parts.forEach(m => { const x = document.createElement('li'), s = document.createElement('span'); x.className = 'is-' + m.st; x.append(m.t, Object.assign(document.createElement('span'), { className: 'sr-only', textContent: m.st === 'done' ? ' (done)' : ' (to do)' })); s.textContent = m.tag; x.append(s); ul.append(x); });
+        li.querySelector('.fix').before(ul);
+      }
+      if (!li.querySelector('.more')) {   // the longer explanation is one tap away
+        const b = document.createElement('button'), fix = li.querySelector('.fix'); b.type = 'button'; b.className = 'more'; b.textContent = N.more; fix.id = 'fix-' + k; b.setAttribute('aria-controls', fix.id); b.setAttribute('aria-expanded', 'false');
+        b.onclick = () => { const open = li.classList.toggle('open'); b.textContent = open ? N.less : N.more; b.setAttribute('aria-expanded', String(open)); };
+        li.querySelector('.go').append(b);
+      }
+      return lamp;
     });
-    // batch (counts only, never names)
-    const c = ctx.cohort;
-    $('dzBatch').hidden = !(c && c.accepted);
-    if (c && c.accepted) {
-      $('dzAcc').textContent = String(c.accepted);
-      drawCrowd(c.accepted, a.id);
-      $('dzPayN').textContent = c.paid + ' / ' + c.accepted;
-      $('dzReqN').textContent = c.reqs + ' / ' + c.accepted;
-      requestAnimationFrame(() => {
-        $('dzPayBar').style.width = Math.round(100 * c.paid / c.accepted) + '%';
-        $('dzReqBar').style.width = Math.round(100 * c.reqs / c.accepted) + '%';
-      });
-    }
-    box.hidden = false;
+    $('nwLit').textContent = N.lit[lamps.filter(l => l === 'on').length];
+    return lamps;
   }
 
-  /* a small repeatable random, so the scratches and your place in the crowd stay put between visits */
+  /** The briefing sheet in the cabin: when, where, and a scratch for each night left. */
+  function renderDossier(ctx) {
+    const D = BRAND.dossier, n = campNights(ctx);
+    $('dzWhen').textContent = ctx.event.dates || D.tba;
+    $('dzWhere').textContent = ctx.event.venue || BRAND.faq.venueFallback || D.tba;
+    drawTally(n);
+    $('dzTallyNote').textContent = $('dzTally').childElementCount ? D.tally : '';
+  }
+
+  /* a small repeatable random, so the trees, the scratches and your light stay put between visits */
   const seeded = str => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = (h ^ (h >>> 13)) >>> 0; return h / 4294967296; }; };
-  /** The nights left, scratched into the wall in fives. */
+
+  /* ---------- the camp at night (accepted people) ----------
+     One small grey drawing, made a few times a second and printed through a halftone screen like a photocopy of a camera
+     feed: black, paper, and one yellow that is always theirs. Everything stands at a distance in metres, so scrolling
+     walks the camera down the path, from the gate (z = 0) to the cabin (z = CABIN). Drawn here, no picture files. */
+  const NightWorld = (function () {
+    const CABIN = 104, INK = [[6, 6, 7], [27, 27, 27], [58, 58, 56], [104, 103, 98], [164, 161, 151], [230, 226, 214]];
+    // the halftone screen: a 6 by 6 tile with two dots at 45 degrees. Each pixel's place in the queue to turn from ink to paper
+    const N = 6, DOTS = (() => {
+      const v = [], o = [];
+      for (let i = 0; i < N * N; i++) { const x = i % N + .5, y = Math.floor(i / N) + .5; v.push([Math.cos(Math.PI * (x + y) / 3) + Math.cos(Math.PI * (x - y) / 3) + x * .003 + y * .007, i]); }
+      v.sort((a, b) => b[0] - a[0]).forEach((e, k) => { o[e[1]] = (k + .5) / (N * N); });
+      return o;
+    })();
+    const sheetOf = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+    const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const grey = (v, a) => { v = Math.round(v); return 'rgba(' + v + ',' + v + ',' + v + ',' + a + ')'; };
+    const pathX = z => Math.sin(z * .085) * 1.5 * smooth(0, 14, z) * (1 - smooth(CABIN - 34, CABIN - 12, z));
+    const MAN = new Path2D('M0-46c3.4 0 5.4 2.6 5.2 6.2-.1 2.8-1.2 4.8-2.6 5.8l.2 2.4c3.6.8 6 2.4 6.6 6.4L11 .2l-2.4 1L6-16.4 5-1 4.2 26H.8L0 3l-.9 23h-3.4L-5-1.2l-1-15.4L-8.6 1l-2.4-1 1.6-25.4c.6-4 3-5.6 6.6-6.4l.2-2.4c-1.4-1-2.5-3-2.6-5.8C-5.4-43.4-3.4-46 0-46Z');   // CAM 05's figure: 72 units tall, feet at 26
+
+    /** Prints a grey drawing onto a page canvas in ink and paper. fade(x, y), both 0 to 1, lets an edge dissolve into dots. */
+    function print(from, W, H, to, o) {
+      const d = from.getImageData(0, 0, W, H).data, img = o.img || to.createImageData(W, H), p = img.data, n = INK.length - 1, jump = o.noise && !o.still ? Math.floor(Math.random() * 4096) : 0;
+      for (let y = 0, i = 0; y < H; y++) {
+        for (let x = 0; x < W; x++, i += 4) {
+          const R = d[i], B = d[i + 2], th = DOTS[y % N * N + x % N];
+          if (o.fade && o.fade(x / W, y / H) < th) { p[i + 3] = 0; continue; }
+          p[i + 3] = 255;
+          if (R - B > 10 && (R - B) / 230 > th) { const g = d[i + 1] - B > 60; p[i] = 255; p[i + 1] = g || d[i + 1] > R * .8 ? 255 : 42; p[i + 2] = g ? 48 : 42; continue; }   // their light: yellow dots that thin out into the dark
+          const v = (B + (o.noise ? o.noise[(i / 4 * 7 + jump) & 4095] : 0)) / 255 * n, k = Math.max(0, Math.min(n, Math.floor(v) + (v - Math.floor(v) > th ? 1 : 0))), c = INK[k];
+          p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2];
+        }
+      }
+      to.putImageData(img, 0, 0);
+    }
+    /** One still picture for a page canvas: draw(g, w, h) in page pixels. */
+    function still(canvas, w, h, draw, o) {
+      const px = 2, W = Math.max(1, Math.round(w / px)), H = Math.max(1, Math.round(h / px)), g = sheetOf(W, H).getContext('2d', { willReadFrequently: true });
+      canvas.width = W; canvas.height = H; g.scale(1 / px, 1 / px); draw(g, w, h); print(g, W, H, canvas.getContext('2d'), o || {});
+    }
+    function blob(c, x, y, rx, ry, v, a) {
+      c.save(); c.translate(x, y); c.scale(1, ry / rx); const q = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+      q.addColorStop(0, grey(v, a)); q.addColorStop(1, grey(v, 0)); c.fillStyle = q; c.fillRect(-rx, -rx, rx * 2, rx * 2); c.restore();
+    }
+
+    /* the cut-outs: black shapes, plus the same shape with bark on it, which only a flashlight shows */
+    function cutouts(r) {
+      const list = [], both = (w, h, draw) => { const a = sheetOf(w, h), b = sheetOf(w, h); draw(a.getContext('2d'), false); draw(b.getContext('2d'), true); return { dark: a, lit: b, ratio: w / h }; };
+      const limb = (c, x1, y1, x2, y2, w1, w2) => { const a = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2, cx = Math.cos(a), sy = Math.sin(a); c.beginPath(); c.moveTo(x1 + cx * w1, y1 + sy * w1); c.lineTo(x2 + cx * w2, y2 + sy * w2); c.lineTo(x2 - cx * w2, y2 - sy * w2); c.lineTo(x1 - cx * w1, y1 - sy * w1); c.fill(); };
+      for (let n = 0; n < 5; n++) {   // bare trees: a trunk that leans a little, and branches that give up near the top
+        const segs = [];
+        (function grow(x, y, ang, len, w, lvl) {
+          const steps = lvl ? 3 : 7; let px = x, py = y, a = ang;
+          for (let i = 0; i < steps; i++) {
+            a += (r() - .5) * (lvl ? .5 : .13); const nx = px + Math.cos(a) * len / steps, ny = py + Math.sin(a) * len / steps, w1 = w * (1 - i / steps * .62), w2 = w * (1 - (i + 1) / steps * .62);
+            segs.push([px, py, nx, ny, w1, w2]);
+            if (lvl < 3 && (lvl || i > 1) && r() < (lvl ? .62 : .9)) grow(nx, ny, a + (r() < .5 ? -1 : 1) * (.45 + r() * .65), len * (.26 + r() * .2), w2 * .55, lvl + 1);
+            px = nx; py = ny;
+          }
+        })(128, 640, -Math.PI / 2 + (r() - .5) * .08, 600, 12 + r() * 6, 0);
+        list.push(Object.assign(both(256, 640, (c, lit) => {
+          c.fillStyle = lit ? '#4c4c4c' : '#000'; segs.forEach(s => limb(c, ...s));
+          if (lit) { c.strokeStyle = '#a0a0a0'; c.lineWidth = 1.1; segs.filter(s => s[4] > 4).forEach(s => { for (let k = -2; k < 3; k++) { c.beginPath(); c.moveTo(s[0] + k * s[4] * .34, s[1]); c.quadraticCurveTo(s[0] + k * s[4] * .34 + 3, (s[1] + s[3]) / 2, s[2] + k * s[5] * .34, s[3] + 6); c.stroke(); } }); }
+        }), { tall: 11 + r() * 4 }));
+      }
+      for (let n = 0; n < 2; n++) {   // palms
+        const fr = Array.from({ length: 13 }, (_, i) => [-Math.PI + i / 12 * Math.PI + (r() - .5) * .2, 92 + r() * 40, .5 + r() * .7]), bend = (r() - .5) * 60;
+        list.push(Object.assign(both(300, 560, (c, lit) => {
+          c.strokeStyle = lit ? '#555' : '#000'; c.lineWidth = 13; c.lineCap = 'round'; c.beginPath(); c.moveTo(150, 560); c.quadraticCurveTo(150 + bend, 320, 150, 140); c.stroke();
+          if (lit) { c.strokeStyle = '#8f8f8f'; c.lineWidth = 1.4; for (let y = 160; y < 555; y += 11) { const t = (560 - y) / 420, x = 150 + bend * 2 * t * (1 - t); c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x + 6, y + 3); c.stroke(); } c.strokeStyle = '#6d6d6d'; }
+          fr.forEach(([a, l, d]) => { for (let i = 0; i < 26; i++) { const t = i / 26, x = 150 + Math.cos(a) * l * t, y = 140 + Math.sin(a) * l * t * .8 + d * 90 * t * t, nx = 34 * (1 - t * .7); c.lineWidth = lit ? 1.6 : 3; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * 8, y + nx * .4, x + Math.cos(a) * 16, y + nx); c.stroke(); } });
+        }), { tall: 8 + r() * 2 }));
+      }
+      for (let n = 0; n < 3; n++) {   // undergrowth
+        const bl = Array.from({ length: 90 }, () => [r() * 300, 20 + r() * 86, (r() - .5) * 60]);
+        list.push(Object.assign(both(300, 120, (c, lit) => { c.lineCap = 'round'; bl.forEach(([x, h, b], i) => { c.strokeStyle = lit ? (i % 3 ? '#484848' : '#8a8a8a') : '#000'; c.lineWidth = lit ? 1.6 : 4; const e = Math.sin(x / 300 * Math.PI); c.beginPath(); c.moveTo(x, 120); c.quadraticCurveTo(x + b * .2, 120 - h * e * .7, x + b, 120 - h * e); c.stroke(); }); }), { tall: 1.1 }));
+      }
+      return list;
+    }
+
+    /** What the sky does right now in Manila (h = 0 to 24): how light, how thick the fog (worst around 3 AM), where the moon is. */
+    function sky(h) {
+      const day = smooth(5, 7, h) * (1 - smooth(17.2, 19, h)), three = Math.exp(-Math.pow((h - 3) / 1.5, 2)), sun = day > .6;
+      return { day: day, sun: sun, thick: three, fog: .04 + .05 * three + .006 * day, top: 22 + 58 * day + 8 * three, low: 122 + 26 * three + 34 * day, moon: sun ? (h - 6) / 12 : ((h - 18 + 24) % 24) / 12 };
+    }
+
+    /** The next lamp can't make up its mind. Never more than three changes in a second. */
+    const flick = t => { const a = t % 7.3; return a < 4.9 ? .95 : a < 5.2 ? .15 : a < 5.6 ? .85 : a < 6 ? .08 : a < 6.4 ? .6 : a < 6.75 ? .12 : .95; };
+
+    function make(canvas, seeded) {
+      const r = seeded('kasile'), art = cutouts(r), out = canvas.getContext('2d'), things = [], lampZ = [7.5, 11, 15, 19.5, 24.5], noise = new Int8Array(4096);
+      let end = CABIN - 10, W = 0, H = 0, px = 2, g = null, L = null, lg = null, img = null, sheet = null, sheetKey = '', F = 1, hz = 0, more = 1, bulbs = [], stamps = [], halo = null;
+      for (let i = 0; i < 4096; i++) noise[i] = (Math.random() - .5) * 15;
+      // the wood: thick at the sides, never on the path, and it opens up in front of the cabin
+      for (let z = 2; z < CABIN + 26; z += .8) for (const side of [-1, 1]) {
+        if (r() < .24) continue;
+        const open = z > CABIN - 17 && z < CABIN + 7, tree = r() < .56, o = art[tree ? (r() < .84 ? Math.floor(r() * 5) : 5 + Math.floor(r() * 2)) : 7 + Math.floor(r() * 3)];
+        things.push({ z: z + r() * .6, x: pathX(z) + side * ((tree ? 2.3 : 1.35) + Math.pow(r(), 1.5) * (tree ? 13 : 5) + (open ? 6.5 : 0)), o: o, h: o.tall * (.8 + r() * .45), flip: r() < .5 });
+      }
+      things.sort((a, b) => b.z - a.z);
+
+      function size(w, h) {
+        px = Math.max(2, Math.sqrt(w * h / 240000)) * more; W = Math.round(w / px); H = Math.round(h / px); canvas.width = W; canvas.height = H;
+        g = sheetOf(W, H).getContext('2d', { willReadFrequently: true }); L = sheetOf(W, H); lg = L.getContext('2d', { willReadFrequently: true });
+        img = out.createImageData(W, H); sheetKey = ''; F = H * (W < H ? .54 : .82); hz = Math.round(H * (W < H ? .6 : .62));
+        end = CABIN - Math.max(10, Math.min(26, 12.6 * F / W));   // the camera stops where the whole cabin fits this screen
+        halo = sheetOf(24, 24); blob(halo.getContext('2d'), 12, 12, 12, 12, 255, .5);
+      }
+      /** One bulb for each accepted person, on wires across the front of the cabin. you = which one is theirs. */
+      function string(n, rnd) {
+        bulbs = []; if (!n) return -1;
+        const per = Math.max(8, Math.min(16, Math.ceil(n / 6))), wires = Math.ceil(n / per);
+        for (let i = 0; i < n; i++) {
+          const w = Math.floor(i / per), k = Math.min(per, n - w * per), t = (i % per + .5) / k, lift = 5.5 - w * (3.3 / Math.max(1, wires - 1 || 1));
+          bulbs.push({ w: w, x: -6.2 + 12.4 * t, y: lift + (w % 2 ? .5 : -.35) * (t - .5) - 1.1 * (1 - Math.pow(2 * t - 1, 2)) * (.8 + .25 * (w % 3)), seed: rnd() * 1000 });
+        }
+        const near = bulbs.map((b, i) => i).filter(i => Math.abs(bulbs[i].x) < 3.4 && bulbs[i].y > 2.9); return near.length ? near[Math.floor(rnd() * near.length)] : 0;
+      }
+      function fogSheet(S) {   // one sheet of fog; the drawing lays several between near and far
+        const key = Math.round(S.low) + '/' + W + '/' + H; if (key === sheetKey) return; sheetKey = key; sheet = sheetOf(W, H);
+        const c = sheet.getContext('2d'), q = c.createLinearGradient(0, 0, 0, H), v = S.low, f = hz / H;
+        q.addColorStop(0, grey(S.top + 6, .55)); q.addColorStop(f * .55, grey(v * .7, .8)); q.addColorStop(f, grey(v, 1)); q.addColorStop(f + .1, grey(v * .8, .9)); q.addColorStop(1, grey(v * .2, .5));
+        c.fillStyle = q; c.fillRect(0, 0, W, H);
+      }
+
+      /** s: z (metres down the path), hour, t (seconds), cx (where the path sits, 0 to 1), who { z, x, on }, beam { x, y, a },
+          lamps (on / next / wait / off), hidden (things only the flashlight shows), dark 0..1 (power cut), back 0..1 (bulbs back on),
+          dim 0..1 (everywhere), sky 0..1 and floor 0..1 (darker at the top and the bottom, behind words), still. x and y are page pixels. */
+      function draw(s) {
+        const S = sky(s.hour), cz = s.z, view = 62, power = 1 - s.dark, cam = 1.55 + (s.still ? 0 : Math.sin(cz * 2.4) * .035), cx = pathX(cz + 1.5) * .8, sway = s.still ? 0 : Math.sin(s.t * .31) * .6;
+        const X = (x, d) => W * s.cx + sway + (x - cx) * F / d, Y = d => hz + cam * F / d;
+        fogSheet(S); stamps = [];
+        // sky, moon, hills
+        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+        const q = g.createLinearGradient(0, 0, 0, hz); q.addColorStop(0, grey(S.top, 1)); q.addColorStop(1, grey(S.low, 1)); g.fillStyle = q; g.fillRect(0, 0, W, H);
+        const mx = W * (.14 + .72 * S.moon), my = hz * (.62 - .46 * Math.sin(Math.PI * Math.max(0, Math.min(1, S.moon)))), mr = Math.min(W, H) * .045;
+        blob(g, mx, my, mr * 6, mr * 6, 215, .34 - .1 * S.thick); g.globalAlpha = .95 - .5 * S.thick; g.fillStyle = grey(S.sun ? 214 : 235, 1); g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill();
+        if (!S.sun) { g.fillStyle = grey(150, .5); g.beginPath(); g.arc(mx - mr * .3, my - mr * .1, mr * .28, 0, 7); g.arc(mx + mr * .36, my + mr * .3, mr * .18, 0, 7); g.fill(); }
+        g.globalAlpha = 1; g.fillStyle = grey(S.low * .8, 1); g.beginPath(); g.moveTo(0, H); for (let i = 0; i <= 24; i++) g.lineTo(W * i / 24, hz - H * (.05 + .035 * Math.sin(i * .7 + 1) + .02 * Math.sin(i * 1.9)) - cz * .1); g.lineTo(W, H); g.fill();
+        // the ground, and the path on it
+        const gr = g.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, grey(S.low * .92, 1)); gr.addColorStop(.18, grey(S.low * .4, 1)); gr.addColorStop(1, grey(10, 1)); g.fillStyle = gr; g.fillRect(0, hz, W, H - hz);
+        const edge = []; for (let d = 1.1; d < view; d *= 1.16) edge.push([d, pathX(cz + d)]);
+        g.beginPath(); edge.forEach(([d, x], i) => g[i ? 'lineTo' : 'moveTo'](X(x - .85 - .12 * Math.sin((cz + d) * 3), d), Y(d))); edge.reverse().forEach(([d, x]) => g.lineTo(X(x + .85 + .12 * Math.sin((cz + d) * 2.3), d), Y(d)));
+        const pg = g.createLinearGradient(0, hz, 0, H); pg.addColorStop(0, grey(S.low * 1.15, 1)); pg.addColorStop(1, grey(30 + S.low * .34, 1)); g.fillStyle = pg; g.fill();
+        // everything standing, far to near, with a sheet of fog now and then
+        const lit = s.beam && s.beam.a > .01; if (lit) lg.clearRect(0, 0, W, H);
+        let at = view, light = null;
+        const fogTo = d => { if (at - d < Math.max(1.6, at * .16)) return; g.globalAlpha = 1 - Math.exp(-S.fog * (at - d)); g.drawImage(sheet, 0, 0); g.globalAlpha = 1; at = d; };
+        const extra = [{ z: CABIN, f: d => { light = cabin(X(0, d), d, s, S, power); } }];
+        if (bulbs.length) extra.push({ z: CABIN - 2, f: d => { if (d < 46) wires(d, X, Y, s); } });
+        if (s.who && s.who.on > .01) extra.push({ z: s.who.z, f: d => man(X(s.who.x, d), d, s.who.on) });
+        (s.lamps || []).forEach((st, i) => { const z = lampZ[i]; extra.push({ z: z, f: d => post(X(pathX(z) + (i % 2 ? 1.25 : -1.25), d), d, st, i, s, power) }); });
+        (s.hidden || []).forEach(h => {
+          const d = h.z - cz; h.at = null; if (d < 1.4 || d > 30) return;
+          extra.push({ z: h.z, f: () => { const x = X(pathX(h.z) + h.x, d), k = F / d; if (lit) h.draw(lg, x, Y(d), k); h.at = [x * px, (Y(d) - h.y * k) * px, Math.max(30, h.r * k * px)]; } });
+        });
+        extra.sort((a, b) => b.z - a.z); let e = 0;
+        const upTo = z => { while (e < extra.length && extra[e].z >= z) { const d = extra[e].z - cz; if (d > 1.1) { fogTo(d); extra[e].f(d); } e++; } };
+        for (const o of things) {
+          const d = o.z - cz; if (d < .9) break; if (d > view) continue;
+          upTo(o.z); const h = o.h * F / d, w = h * o.o.ratio, x = X(o.x, d); if (x + w / 2 < 0 || x - w / 2 > W) continue;
+          fogTo(d); g.globalAlpha = Math.min(1, (d - .9) / 1.3); const y = Y(d) - h * .988;
+          if (o.flip) { g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(o.o.dark, -w / 2, y, w, h); g.restore(); } else g.drawImage(o.o.dark, x - w / 2, y, w, h);
+          g.globalAlpha = 1;
+          if (lit && d < 26) { lg.globalAlpha = Math.exp(-S.fog * d * 1.5); if (o.flip) { lg.save(); lg.translate(x, 0); lg.scale(-1, 1); lg.drawImage(o.o.lit, -w / 2, y, w, h); lg.restore(); } else lg.drawImage(o.o.lit, x - w / 2, y, w, h); lg.globalAlpha = 1; }
+        }
+        upTo(-1e9); fogTo(0);
+        // slow banks of fog in front of everything
+        for (let i = 0; i < 4; i++) { const v = (s.still ? i * .27 : s.t * (.008 + i * .003) + i * .29) % 1.4 - .2; blob(g, W * (i % 2 ? 1 - v : v), hz + H * (.05 + i * .055), W * (.55 + .1 * i), H * (.055 + .03 * S.thick), S.low * 1.12, .2 + .36 * S.thick); }
+        // darker where words go
+        if (s.dim > 0) { g.fillStyle = grey(0, s.dim); g.fillRect(0, 0, W, H); }
+        if (s.sky > 0) { const q = g.createLinearGradient(0, 0, 0, H * .52); q.addColorStop(0, grey(0, s.sky)); q.addColorStop(.6, grey(0, s.sky * .72)); q.addColorStop(1, grey(0, 0)); g.fillStyle = q; g.fillRect(0, 0, W, H * .52); }
+        if (s.floor > 0) { const q = g.createLinearGradient(0, H * .68, 0, H); q.addColorStop(0, grey(0, 0)); q.addColorStop(.5, grey(0, s.floor)); q.addColorStop(1, grey(0, s.floor)); g.fillStyle = q; g.fillRect(0, H * .68, W, H * .32); }
+        // the flashlight: a patch of lit air, and whatever it lands on
+        if (lit) {
+          const bx = s.beam.x / px, by = s.beam.y / px, br = Math.min(W, H) * (W < H ? .42 : .3), m = lg.createRadialGradient(bx, by, 0, bx, by, br);
+          m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.62, 'rgba(0,0,0,.72)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+          lg.globalCompositeOperation = 'destination-in'; lg.fillStyle = m; lg.fillRect(0, 0, W, H); lg.globalCompositeOperation = 'source-over';
+          g.globalCompositeOperation = 'lighter'; blob(g, bx, by, br, br, 120, .34 * s.beam.a); g.globalAlpha = s.beam.a; g.drawImage(L, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+        }
+        if (s.dark > 0) { g.fillStyle = grey(0, .95 * s.dark); g.fillRect(0, 0, W, H); }
+        if (light && power > .03) light();
+        print(g, W, H, out, { img: img, noise: noise, still: s.still });
+        stamps.forEach(b => { out.globalAlpha = b[3]; out.fillStyle = b[4]; out.fillRect(Math.round(b[0] - b[2] / 2), Math.round(b[1] - b[2] / 2), b[2], b[2]); }); out.globalAlpha = 1;   // the bulbs go on after the print, or the dots would swallow them
+        s.whoAt = null;
+        if (s.who && s.who.z - cz > 1.1) { const d = s.who.z - cz, k = F / d * px; s.whoAt = [X(s.who.x, d) * px, (hz + cam * F / d) * px, k]; }
+      }
+      function man(x, d, a) { const k = F * 1.76 / d / 72, m = F / d; if (d > 4) { const f = smooth(4, 9, d) * a; blob(g, x, hz + .7 * m, 1.5 * m, 1.6 * m, 200, .5 * f); blob(g, x, hz + .7 * m, .75 * m, 1.15 * m, 245, .6 * f); } g.save(); g.globalAlpha = a;   // a little lit fog behind them, or nobody would see them from the gate
+         g.translate(x, hz + 1.55 * F / d - 26 * k); g.scale(k, k); g.fillStyle = '#000'; g.fill(MAN); g.restore(); }
+      function post(x, d, st, i, s, power) {   // a lamp post by the path. on = lit, next = flickers, wait = half lit, off = dark
+        const k = F / d, y = hz + 1.55 * k, up = 2.9 * k, side = i % 2 ? -1 : 1, on = power * (st === 'on' ? 1 : st === 'wait' ? .5 : st === 'next' ? (s.still ? .8 : flick(s.t)) : 0), hx = x + side * .42 * k;
+        if (on > .05) {
+          g.globalCompositeOperation = 'lighter'; const q = g.createLinearGradient(0, y - up, 0, y); q.addColorStop(0, grey(210, .5 * on)); q.addColorStop(1, grey(190, .05 * on)); g.fillStyle = q;
+          g.beginPath(); g.moveTo(hx - .1 * k, y - up + .1 * k); g.lineTo(hx + .1 * k, y - up + .1 * k); g.lineTo(hx + .95 * k, y); g.lineTo(hx - .95 * k, y); g.fill();
+          blob(g, hx, y, 1.15 * k, .22 * k, 220, .5 * on); blob(g, hx, y - up + .12 * k, .75 * k, .75 * k, 240, .75 * on); g.globalCompositeOperation = 'source-over';
+        }
+        g.strokeStyle = '#000'; g.lineWidth = Math.max(1, .07 * k); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - up); g.lineTo(hx, y - up); g.stroke();
+        g.fillStyle = on > .4 ? '#fff' : '#111'; g.fillRect(hx - .12 * k, y - up, Math.max(1, .24 * k), Math.max(1, .13 * k));
+      }
+      /** The cabin. Returns the function that puts its one yellow light on, last, so you can see it through the fog from the gate. */
+      function cabin(x, d, s, S, power) {
+        const k = F / d, y = hz + 1.55 * k, P = (a, b) => [x + a * k, y - b * k], fill = (pts, v) => { g.fillStyle = grey(v, 1); g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...P(...p))); g.fill(); };
+        const box = (a, b, w, h) => fill([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], 4);
+        blob(g, x, y - 2.4 * k, 9 * k, 4.6 * k, S.low * 1.25, .5);
+        fill([[-4.6, 0], [-4.6, 3.1], [4.6, 3.1], [4.6, 0]], 20); fill([[-5.7, 2.9], [0, 6.3], [5.7, 2.9], [5.3, 2.7], [-5.3, 2.7]], 4); fill([[-4.6, 3.1], [0, 5.8], [4.6, 3.1]], 13);
+        g.strokeStyle = grey(46, 1); g.lineWidth = Math.max(.5, .025 * k); g.beginPath(); for (let i = 1; i < 11; i++) { g.moveTo(...P(-4.6, i * .29)); g.lineTo(...P(4.6, i * .29)); } g.stroke();
+        g.strokeStyle = grey(84, 1); g.lineWidth = Math.max(.5, .06 * k); box(-.6, 0, 1.2, 2.25); g.strokeRect(...P(-.6, 2.25), 1.2 * k, 2.25 * k);
+        [-3.5, -2.1].forEach(a => { box(a, 1, .95, 1.05); g.strokeRect(...P(a, 2.05), .95 * k, 1.05 * k); g.beginPath(); g.moveTo(...P(a + .475, 1)); g.lineTo(...P(a + .475, 2.05)); g.moveTo(...P(a, 1.52)); g.lineTo(...P(a + .95, 1.52)); g.stroke(); });
+        fill([[-5.2, 0], [-5.2, .34], [5.2, .34], [5.2, 0]], 8); [-4.9, -1.5, 1.5, 4.9].forEach(a => fill([[a - .07, 0], [a - .07, 3], [a + .07, 3], [a + .07, 0]], 5));
+        return () => {
+          const c = P(2.9, 1.52), R = Math.max(9, 3.6 * k), q = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], R), w = Math.max(1.6, 1.1 * k), h = Math.max(1.6, 1.05 * k);
+          g.save(); g.globalCompositeOperation = 'lighter'; q.addColorStop(0, 'rgba(255,255,0,' + .5 * power + ')'); q.addColorStop(.35, 'rgba(255,255,0,' + .17 * power + ')'); q.addColorStop(1, 'rgba(255,255,0,0)'); g.fillStyle = q; g.fillRect(c[0] - R, c[1] - R, R * 2, R * 2); g.restore();
+          g.globalAlpha = power; g.fillStyle = '#ff0'; g.fillRect(c[0] - w / 2, c[1] - h / 2, w, h); g.globalAlpha = 1;
+          if (k > 9) { g.strokeStyle = '#111'; g.lineWidth = .07 * k; g.strokeRect(c[0] - w / 2, c[1] - h / 2, w, h); g.beginPath(); g.moveTo(c[0], c[1] - h / 2); g.lineTo(c[0], c[1] + h / 2); g.moveTo(c[0] - w / 2, c[1]); g.lineTo(c[0] + w / 2, c[1]); g.stroke(); }
+          if (s.mine) s.mine();
+        };
+      }
+      function wires(d, X, Y, s) {
+        const k = F / d, y0 = Y(d), at = b => [X(b.x, d), y0 - b.y * k], show = 1 - smooth(24, 44, d), big = Math.max(d > 20 ? 1 : 2, Math.round(.1 * k)); let w = -1;
+        g.strokeStyle = grey(0, .8 * show); g.lineWidth = Math.max(.5, .03 * k); g.beginPath();
+        bulbs.forEach(b => { const p = at(b); if (b.w !== w) { w = b.w; g.moveTo(X(-7, d), p[1] - .25 * k); } g.lineTo(p[0], p[1] - .1 * k); }); g.stroke();
+        g.globalCompositeOperation = 'lighter';
+        bulbs.forEach((b, i) => {
+          if (i === s.you || i / bulbs.length > s.back || (!s.still && (s.t * .31 + b.seed) % 37 < .5)) return;   // now and then one goes out, and comes back
+          const p = at(b), h = .62 * k; g.globalAlpha = show * .8; g.drawImage(halo, p[0] - h, p[1] - h, h * 2, h * 2); stamps.push([p[0], p[1], big, show * (1 - s.dark), '#fffdf2']);
+        });
+        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+        s.mine = !bulbs[s.you] ? null : () => {   // theirs goes on last, on top of everything
+          const p = at(bulbs[s.you]), R = Math.max(3, .62 * k), q = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], R), b = Math.max(2, .2 * k), a = show * (1 - s.dark);
+          g.globalCompositeOperation = 'lighter'; q.addColorStop(0, 'rgba(255,255,0,' + .85 * a + ')'); q.addColorStop(1, 'rgba(255,255,0,0)'); g.fillStyle = q; g.fillRect(p[0] - R, p[1] - R, R * 2, R * 2); g.globalCompositeOperation = 'source-over';
+          stamps.push([p[0], p[1], Math.max(3, Math.round(b)), a, '#ff0']);
+        };
+      }
+      return { size: size, draw: draw, string: string, end: () => end, coarser: (w, h) => { if (more < 1.7) { more *= 1.25; size(w, h); } } };
+    }
+    return { CABIN: CABIN, make: make, still: still, blob: blob, grey: grey, smooth: smooth, pathX: pathX, sky: sky, MAN: MAN };
+  })();
+
+  /* ---------- the night watch: the camera, the walk and everything that moves in it (accepted people only) ----------
+     Night.open(ctx, state) starts it. Scrolling moves the camera (z, in metres) from the gate to the cabin. A pointer or a
+     finger is the flashlight. The power goes out once a visit, and whoever is on the camera has moved when it's back.
+     CRT off or reduced motion: a still picture for each part of the page, no flashlight, no power cut.
+     The picture is only drawn while it can be seen, about 25 times a second when something moves and 11 when nothing does. */
+  const Night = (function () {
+    const T = BRAND.nightWatch, C = BRAND.campFeed, S = NightWorld, lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    const calm = () => reduce.matches || document.documentElement.classList.contains('calm');
+    const store = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { /* storage blocked: once per page load instead */ } return null; };
+    const veiled = () => !!document.querySelector('.reveal-veil.on, .bcast-veil, dialog[open]') || document.body.classList.contains('idle');
+    const hour = () => ((Date.now() + 288e5) % 864e5) / 36e5;   // Manila, 0 to 24
+    // where they stand on the camera: [side of the path, how much of the distance is left]. They move along this list.
+    const SPOTS = [[.42, 1], [-.95, .74], [1.15, .86], [-.3, .62]];
+    let world = null, box = [0, 0], st = null, on = false, raf = 0, last = 0, z = 0, stops = [[0, 0]], roomAt = null, goAt = null, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, dark = 0, back = 1, you = -1, slow = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0;
+    const beam = { x: 0, y: 0, a: 0, to: 0, off: 0 }, found = new Set(); let onIt = null, onFor = 0;
+
+    /* what the flashlight finds: z down the path, x beside it, y off the ground, r = size, all in metres. Drawn in grey light. */
+    const paper = v => S.grey(v, 1), dot = (c, x, y, r) => { c.beginPath(); c.arc(x, y, Math.max(.7, r), 0, 7); c.fill(); };
+    const HIDDEN = [
+      { z: 13, x: -2.6, y: 1.8, r: 1.3, draw(c, x, y, k) { c.fillStyle = paper(255); [[0, 1.75], [.8, 2.05], [-.7, 1.35]].forEach(([a, b], i) => { if ((t * .7 + i * 1.3) % 4 < .3) return; dot(c, x + a * k, y - b * k, .05 * k); dot(c, x + (a + .2) * k, y - b * k, .05 * k); }); } },
+      { z: 21, x: 2.3, y: 2.6, r: 1, draw(c, x, y, k) { c.fillStyle = paper(210); c.save(); c.translate(x, y - 2.6 * k); c.rotate(.18); c.fillRect(-.42 * k, -.13 * k, .72 * k, .27 * k); c.fillStyle = paper(90); c.fillRect(.3 * k, -.09 * k, .13 * k, .19 * k); c.restore(); c.fillRect(x - .06 * k, y - 2.45 * k, .09 * k, .5 * k); c.fillStyle = paper(255); dot(c, x - .5 * k, y - 2.68 * k, .06 * k); } },
+      { z: 30, x: -1.9, y: 1.5, r: 1, draw(c, x, y, k) { c.fillStyle = paper(120); c.fillRect(x - .5 * k, y - 2.2 * k, k, 1.5 * k); c.strokeStyle = paper(255); c.lineWidth = Math.max(1, .05 * k); c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(x + (-.3 + i * .18) * k, y - 1.85 * k); c.lineTo(x + (-.33 + i * .18) * k, y - 1.15 * k); } c.moveTo(x - .42 * k, y - 1.25 * k); c.lineTo(x + .38 * k, y - 1.75 * k); c.stroke(); } },
+      { z: 38, x: 1.8, y: 1.5, r: 1, draw(c, x, y, k) { c.fillStyle = c.strokeStyle = paper(230); c.lineCap = 'round'; c.lineWidth = Math.max(1, .09 * k); c.beginPath(); c.ellipse(x, y - 1.4 * k, .2 * k, .23 * k, 0, 0, 7); c.fill(); c.beginPath(); [[-.2, -.36], [-.08, -.5], [.06, -.51], [.2, -.4], [.36, -.08]].forEach(([a, b]) => { c.moveTo(x + a * .6 * k, y + (-1.4 + b * .5) * k); c.lineTo(x + a * k, y + (-1.4 + b) * k); }); c.stroke(); } },
+      { z: 47, x: 3.2, y: 1, r: 1.8, draw(c, x, y, k) { c.fillStyle = paper(130); [-1.1, -.2, .8, 1.7].forEach((a, i) => { const h = 1.76 * k / 72 * (1 - i % 2 * .07); c.save(); c.translate(x + a * k, y - 26 * h); c.scale(h, h); c.fill(S.MAN); c.restore(); }); } },
+      { z: 56, x: 1.05, y: .1, r: .9, draw(c, x, y, k) { c.fillStyle = paper(235); [-.16, .16].forEach(a => { c.beginPath(); c.ellipse(x + a * k, y - .05 * k, Math.max(1, .1 * k), Math.max(1, .17 * k), a, 0, 7); c.fill(); }); c.strokeStyle = paper(40); c.lineWidth = Math.max(.6, .04 * k); c.beginPath(); [-.16, .16].forEach(a => { c.moveTo(x + (a - .08) * k, y - .06 * k); c.lineTo(x + a * k, y - .15 * k); c.lineTo(x + (a + .08) * k, y - .06 * k); }); c.stroke(); } },
+      { z: S.CABIN - .1, x: 0, y: 3.7, r: 1.5, draw(c, x, y, k) { const n = (st && st.name || T.you).toUpperCase().slice(0, 12), f = Math.min(.85, 4.6 / n.length) * k; c.fillStyle = paper(70); c.fillRect(x - 2 * k, y - 4.2 * k, 4 * k, k); c.fillStyle = paper(255); c.font = '700 ' + f + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y - 3.68 * k, 3.8 * k); } }
+    ];
+
+    /* ---- the walk: how far down the path each scroll position is ---- */
+    function measure() {
+      const y = el => el.getBoundingClientRect().top + scrollY, vh = innerHeight, room = $('nwRoom'), rows = [...document.querySelectorAll('#nwPath .mod')].filter(r => r.offsetHeight), end = world ? world.end() : 90, out = [[0, 0]];
+      const add = (at, zz) => { const p = out[out.length - 1]; if (at > p[0] + 20) out.push([at, zz]); };
+      $('nw').style.setProperty('--nw-top', Math.round(y($('nw'))) + 'px');
+      if (rows.length) { const mid = r => y(r) + r.offsetHeight / 2 - vh / 2; add(mid(rows[0]), 12); add(mid(rows[rows.length - 1]), 50); }
+      const go = $('nwGo').getBoundingClientRect(); goAt = [go.left, go.right, go.top + scrollY];
+      roomAt = room.hidden ? null : [y(room), y(room) + room.offsetHeight];
+      if (roomAt) add((roomAt[0] + roomAt[1] - vh) / 2, 64);
+      add(Math.min(y($('nwLast')), document.documentElement.scrollHeight - vh), end);
+      stops = out;
+    }
+    function goal() {
+      const y = Math.max(0, scrollY); let i = 0; while (i < stops.length - 1 && stops[i + 1][0] <= y) i++;
+      const a = stops[i], b = stops[i + 1]; if (!b) return a[1];
+      if (calm()) return y - a[0] < b[0] - y ? a[1] : b[1];   // a still picture for each part
+      return lerp(a[1], b[1], (y - a[0]) / (b[0] - a[0]));
+    }
+    function resize() {
+      const c = $('nwWorld'), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+      if (w !== box[0] || Math.abs(h - box[1]) > 90) { box = [w, h]; world.size(w, h); you = world.string(st.count, seeded(st.id)); prints(); }   // an address bar sliding away is not a new screen
+      measure(); wake();
+    }
+
+    /* ---- one frame ---- */
+    function paint() {
+      const wide = box[0] > box[1], end = world.end(), h = hour(), near = S.smooth(end - 34, end - 6, z), gate = 1 - S.smooth(2, 13, z), still = calm(), day = S.sky(h).day;
+      const zz = z + lean * Math.max(0, Math.min(4.5, st.far - 3.4)), sp = SPOTS[spot % SPOTS.length], far = Math.max(3.3, st.far * sp[1]);
+      const s = { z: zz, hour: h, t: t, cx: lerp(wide ? .66 : .5, .5, S.smooth(2, 14, z)), dark: dark, back: back, you: you, still: still, lamps: st.lamps, hidden: still ? null : HIDDEN, beam: still ? null : { x: beam.x, y: beam.y, a: beam.a },
+        dim: lerp(.3, .42, day) * S.smooth(6, 14, z) * (1 - near), sky: Math.max(gate, near) * lerp(.8, .94, day), floor: Math.max(gate, near) * lerp(.7, .84, day) };   // darker behind the words, more so by day
+      const who = st.away || gone ? 0 : 1, atGate = z < end / 2;
+      s.who = atGate ? { z: far, x: S.pathX(far) + sp[0], on: who * S.smooth(1.7, 3.2, far - zz) } : { z: S.CABIN - 2.6, x: spot % 2 ? 4.6 : -4.4, on: who * S.smooth(end - 40, end - 22, z) };
+      const t0 = performance.now(); world.draw(s); slow = slow * .9 + (performance.now() - t0) * .1;
+      if (++frames === 40 && slow > 15) { world.coarser(box[0], box[1]); frames = 0; you = world.string(st.count, seeded(st.id)); }   // a slow phone gets bigger dots
+      // the detection box sits on whoever it is, and is never smaller than a fingertip
+      const b = $('cfLook'), at = s.whoAt, show = !!at && (gone || s.who.on > .4) && dark < .5 && (atGate ? z < 4 : near > .8);
+      b.classList.toggle('off', !show); b.classList.toggle('none', gone); b.tabIndex = show ? 0 : -1;
+      if (show) {
+        const full = Math.max(46, 1.98 * at[2]), ww = Math.max(46, .8 * at[2]), x = clamp(at[0] - ww / 2, 6, box[0] - ww - 6), y = at[1] - .88 * at[2] - full / 2;
+        const room = goAt && x + ww > goAt[0] && x < goAt[1] && goAt[2] - scrollY > y ? goAt[2] - scrollY - 12 - y : full, hh = Math.max(46, Math.min(full, room));   // standing close, they reach behind the button: the box stops above it
+        b.style.width = ww + 'px'; b.style.height = hh + 'px'; b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+      }
+      if (!still && beam.a > .5) seek();
+    }
+    function seek() {   // has the flashlight rested on something? Only once it's near enough to make out
+      const h = HIDDEN.find(x => x.at && !found.has(x) && x.at[2] > box[1] * .042 && Math.hypot(x.at[0] - beam.x, x.at[1] - beam.y) < x.at[2] + 26);
+      if (h !== onIt) { onIt = h; onFor = t; return; }
+      if (!h || t - onFor < .45) return;
+      found.add(h); onIt = null;
+      say(T.count.replace('{n}', found.size).replace('{of}', HIDDEN.length) + ' ' + T.found[HIDDEN.indexOf(h)], 6500);
+      if (found.size === HIDDEN.length) setTimeout(() => say(T.foundAll, 7000), 6800);
+    }
+    function frame(now) {
+      raf = 0; if (!on) return;
+      const g = goal(), busy = Math.abs(g - z) > .01 || beam.a > .02 || dark > 0 || back < 1 || lean !== leanTo, dt = Math.min(.12, (now - last) / 1000);
+      if (now - last >= (busy ? 38 : 90)) {
+        last = now; t += dt;
+        z += (g - z) * (1 - Math.exp(-dt * 7)); if (Math.abs(g - z) < .01) z = g;
+        lean += (leanTo - lean) * (1 - Math.exp(-dt * 3)); if (Math.abs(leanTo - lean) < .004) lean = leanTo;
+        beam.to = performance.now() < beam.off ? 1 : 0; beam.a += (beam.to - beam.a) * (1 - Math.exp(-dt * (beam.to ? 9 : 2.2)));
+        if (!dark && back < 1) back = Math.min(1, back + dt / 2.4);
+        const covered = roomAt && scrollY > roomAt[0] + innerHeight * .12 && scrollY + innerHeight < roomAt[1] - innerHeight * .12;
+        if (!covered) paint();
+        if (window.Ambience && Ambience.walk) Ambience.walk(z / world.end());
+      }
+      raf = requestAnimationFrame(frame);   // the browser stops calling this while the tab is hidden
+    }
+    /** Something changed: carry on moving, or (still version) draw the one picture this part of the page needs. */
+    function wake() {
+      if (!on) return;
+      if (!calm()) { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } return; }
+      cancelAnimationFrame(raf); raf = 0; beam.a = dark = lean = leanTo = 0; back = 1; z = goal(); paint();
+      if (window.Ambience && Ambience.walk) Ambience.walk(z / world.end());
+    }
+
+    /* ---- the still prints: a lamp for each step, and the room with the phone ---- */
+    const edge = (a, b, v) => Math.min(S.smooth(0, a, v), S.smooth(0, b, 1 - v));
+    function lampArt(g, w, h, lit, wide) {
+      const L = wide ? 118 : 70, x = L - (wide ? 58 : 40), top = wide ? 40 : 34, y = h - (wide ? 58 : 48), half = wide ? 74 : 52;
+      g.fillStyle = S.grey(5, 1); g.fillRect(0, 0, w, h);
+      S.blob(g, L, y, w * .5, h * .5, 74, lit ? .75 : .5); S.blob(g, L, y + 8, w * .7, 44, 60, .8);
+      if (lit) {
+        const q = g.createLinearGradient(0, top, 0, y); q.addColorStop(0, S.grey(226, .85)); q.addColorStop(1, S.grey(170, .3)); g.fillStyle = q;
+        g.beginPath(); g.moveTo(L - 8, top + 8); g.lineTo(L + 8, top + 8); g.lineTo(L + half, y); g.lineTo(L - half, y); g.fill();
+        S.blob(g, L, y, half * 1.35, 17, 235, .9); S.blob(g, L, top + 8, 44, 44, 255, .85);
+      }
+      g.strokeStyle = '#000'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x, top); g.lineTo(L, top); g.stroke();
+      g.strokeStyle = S.grey(lit ? 150 : 96, 1); g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + 3, y + 6); g.lineTo(x + 3, top + 3); g.lineTo(L - 9, top + 3); g.stroke();
+      g.fillStyle = lit ? '#fff' : S.grey(70, 1); g.fillRect(L - 10, top, 20, 8);
+    }
+    function roomArt(g, w, h) {   // moonlight through the blinds, and the table the phone sits on. Somebody is outside.
+      const box = $('nwRoom').getBoundingClientRect(), ph = $('rcPhone').getBoundingClientRect(), tb = ph.bottom - box.top - 7, cx = ph.left + ph.width / 2, wide = w > 860;
+      g.fillStyle = S.grey(9, 1); g.fillRect(0, 0, w, h); S.blob(g, cx, tb - 90, w * (wide ? .42 : .95), 340, 66, .8);
+      const ww = wide ? 520 : w * .84, x0 = cx - ww / 2 - (wide ? 60 : 0), y0 = Math.max(24, tb - (wide ? 520 : 400)), hh = Math.min(wide ? 330 : 236, tb - y0 - 60), n = wide ? 13 : 10;
+      g.save(); g.beginPath();
+      for (let i = 0; i < n; i++) { const a = y0 + hh * i / n; g.moveTo(x0 + 34, a); g.lineTo(x0 + ww + 34 - i * 2, a + 6); g.lineTo(x0 + ww + 32 - i * 2, a + 6 + hh / n * .5); g.lineTo(x0 + 32, a + hh / n * .5); }
+      g.clip(); const q = g.createLinearGradient(x0, 0, x0 + ww, 0); q.addColorStop(0, S.grey(120, .5)); q.addColorStop(.5, S.grey(215, .95)); q.addColorStop(1, S.grey(150, .5)); g.fillStyle = q; g.fillRect(x0, y0, ww + 40, hh + 20);
+      const k = hh / 62; g.translate(x0 + ww * .7, y0 + hh * .82); g.scale(k, k); g.fillStyle = '#000'; g.fill(S.MAN); g.restore();
+      const tw = wide ? 560 : w * .94; g.fillStyle = S.grey(118, 1); g.fillRect(cx - tw / 2, tb, tw, 4); g.fillStyle = S.grey(4, 1); g.fillRect(cx - tw / 2 + 6, tb + 4, tw - 12, wide ? h : 26); if (!wide) { g.fillStyle = S.grey(5, 1); g.fillRect(0, tb + 30, w, h); }
+      S.blob(g, cx, tb + 1, ph.width * .72, 9, 0, .9);
+    }
+    function prints() {
+      const wide = innerWidth > 860;
+      document.querySelectorAll('#nwPath .mod').forEach(m => {
+        const w = m.offsetWidth, h = m.offsetHeight; if (!h) return;
+        const fade = (x, y) => Math.min(edge(.13, .13, y), wide ? edge(.05, .12, x) : 1);
+        ['', 'lit'].forEach(k => { let c = m.querySelector(':scope > canvas' + (k ? '.lit' : ':not(.lit)')); if (!c) { c = document.createElement('canvas'); c.className = k; c.setAttribute('aria-hidden', 'true'); m.insertBefore(c, m.querySelector('.ev')); } S.still(c, w, h, (g, a, b) => lampArt(g, a, b, !!k, wide), { fade: fade, still: true }); });
+      });
+      const room = $('nwRoom'); if (!room.hidden && room.offsetHeight) S.still(room.querySelector('canvas'), room.offsetWidth, room.offsetHeight, roomArt, { fade: (x, y) => edge(.09, .09, y), still: true });
+    }
+
+    /* ---- things that happen ---- */
+    function say(text, ms) { const c = $('cfCap'); c.textContent = text; c.classList.add('on'); clearTimeout(capTimer); capTimer = setTimeout(() => c.classList.remove('on'), ms || 5000); }
+    function look() {   // look closer, and nobody is there. A few seconds later they are, somewhere else.
+      if (gone) return;
+      leanTo = 1; clearTimeout(lookTimer);
+      setTimeout(() => { gone = true; tag(); say(C.found[line++ % C.found.length], 5600); wake(); }, calm() ? 0 : 650);
+      lookTimer = setTimeout(() => { gone = false; leanTo = 0; spot++; tag(); wake(); }, 6800);
+    }
+    function tag() { $('cfTag').textContent = gone ? C.none : st.named ? st.name || T.you : C.one; }
+    function powerCut() {   // once a visit. Three slow steps down and three back, never a strobe
+      if (!on || calm() || store('leads-nw-cut')) return;
+      if (document.hidden || veiled() || gone || !raf || $('nw').querySelector('.btn:active')) { setTimeout(powerCut, 4000); return; }
+      store('leads-nw-cut', '1');
+      if (window.Ambience && Ambience.cut) Ambience.cut(2.4);
+      [[0, .8], [170, .25], [560, 1], [2250, .4], [2620, .85], [3000, 0]].forEach(([ms, v]) => setTimeout(() => { dark = v; if (v === 1) { back = 0; spot++; } }, ms));
+      setTimeout(() => say(T.cut, 5200), 3300);
+    }
+    function ring() {   // the phone is heard through the trees, and louder the closer they get. It doesn't nag for the whole game.
+      setTimeout(ring, 5000);
+      if (!on || document.hidden || veiled() || !$('rcall').classList.contains('live') || !(window.HubSound && HubSound.wanted()) || !window.Ambience || !Ambience.playing()) return;
+      if (rings++ < 9 || rings % 9 === 0) Ambience.ring(.25 + .75 * S.smooth(20, 60, z) * (1 - S.smooth(66, 86, z) * .6));
+    }
+
+    function point(x, y, ms) { beam.x = x; beam.y = y; beam.off = performance.now() + ms; if (beam.a < .02) { beam.a = .02; } }
+    function listen() {
+      window.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') point(e.clientX, e.clientY, 9000); }, { passive: true });
+      ['touchstart', 'touchmove'].forEach(k => window.addEventListener(k, e => { const f = e.touches[0]; if (f) point(f.clientX, f.clientY, 2600); }, { passive: true }));
+      window.addEventListener('scroll', () => { if (calm()) wake(); }, { passive: true });
+      let rt = 0; const later = () => { clearTimeout(rt); rt = setTimeout(resize, 160); };
+      window.addEventListener('resize', later);
+      if (window.ResizeObserver) { let h = 0; new ResizeObserver(() => { const n = $('nw').offsetHeight; if (Math.abs(n - h) > 4) { h = n; clearTimeout(rt); rt = setTimeout(() => { prints(); measure(); wake(); }, 160); } }).observe($('nw')); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on) { prints(); measure(); wake(); } });
+      new MutationObserver(wake).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // CRT on / off
+      try { reduce.addEventListener('change', wake); } catch (e) { /* old Safari: fine */ }
+      $('cfLook').addEventListener('click', look);
+      const m = $('nwMenu'), top = m.closest('.top');
+      m.addEventListener('click', () => { const open = top.classList.toggle('open'); m.setAttribute('aria-expanded', String(open)); m.textContent = open ? T.close : T.menu; measure(); });
+    }
+
+    return {
+      /** state: { id, name, count (accepted, 0 = unknown), far (metres), lamps, named (their own name on the tag), away (nobody there) } */
+      open(state) {
+        const first = !on; st = state; on = true;
+        if (!world) { world = NightWorld.make($('nwWorld'), seeded); listen(); setTimeout(powerCut, 14000); setTimeout(ring, 1500); }
+        tag(); box = [0, 0]; resize(); if (first && !calm()) paint();
+      },
+      close() { on = false; cancelAnimationFrame(raf); raf = 0; },
+      /** 0 at the gate, 1 at the cabin. The page's other scares wait for them to walk in. */
+      depth() { return on && world ? z / world.end() : 1; },
+      /** True at the gate and at the cabin: nothing pops up over the first screen and its button, or over their light. */
+      quiet() { const d = on && world ? z / world.end() : .5; return d < .14 || d > .92; }
+    };
+  })();
+
+  /** The nights left, scratched in fives. */
   function drawTally(n) {
     const box = $('dzTally'), r = seeded('wall'); box.textContent = '';
-    if (n < 2 || n > 90) return;
+    if (!(n >= 1 && n <= 90)) return;
     for (let left = n; left > 0; left -= 5) {
       const k = Math.min(5, left), j = () => (r() * 3 - 1.5).toFixed(1); let d = '';
       for (let i = 0; i < Math.min(4, k); i++) d += 'M' + (5 + i * 7 + +j()) + ' ' + (3 + +j()) + 'L' + (5 + i * 7 + +j()) + ' ' + (25 + +j());
@@ -2008,40 +2481,30 @@
       box.insertAdjacentHTML('beforeend', '<svg viewBox="-2 0 36 28"><path d="' + d + '"/></svg>');
     }
   }
-  /** One figure per accepted person (a count, never names). One of them is you. */
-  function drawCrowd(n, id) {
-    const box = $('dzCrowd'), r = seeded(id), you = Math.floor(r() * n), h = seeded('crowd'); box.textContent = '';
-    if (n > 200) return;
-    for (let i = 0; i < n; i++) { const p = document.createElement('i'); if (i === you) p.className = 'you'; p.style.setProperty('--h', (h() * 4 - 2).toFixed(1) + 'px'); box.appendChild(p); }
+
+  /** Who gets the night watch: accepted, and results are out. */
+  function isCamper(ctx) { const a = ctx.applicant; return !!(ctx.resultsReleased && a && (a.status === 'ACCEPTED' || a.status === 'CONFIRMED')); }
+  /** Nights left until the Offsite, counted on Manila's calendar, so every part of the page agrees. 0 = today, below 0 = it has started, null = no date. */
+  function campNights(ctx) {
+    const iso = (ctx.deadlines || {}).camp || ctx.campStart, day = ms => Math.floor((ms + 288e5) / 864e5), at = iso ? new Date(iso).getTime() : NaN;
+    return isNaN(at) ? null : day(at) - day(Date.now());
   }
 
-  /** CAM 05: the camp at night, for accepted people. Fewer nights left = the figure is nearer. "Look closer" and it's gone. */
+  /** CAM 05 and the walk to the cabin (Night). Fewer nights left = whoever is on the camera stands nearer. */
   function renderCampFeed(ctx) {
-    const a = ctx.applicant, box = $('campFeed'), C = BRAND.campFeed, camp = (ctx.deadlines || {}).camp || ctx.campStart;
-    const days = camp ? Math.ceil((new Date(camp).getTime() - Date.now()) / 864e5) : 0;
-    const on = !!(ctx.resultsReleased && a && (a.status === 'ACCEPTED' || a.status === 'CONFIRMED'));
-    document.body.classList.toggle('camper', on);
+    const on = isCamper(ctx), a = ctx.applicant, N = BRAND.nightWatch;
+    document.body.classList.toggle('camper', on); $('nw').hidden = $('nwMenu').hidden = !on;
     if (window.HubSound) HubSound.retune();
-    box.hidden = !on || days < 1;
-    if (box.hidden) return;
-    // where it stands: [x, y, size] in the drawing. By the trees, down the path, under the lamp, at the door.
-    const SPOTS = [[186, 204, .72], [206, 216, .95], [236, 230, 1.3], [296, 208, .72]];
-    const nearest = days > 30 ? 0 : days > 14 ? 1 : days > 6 ? 2 : 3;
-    let at = nearest, line = 0, timer = 0;
-    const cap = () => { $('cfCap').textContent = (days === 1 ? C.night : C.nights).replace('{n}', days); };
-    const stand = i => {
-      const [x, y, k] = SPOTS[i]; at = i;
-      $('cfWho').setAttribute('transform', 'translate(' + x + ' ' + (y - 26 * k) + ') scale(' + k + ')');
-      const b = $('cfBox').style; b.left = (x / 4.8) + '%'; b.top = ((y - 36 * k) / 2.7) + '%'; b.width = (30 * k / 4.8) + '%'; b.height = (84 * k / 2.7) + '%';
-      box.classList.remove('gone');
-    };
-    cap(); stand(nearest);
-    $('cfLook').onclick = () => {
-      clearTimeout(timer); box.classList.remove('look'); void box.offsetWidth; box.classList.add('look', 'gone');
-      $('cfBox').querySelector('b').textContent = C.none;
-      $('cfCap').textContent = C.found[line++ % C.found.length];
-      timer = setTimeout(() => { box.classList.remove('look'); $('cfBox').querySelector('b').textContent = C.one; cap(); stand((at + 1) % SPOTS.length); }, 7000);
-    };
+    if (!on) { Night.close(); return; }
+    const n = campNights(ctx), over = n !== null && n < -2, say = n === null ? N.tba : over ? N.over : n < 0 ? N.here : n === 0 ? N.today : n === 1 ? N.last : N.nights, c = ctx.cohort;
+    $('nwFile').textContent = a.id + ' // ' + (N.status[a.status] || a.status);
+    $('nwWho').textContent = a.firstName ? a.firstName + ',' : ''; $('nwNights').textContent = say[0].replace('{n}', n); $('nwLine').textContent = say[1];
+    $('nwNights').classList.toggle('long', $('nwNights').textContent.length > 10);
+    $('nwPath').append($('statusNote'), $('mods'));   // the core team's note first, then the lamps
+    const lamps = renderSteps(ctx), count = c && c.accepted > 1 ? c.accepted : 0;
+    $('nwLights').textContent = !count ? N.light : N.lights.replace('{n}', count) + (c.paid ? ' ' + N.counts.replace('{paid}', c.paid).replace('{reqs}', c.reqs) : '');
+    renderGo(ctx);
+    Night.open({ id: a.id, name: a.firstName || '', count: count > 200 ? 0 : count, far: n === null ? 12 : 3.4 + Math.max(0, Math.min(45, n)) * .2, lamps: lamps, named: n !== null && n <= 1, away: over });
   }
 
   /** The core team's VIEW AS panel: Home as one person (ID or email) or as a sample of each result. Admins and previews only. */
@@ -2275,7 +2738,7 @@
     document.body.classList.toggle('hub-off', R && !ctx.isAdmin && (!a || fileClosed));
     try { renderDueStrip(ctx); } catch (e) { console.error(e); }
     try { renderRoomCall(ctx); } catch (e) { console.error(e); }
-    try { renderDossier(ctx); } catch (e) { console.error(e); }
+    if (isCamper(ctx)) try { renderDossier(ctx); } catch (e) { console.error(e); }
     try { renderCampFeed(ctx); } catch (e) { console.error(e); }
     try { renderReferral(R ? null : ctx.referral); } catch (e) { console.error(e); }
     try {   // Pre-LEADS banner: hidden after its date and for confirmed campers (copy + date in BRAND.preleadsBanner)
@@ -2303,7 +2766,7 @@
       if (a && a.reveal && !document.querySelector('.replay-tape')) {
         const r = document.createElement('a'); r.className = 'btn ghost replay-tape'; r.target = '_top';
         r.href = document.body.dataset.base + '?reveal=1'; r.textContent = '\u25B6 Replay your tape';
-        $('mods').parentNode.insertBefore(r, $('mods'));
+        if (isCamper(ctx)) $('nwEnd').append(r); else $('mods').parentNode.insertBefore(r, $('mods'));
       }
     } catch (e) { console.error(e); }
 
@@ -2322,7 +2785,6 @@
       };
       place();
       if (!window.__statusPlaced) { window.__statusPlaced = 1; try { one.addEventListener('change', place); } catch (e) { /* old Safari: fine */ } }
-      if (!main.dataset.scroll) $('nextAct').hidden = true;   // the big button up top already says it
       if (main.dataset.scroll) main.closest('.cta').hidden = true;   // "Check my status" would only scroll to the card right below
     }
     if (!a) renderIntel(ctx);
@@ -2703,7 +3165,7 @@
     let want = true, film = false;
     try { want = localStorage.getItem('leads-sound') !== 'off'; } catch (e) { /* storage blocked: default on */ }
     const paint = () => { $('soundLbl').textContent = want ? 'Sound on' : 'Sound off'; chip.setAttribute('aria-pressed', String(want)); chip.classList.toggle('rolling', !!(want && window.Ambience && Ambience.playing())); };
-    const go = () => { if (want && !film && window.Ambience) Ambience.start(document.body.classList.contains('camper') ? 'camp' : 'hub'); paint(); };   // accepted people get the song, everybody else the hub score
+    const go = () => { if (want && !film && window.Ambience) Ambience.start(document.body.classList.contains('camper') ? 'camp' : 'hub'); paint(); };   // accepted people get the woods and the song, everybody else the hub score
     const first = e => {
       if (chip.contains(e.target)) return;   // the chip's own click decides
       window.removeEventListener('click', first, true); window.removeEventListener('touchend', first, true); window.removeEventListener('keydown', first, true); go();
