@@ -43,6 +43,14 @@ function setup_sheet() {
     const old = head_(t), miss = want.filter(h => old.indexOf(h) < 0);
     if (miss.length) look(t.getRange(1, old.length + 1, 1, miss.length).setValues([miss]));
   }));
+  // looks only: times show the seconds (who used a code first can come down to them), and emails fit
+  ['L', 'R'].forEach(mode => Object.keys(TABS).forEach(name => {
+    const t = tab_(name, mode);
+    head_(t).forEach((h, i) => {
+      if (/At$/.test(h)) { t.getRange(2, i + 1, t.getMaxRows() - 1, 1).setNumberFormat('yyyy-mm-dd hh:mm:ss'); t.setColumnWidth(i + 1, 150); }
+      if (/^(Email|EarnedBy|RedeemedBy|Token)$/.test(h)) t.setColumnWidth(i + 1, 250);
+    });
+  }));
   SpreadsheetApp.flush();
   console.log('Ready: ' + ss.getName() + '. Next: Script Properties PORTAL_SHEET_ID and TRACKER_SHEET_ID, then Settings.');
 }

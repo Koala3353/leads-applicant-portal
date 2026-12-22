@@ -179,7 +179,7 @@ function rooms() {
   if (n === shown) return; const jump = n - shown > 1, first = !shown, last = c[n - 1]; shown = n;
   hall.show(c.map(name), jump); $('said').textContent = name(last) + '. ' + SAID[(n - 1) % SAID.length];
   $('past').replaceChildren(...(n > 1 ? [el('span', '', 'Before that'), ...c.slice(-1 - PAST, -1).reverse().map(x => el('b', '', name(x)))] : [el('span', '', 'The first room')]));
-  if (first && n > PAST + 1) note('You came in late, and ' + n + ' rooms have already gone by. I only repeat the last four, so listen closely from here.');
+  if (first && n > PAST + 1) note(marks.some(m => m.size) ? 'There you are. Your circles are where you left them, but I only repeat the last four rooms, so check those first.' : 'You came in late, and ' + n + ' rooms have already gone by. I only repeat the last four, so listen closely from here.');
   if (!first || !jump) { sound.room(name(last)[0]); if (!document.hidden) buzz(30); }
   say(name(last)); if (Date.now() < holdTo && $('hold').hidden) held('Hold still. You were in the middle of something.');
 }

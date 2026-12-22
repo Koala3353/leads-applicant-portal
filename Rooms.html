@@ -148,7 +148,7 @@
     <div class="lobby" aria-hidden="true">
       <p class="sign"><span class="no on">No</span><span class="yes on">vacancy</span></p>
       <ul class="rack" id="rack">
-        <? for (var k = 0; k < 24; k++) { var L = 'LEADS'.charAt(k % 5), gone = [2, 5, 6, 11, 13, 17, 20, 21].indexOf(k) >= 0; ?><li class="<?= (gone ? 'gone' : '') + (k > 15 ? ' wide' : k > 7 ? ' second' : '') ?>"><b><?= L + (k % 5 * 15 + 1 + k * 4 % 15) ?></b></li><? } ?>
+        <? for (var k = 0; k < 24; k++) { var L = 'LEADS'.charAt(k % 5), gone = [2, 5, 6, 11, 13, 17, 20, 21].indexOf(k) >= 0; ?><li class="<?= (gone ? 'gone' : '') + (k > 15 ? ' wide' : k > 7 ? ' second' : '') ?>"><b><?= L + (k % 5 * 15 + 1 + (k * 4 + (k > 14 ? 7 : 0)) % 15) ?></b></li><? } ?>
       </ul>
     </div>
 
