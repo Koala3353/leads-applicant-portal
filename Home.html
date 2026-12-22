@@ -2449,16 +2449,16 @@
       }
       /** The screen is off, and it's a mirror. You first, close and at eye level; then everybody else who got in, standing behind you. */
       function glass(q, s, a) {
-        const you = smooth(22.6, 25.5, q), all = smooth(25.5, 29.4, q), mx = s.lean, breathe = s.still ? 0 : Math.sin(s.t * 1.1), tall = H > W, R = Math.min(W * .2, H * .115), x = W / 2 + mx * W * .035, y = H * (tall ? .43 : .42) + breathe * R * .025;
+        const you = smooth(22.6, 25.5, q), all = smooth(25.5, 29.4, q), mx = s.lean, breathe = s.still ? 0 : Math.sin(s.t * 1.1), tall = H > W, R = Math.min(W * .2, H * .115), x = W / 2 + mx * W * .035, up = H * (s.up || 0), y = H * (tall ? .43 : .42) - up + breathe * R * .025;   // up: once the question scrolls away they go with it, so the closing line stays under the face
         g.fillStyle = grey(6, a); g.fillRect(0, 0, W, H); blob(g, W * .5, H * .4, W * .85, H * .6, 74, .5 * you * a);
         const q2 = seeded('behind');
         for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {   // the people behind you come out of the dark, the nearest last
           const u = (i + (row % 2 ? .5 : 0) + (q2() - .5) * .5) / 8.5, tallness = H * (tall ? .47 + row * .05 : .34 + row * .085) * (.93 + q2() * .12), k = tallness / 72, X = W * (u * 1.24 - .12) - mx * W * (.012 + .01 * row), v = 32 + row * 15, show = smooth(row * .22, .56 + row * .22, all); if (Math.abs(X - x) < R * (1.7 - row * .1) && row > 0 || show < .02) continue;
-          g.save(); g.globalAlpha = show; g.translate(X, H * (.9 + row * .06) - 26 * k); g.scale(k, k); g.fillStyle = grey(v, 1); g.fill(MAN); g.restore();
+          g.save(); g.globalAlpha = show; g.translate(X, H * (.9 + row * .06) - 26 * k - up * .35); g.scale(k, k); g.fillStyle = grey(v, 1); g.fill(MAN); g.restore();
         }
         if (you < .02) return;
         g.save(); g.globalAlpha = you; g.translate(x, y);
-        const body = () => { g.beginPath(); g.moveTo(-R * 2.75, H); g.bezierCurveTo(-R * 2.7, R * 2.6, -R * 2.2, R * 1.95, -R * .95, R * 1.62); g.quadraticCurveTo(-R * .52, R * 1.5, -R * .5, R * .95); g.lineTo(R * .5, R * .95); g.quadraticCurveTo(R * .52, R * 1.5, R * .95, R * 1.62); g.bezierCurveTo(R * 2.2, R * 1.95, R * 2.7, R * 2.6, R * 2.75, H); }, head = () => { g.beginPath(); g.ellipse(0, 0, R * .86, R * 1.16, 0, 0, 7); };
+        const body = () => { g.beginPath(); g.moveTo(-R * 2.75, H + up); g.bezierCurveTo(-R * 2.7, R * 2.6, -R * 2.2, R * 1.95, -R * .95, R * 1.62); g.quadraticCurveTo(-R * .52, R * 1.5, -R * .5, R * .95); g.lineTo(R * .5, R * .95); g.quadraticCurveTo(R * .52, R * 1.5, R * .95, R * 1.62); g.bezierCurveTo(R * 2.2, R * 1.95, R * 2.7, R * 2.6, R * 2.75, H); }, head = () => { g.beginPath(); g.ellipse(0, 0, R * .86, R * 1.16, 0, 0, 7); };
         const lit = (x0, x1, l, m, d) => { const f = g.createLinearGradient(x0, 0, x1, 0); f.addColorStop(0, grey(l, 1)); f.addColorStop(.45, grey(m, 1)); f.addColorStop(1, grey(d, 1)); return f; };
         g.fillStyle = lit(-R * 2.7, R * 2.7, 120, 46, 16); body(); g.fill(); g.fillStyle = lit(-R * .9, R * .9, 206, 112, 34); head(); g.fill();
         g.save(); head(); g.clip(); g.fillStyle = grey(12, 1); g.beginPath(); g.ellipse(R * .12, -R * 1.02, R * 1.12, R * .72, -.12, 0, 7); g.fill(); blob(g, -R * .34, -R * .02, R * .3, R * .16, 0, .75); blob(g, R * .34, -R * .02, R * .3, R * .16, 0, .8); blob(g, R * .02, R * .62, R * .32, R * .08, 0, .55); blob(g, R * .1, R * .34, R * .14, R * .12, 0, .4); g.restore();
@@ -2487,7 +2487,7 @@
     const hour = () => ((Date.now() + 288e5) % 864e5) / 36e5;   // Manila, 0 to 24
     // where they stand on the camera: [side of the path, how much of the distance is left]. They move along this list.
     const SPOTS = [[.42, 1], [-.95, .74], [1.15, .86], [-.3, .62]];
-    let world = null, box = [0, 0], st = null, on = false, raf = 0, last = 0, z = 0, stops = [[0, 0]], roomAt = null, goAt = null, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
+    let world = null, box = [0, 0], st = null, on = false, raf = 0, last = 0, z = 0, stops = [[0, 0]], roomAt = null, goAt = null, askAt = Infinity, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
     const beam = { x: 0, y: 0, a: 0, to: 0, off: 0 }, found = new Set(); let onIt = null, onFor = 0;
 
     /* what the flashlight finds: z down the path, x beside it, y off the ground, r = size, all in metres. Drawn in grey light. */
@@ -2515,6 +2515,7 @@
       const door = y($('nwIn')), file = $('dossier');
       add(door - vh * .15, S.DOOR); add(door + vh * .9, S.DOOR + 7); add(y(file) + file.offsetHeight - vh * .35, S.DOOR + 16);   // through the door, the screens come on, and past the file
       add(y($('nwLast')), S.DOOR + 23); add(y($('nwEnd')) - vh * .55, S.END);
+      const ask = $('nwLast').querySelector('.nw-ask'), h2 = ask.querySelector('h2'); askAt = y(ask) + ask.offsetHeight - h2.offsetHeight - (parseFloat(getComputedStyle(h2).top) || 0);   // where the question lets go of the top of the screen
       stops = out;
     }
     function goal() {
@@ -2562,7 +2563,7 @@
     function paint() {
       const wide = box[0] > box[1], h = hour(), gate = 1 - S.smooth(2, 13, z), still = calm(), day = S.sky(h).day, q = z - S.DOOR;
       const zz = z + lean * Math.max(0, Math.min(4.5, st.far - 3.4)), sp = SPOTS[spot % SPOTS.length], far = Math.max(3.3, st.far * sp[1]);
-      const s = { z: zz, hour: h, t: t, cx: lerp(wide ? .66 : .5, .5, S.smooth(2, 14, z)), dark: dark, still: still, lean: turn, lamps: st.lamps, hidden: still ? null : HIDDEN, beam: still ? null : { x: beam.x, y: beam.y, a: beam.a },
+      const s = { z: zz, hour: h, t: t, cx: lerp(wide ? .66 : .5, .5, S.smooth(2, 14, z)), dark: dark, still: still, lean: turn, up: Math.max(0, scrollY - askAt) / innerHeight, lamps: st.lamps, hidden: still ? null : HIDDEN, beam: still ? null : { x: beam.x, y: beam.y, a: beam.a },
         dim: lerp(.12, .3, day) * S.smooth(6, 14, z) * (1 - S.smooth(66, 74, z)), sky: gate * lerp(.8, .94, day), floor: gate * lerp(.7, .84, day), shade: 0 };   // darker behind the words at the gate, more so by day
       if (q > 0) {
         if (!reel || reel.for !== trail.length) { reel = develop(); reel.for = trail.length; reelAt = t; }   // they went back out and came in again: a longer tape
