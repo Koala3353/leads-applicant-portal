@@ -63,11 +63,12 @@ function replyTo_() {
 /** The email for one player: { subject, text, html }. */
 function invite_(r, nick, g) {
   const t = String(r.Token).trim(), link = PAGE_URL + (t ? '?t=' + t : '?practice=1'), start = g && g.start ? g.start : 0, f = p => Utilities.formatDate(new Date(start), 'Asia/Manila', p);
-  const name = String(nick).trim().split(/\s+/)[0].slice(0, 24) || 'Agent', long = start ? 'On ' + f('EEEE, MMMM d') + ' at ' + f('h:mm a') : 'One of these nights', mins = g ? Math.max(5, Math.round(g.every * g.max / 60 / 5) * 5) : 20, keys = g ? g.winners : 20;
-  const v = { name: name, id: String(r.ApplicantID).trim(), link: link, start: start, when: start ? f('EEE, MMM d') + ' at ' + f('h:mm a') : 'To be announced', long: long, mins: mins, keys: keys,
-    subject: start ? 'Room Call: your phone rings ' + f('EEEE') + ' at ' + f('h:mm a') : 'Room Call: your phone is about to ring', preheader: 'Circle five rooms in a row and you get into room signups early.' };
+  const name = String(nick).trim().split(/\s+/)[0].slice(0, 24) || 'Agent', long = start ? 'On ' + f('EEEE, MMMM d') + ' at ' + f('h:mm a') : 'One of these nights', mins = g ? Math.max(5, Math.round(g.every * g.max / 60 / 5) * 5) : 45, keys = g ? g.winners : 20, shape = { KEY: 'key', CROSS: 'cross', FRAME: 'frame' }[g && g.shape] || 'key';
+  const v = { name: name, id: String(r.ApplicantID).trim(), link: link, start: start, when: start ? f('EEE, MMM d') + ' at ' + f('h:mm a') : 'To be announced', long: long, mins: mins, keys: keys, shape: shape,
+    subject: start ? 'Room Call: your phone rings ' + f('EEEE') + ' at ' + f('h:mm a') : 'Room Call: your phone is about to ring', preheader: 'Circle every room that makes up the ' + shape + ' and you get into room signups early.' };
   v.text = 'Keep your phone close, ' + name + '.\n\n' + long + ', I\'ll be reading out room numbers over the phone, one after another. You\'ll have your own floor plans in front of you. Whenever I call a room that\'s on one of them, circle it.\n\n' +
-    'Once you have five in a row, call it in. The first ' + keys + ' people who do get a code that lets them into room signups before everybody else.\n\nYour line: ' + link + '\nThat link is yours alone, so please don\'t pass it around.\n\n' +
+    'Some of the rooms on each plan are shaded in the shape of a ' + shape + '. Once you\'ve circled all of those, call it in. The first ' + keys + ' people who do get a code that lets them into room signups before everybody else.\n\n' +
+    'Rooms come up more than once, so don\'t panic if you miss one. Do keep an ear out for housekeeping, though. They wipe a whole row every now and then, and those rooms have to be called again.\n\nYour line: ' + link + '\nThat link is yours alone, so please don\'t pass it around.\n\n' +
     'Come a few minutes early if you can. There\'s a practice round while you wait, and if you\'re late you can still play what\'s left of the game.\n\nWe have been watching. Now pick up the phone.\nI.R.I.S.';
   v.html = inviteHtml_(v);
   return v;
@@ -99,8 +100,9 @@ function inviteHtml_(v) {
 
   const memo = p(strong('Keep your phone close, ' + esc_(v.name) + '.')) +
     p(strong(esc_(v.long)) + ', I&rsquo;ll be reading out room numbers over the phone, one after another. You&rsquo;ll have your own floor plans in front of you. Whenever I call a room that&rsquo;s on one of them, circle it.') +
-    callout('FIVE IN A ROW GETS YOU A KEY.') +
-    p('Once you have a full line, call it in. The first ' + strong(v.keys + ' people') + ' who do get a code, and that code lets you into room signups before they open to everybody else.') +
+    callout('CIRCLE THE WHOLE ' + v.shape.toUpperCase() + ' AND YOU GET IN EARLY.') +
+    p('Some of the rooms on each plan are shaded in the shape of a ' + v.shape + '. Once you&rsquo;ve circled all of those, call it in. The first ' + strong(v.keys + ' people') + ' who do get a code, and that code lets you into room signups before they open to everybody else.') +
+    p('Rooms come up more than once, so don&rsquo;t panic if you miss one. Do keep an ear out for housekeeping, though. They wipe a whole row every now and then, and those rooms have to be called again.') +
     kv([['When', v.when], ['Where', 'On your phone, through the button below'], ['How long', 'About ' + v.mins + ' minutes at most'], ['Bring', 'Your thumbs, and sound if you can']]) +
     p(hl('This link is yours alone.') + ' It opens your floor plans and nobody else&rsquo;s, so please don&rsquo;t pass it around.') +
     button(v.link, 'Open my line') + '<div style="height:10px;font-size:0;line-height:0;">&nbsp;</div>' +

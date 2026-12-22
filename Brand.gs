@@ -404,7 +404,7 @@ const BRAND = {
   // Home's Room Call card: the bingo game that wins a key (renderRoomCall in Home.html). {when} = Manila date and time
   roomCall: {
     k: 'Room Call', soon: 'Your room phone rings on {when}.', tba: 'Your room phone is going to ring.', live: 'Your room phone is ringing.', over: 'The calls are over.', open: 'Room signups are open.',
-    text: 'It\'s a live game. The first few people to finish a line win a key, and a key gets you into room signups before everybody else. The link is yours alone.',
+    text: 'It\'s a live game. Circle the rooms that make up a key before the keys run out, and you get into room signups before everybody else. The link is yours alone.',
     textTba: 'It\'s a live game, and winning it gets you into room signups before everybody else. The time will show up here once it\'s set.',
     textLive: 'Pick up before the keys run out. If you\'re late you can still join.', textOver: 'If you won a key, take it to the front desk. Everybody else gets in on {when}.', textOverTba: 'If you won a key, take it to the front desk. Everybody else gets in a little later.', textOpen: 'You don\'t need a key anymore, so go and pick your room.',
     go: 'Open my line', goLive: 'Pick up', desk: 'Go to the front desk', have: 'I already have a code', sample: 'Preview: this opens a practice round, never their real link.'

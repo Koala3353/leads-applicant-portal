@@ -159,7 +159,7 @@ function check_setup() {
     s.bad.forEach(k => fix.push('Settings › ' + k + ' can\'t be read, so it is being ignored.'));
     const start = live ? s.GAME_START : s.REHEARSAL_START, open = live ? s.OPEN_ALL_AT : s.REHEARSAL_OPEN_ALL_AT;
     const g = game_(mode), end = g && g.start ? g.start + g.every * g.max * 1000 : 0;
-    if (!start) fix.push((live ? 'GAME_START' : 'REHEARSAL_START') + ' is empty.'); else ok.push('Game: ' + when_text_(start) + ', ' + g.max + ' numbers, at most ' + Math.round(g.every * g.max / 60) + ' minutes');
+    if (!start) fix.push((live ? 'GAME_START' : 'REHEARSAL_START') + ' is empty.'); else ok.push('Game: ' + when_text_(start) + ', ' + g.max + ' turns of ' + g.every + ' seconds, at most ' + Math.round(g.every * g.max / 60) + ' minutes. Shape to circle: ' + g.shape);
     if (start && start < now) fix.push('The start time has passed.');
     if (!open) fix.push((live ? 'OPEN_ALL_AT' : 'REHEARSAL_OPEN_ALL_AT') + ' is empty, so nobody without a code can get in.');
     else { ok.push('Signups open to all: ' + when_text_(open)); if (end && open < end) fix.push('Signups open to everybody before the game can end, so codes would be worth nothing.'); }

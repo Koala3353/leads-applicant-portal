@@ -8,7 +8,7 @@
  *   Invite.gs   the invite email
  *
  * Script Properties (this repo is public: never paste an ID here): SHEET_ID (setup_sheet fills it in), PORTAL_SHEET_ID,
- * TRACKER_SHEET_ID. The game keeps its own there too: GAME_L and GAME_R (the secret call order; see game_).
+ * TRACKER_SHEET_ID. The game keeps its own there too: GAME_L and GAME_R (the secret plan of the night; see game_ and night_).
  *
  * Two games never mix: L = the real one, R = the rehearsal. The token's first letter says which, and each has its own
  * tabs ("Players" and "Players (rehearsal)"), so nothing done in a rehearsal can reach a real row.
@@ -30,19 +30,19 @@ const CODE_ABC = '34679CDFGHJKMNPQRTVWXY';            // no 0/O, 1/I/L, 2/Z, 5/S
 const CODE_LEN = 8, PER_CARD = 25, FREE = 12, BALLS = 75, ADDREQ_MOST = 23;   // 9 add req tasks: Easy 1, Medium 3, Hard 5
 const TOP_SHOWN = 60;                                   // players see their "Top X%" only up to this
 const LOCKOUT = 3000;                                  // ms, after a false claim
+const GRACE = 10000;                                   // ms: a finished shape can still be called in this long after a row of it is wiped (a phone hears about it up to 5 s late)
 const LIMITS = { body: 300, claimsPerMinute: 12, falseLogged: 40 };
 const FRESH = { game: 15000, roster: 300000, won: 45000 };   // ms before a cached copy gets refreshed
-const REHEARSAL = { every: 5, max: 75 };               // a rehearsal calls fast
+const REHEARSAL = { every: 5, max: 240 };              // a rehearsal calls fast
 
-/** The 12 lines of a card as cell numbers (0 to 24, read across): rows 1-5, columns L E A D S, two diagonals. */
-const LINES = (function () {
-  const out = [], five = f => [0, 1, 2, 3, 4].map(f);
-  for (let r = 0; r < 5; r++) out.push(five(i => r * 5 + i));
-  for (let c = 0; c < 5; c++) out.push(five(i => i * 5 + c));
-  out.push(five(i => i * 6), five(i => (i + 1) * 4));
-  return out;
-})();
-const LINE_NAMES = ['ROW 1', 'ROW 2', 'ROW 3', 'ROW 4', 'ROW 5', 'COLUMN L', 'COLUMN E', 'COLUMN A', 'COLUMN D', 'COLUMN S', 'DIAGONAL 1', 'DIAGONAL 2'];
+/** What has to be circled to win, as cell numbers (0 to 24, read across; the middle, 12, is always free). Settings › PATTERN picks one. The page draws the same shapes: docs/room-call/rules.js. */
+const PATTERNS = {
+  KEY: [1, 2, 3, 6, 8, 11, 13, 17, 22, 23],
+  CROSS: [0, 4, 6, 8, 16, 18, 20, 24],
+  FRAME: [0, 1, 2, 3, 4, 5, 9, 10, 14, 15, 19, 20, 21, 22, 23, 24]
+};
+/** How a night goes (night_). Tuned with test/night.js so 80 keys last about 40 minutes at 340 turns of 8 seconds: run that again after changing anything here. */
+const NIGHT = { quiet: .1, last: .2, gap: 25, most: 130, between: [8, 13], deck: 'CCOT', crossed: 4 };
 
 function doPost(e) {
   let out; copy_.memo = {}; get_.ahead = null; book_.open = null;
@@ -76,17 +76,17 @@ function answer_(body, now) {
   return { ok: false, code: 'bad' };
 }
 
-/** What one player may know: the calls so far (never one that hasn't been made), how many keys are left, their own code. */
+/** What one player may know: the turns so far (never one that hasn't come), how many keys are left, their own code. */
 function state_(me, g, won, now) {
   const at = phase_(g, won, now), mine = won.by[me.email];
-  const out = { ok: true, now: Date.now(), game: g.id, phase: at.phase, start: g.start, every: g.every, max: g.max,
+  const out = { ok: true, now: Date.now(), game: g.id, phase: at.phase, start: g.start, every: g.every, max: g.max, shape: g.shape,
     calls: g.order.slice(0, at.called), left: Math.max(0, g.winners - won.n), of: g.winners, openAll: g.openAll };
   if (me.mode === 'R') out.rehearsal = true;
   if (mine) out.code = mine;
   return out;
 }
 
-/** soon → live → over, and how many numbers have been called. The last number gets a full turn before the game closes. */
+/** soon → live → over, and how many turns have passed. The last one gets its full time before the game closes. */
 function phase_(g, won, now) {
   if (!g.start || now < g.start) return { phase: 'soon', called: 0 };
   const full = won.n >= g.winners, end = g.start + g.max * g.every * 1000;
@@ -97,19 +97,20 @@ function phase_(g, won, now) {
 /* ---------------- claims ---------------- */
 
 /**
- * "I have a line." Nothing the page says about marks is believed: the line has to be on their own card and every
- * number in it already called when the request arrived. The first `winners` valid claims each get one code.
- * Asking again after winning (a retry, a second tab, a second line) gives the same code back, never another one.
+ * "I have it." Nothing the page says about marks is believed: every room of the shape has to count on their own card
+ * (holds_) when the request arrives, or have counted in the last few seconds: a row wiped while they were pressing the
+ * button doesn't take the key away. The first `winners` valid claims each get one code.
+ * Asking again after winning (a retry, a second tab, a second card) gives the same code back, never another one.
  */
 function claim_(me, g, won, d, now) {
   const mine = cards_(me); if (!mine) return { ok: false, code: 'busy' };
-  const card = Number.isInteger(d.card) ? mine[d.card - 1] : null, line = Number.isInteger(d.line) ? LINES[d.line] : null;
-  if (!card || !line) return { ok: false, code: 'bad' };
+  const card = Number.isInteger(d.card) ? mine[d.card - 1] : null;
+  if (!card) return { ok: false, code: 'bad' };
   const win = w => Object.assign(state_(me, g, w, now), { won: true }), miss = w => Object.assign(state_(me, g, w, now), { ok: false, code: 'over' });
   if (won.by[me.email]) return win(won);
   const at = phase_(g, won, now);
   if (at.phase === 'soon') return { ok: false, code: 'soon' };
-  // the last number's turn ends exactly at `end`; a claim sent in time can take a few seconds to get here
+  // the last turn ends exactly at `end`; a claim sent in time can take a few seconds to get here
   if (at.phase === 'over' && (won.n >= g.winners || now > at.end + 4000)) return miss(won);
 
   const cache = CacheService.getScriptCache(), wait = Number(cache.get('x' + me.t) || 0) - now;
@@ -118,9 +119,10 @@ function claim_(me, g, won, d, now) {
   cache.put(mk, String(n), 90);
   if (n > LIMITS.claimsPerMinute) return { ok: false, code: 'limit', wait: 60000 - now % 60000 };
 
-  const row = valid => ({ Token: me.t, CardNo: d.card, Line: LINE_NAMES[d.line], At: new Date(now), Valid: valid });
-  const called = {}; g.order.slice(0, at.called).forEach(x => { called[x] = 1; });
-  if (!line.every(i => i === FREE || called[card[i]])) {
+  const row = valid => ({ Token: me.t, CardNo: d.card, Line: g.shape, At: new Date(now), Valid: valid });
+  const from = Math.max(1, phase_(g, won, now - GRACE).called); let has = false;
+  for (let n = at.called; n >= from && !has; n--) { const on = holds_(card, g.order.slice(0, n)); has = PATTERNS[g.shape].every(i => on[i]); }
+  if (!has) {
     cache.put('x' + me.t, String(now + LOCKOUT), 5);
     try {
       const f = Number(cache.get('f' + me.t) || 0);   // a stuck or scripted page can't fill the Sheet
@@ -167,12 +169,58 @@ function readWon_(sh, used) {
 /** Refreshed only while holding the claims lock, so an old reading can never cover up a code that was just earned. */
 function won_(mode) { return copy_('w' + mode, FRESH.won, () => LockService.getScriptLock(), () => readWon_(tab_('Codes', mode))); }
 
-/* ---------------- the game's clock and its secret order ---------------- */
+/* ---------------- what happens during the night, and what counts ---------------- */
 
 /**
- * The running game: { id, start, every, max, winners, order, openAll }. The order is shuffled once and lives in Script
- * Properties, so it is never in the Sheet, a log or a reply. What Settings say counts until the first number is out;
- * from then on the start, pace, length and number of winners are fixed, whatever anybody types. The one way to begin
+ * The whole night, turn by turn. One turn passes every CALL_INTERVAL seconds, and it is one of these:
+ *   17         a room                          [17, 52]   two rooms at once
+ *   'W'        housekeeping is on the way: one turn of warning, no room
+ *   'C3'       housekeeping wiped row 3 (0 to 4) on every card: its rooms have to be called again
+ *   'O16'      somebody left a door open: cell 16 counts on every card, until its row is wiped
+ *   'T'        the lines are crossed: the next few turns are two rooms each
+ *   'L'        last call: two rooms a turn until the end, and no more wiping
+ * Rooms are drawn from all 75 every time, so they come up more than once: never twice within NIGHT.gap rooms, and never
+ * much longer than NIGHT.most apart, so nobody waits all night for one that isn't coming. The same thing happens to every
+ * card, so no player is luckier than the next because of an event.
+ */
+function night_(max, shape) {
+  const out = [], seen = {}, cells = PATTERNS[shape], last = max - Math.round(max * NIGHT.last), all = Array.from({ length: BALLS }, (_, i) => i + 1); let drawn = 0;
+  const room = () => {
+    const late = all.filter(n => drawn - (seen[n] || 0) > NIGHT.most), from = late.length ? late : all.filter(n => !(n in seen) || drawn - seen[n] > NIGHT.gap), n = from[pick_(from.length)];
+    seen[n] = drawn++; return n;
+  };
+  let next = Math.round(max * NIGHT.quiet) + pick_(4), crossed = 0, deck = [];
+  while (out.length < max) {
+    if (out.length >= last) { out.push(out.length === last ? 'L' : [room(), room()]); continue; }
+    if (crossed) { crossed--; out.push([room(), room()]); continue; }
+    if (out.length < next || out.length > last - 3) { out.push(room()); continue; }
+    if (!deck.length) deck = shuffle_(NIGHT.deck.split(''));
+    const what = deck.pop();
+    if (what === 'C') out.push('W', 'C' + pick_(5));
+    else if (what === 'O') out.push('O' + cells[pick_(cells.length)]);
+    else { out.push('T'); crossed = NIGHT.crossed; }
+    next = out.length + crossed + NIGHT.between[0] + pick_(NIGHT.between[1] - NIGHT.between[0] + 1);
+  }
+  return out;
+}
+/** Which of a card's 25 cells count after these turns. The page works it out the same way (holds in docs/room-call/rules.js). */
+function holds_(card, turns) {
+  const on = card.map((n, i) => i === FREE), call = n => { const i = card.indexOf(n); if (i >= 0) on[i] = true; };
+  turns.forEach(x => {
+    if (typeof x === 'number') call(x);
+    else if (Array.isArray(x)) x.forEach(call);
+    else if (x[0] === 'O') on[Number(x.slice(1))] = true;
+    else if (x[0] === 'C') for (let c = 0; c < 5; c++) { const i = Number(x[1]) * 5 + c; on[i] = i === FREE; }
+  });
+  return on;
+}
+
+/* ---------------- the game's clock and its secret plan ---------------- */
+
+/**
+ * The running game: { id, start, every, max, winners, shape, order, openAll }. The order (night_) is decided once and lives
+ * in Script Properties, so it is never in the Sheet, a log or a reply. What Settings say counts until the first turn; from
+ * then on the start, pace, length, shape and number of winners are fixed, whatever anybody types. The one way to begin
  * again is a new GAME_START in the future: that is a new game with a new order (codes already earned still count).
  */
 function game_(mode) {
@@ -180,14 +228,14 @@ function game_(mode) {
   return copy_('g' + mode, FRESH.game, () => LockService.getUserLock(), () => {
     const s = settings_(), P = PropertiesService.getScriptProperties(), key = 'GAME_' + mode, now = Date.now(), R = mode === 'R';
     let g = null; try { g = JSON.parse(P.getProperty(key) || 'null'); } catch (err) { g = null; }
-    const start = (R ? s.REHEARSAL_START : s.GAME_START) || 0, begun = !!(g && g.start && now >= g.start);
-    const again = begun && start !== g.start && start > now;
-    if (!g || again || !Array.isArray(g.order) || g.order.length !== BALLS) g = { order: shuffle_(Array.from({ length: BALLS }, (_, i) => i + 1)), start: 0 };
+    const start = (R ? s.REHEARSAL_START : s.GAME_START) || 0, max = R ? REHEARSAL.max : s.MAX_CALLS;
+    const whole = !!g && Array.isArray(g.order) && g.order.length === g.max && !!PATTERNS[g.shape];
+    const begun = whole && !!g.start && now >= g.start, again = begun && start !== g.start && start > now;
     if (!begun || again) {
-      const was = JSON.stringify(g);
-      Object.assign(g, { start: start, every: R ? REHEARSAL.every : s.CALL_INTERVAL, max: R ? REHEARSAL.max : s.MAX_CALLS,
-        winners: R ? Math.max(1, Math.min(s.WINNER_COUNT, Math.ceil(players / 3))) : s.WINNER_COUNT, id: mode + start.toString(36) });
-      if (JSON.stringify(g) !== was || !P.getProperty(key)) P.setProperty(key, JSON.stringify(g));
+      const keep = whole && !again && g.max === max && g.shape === s.PATTERN, was = JSON.stringify(g);   // nobody has seen any of it yet, so another length or shape gets a night of its own
+      g = { order: keep ? g.order : night_(max, s.PATTERN), start: start, every: R ? REHEARSAL.every : s.CALL_INTERVAL, max: max, shape: s.PATTERN,
+        winners: R ? Math.max(1, Math.min(s.WINNER_COUNT, Math.ceil(players / 3))) : s.WINNER_COUNT, id: mode + start.toString(36) };
+      if (JSON.stringify(g) !== was) P.setProperty(key, JSON.stringify(g));
     }
     return Object.assign({}, g, { openAll: (R ? s.REHEARSAL_OPEN_ALL_AT : s.OPEN_ALL_AT) || 0, rehearsing: s.REHEARSAL });
   });
@@ -250,15 +298,16 @@ function joined_(me) {
 
 const SETTINGS = [   // name, default, note. Dates are Manila time
   ['GAME_START', '', 'When the calling starts, Manila time, like 2027-01-15 20:00. Changing it after the game has begun starts a new game with a new order.'],
-  ['CALL_INTERVAL', '20', 'Seconds between numbers (8 to 120).'],
+  ['CALL_INTERVAL', '8', 'Seconds between turns (8 to 120). A turn is a room being called, or something happening.'],
   ['WINNER_COUNT', '20', 'How many players can win a code.'],
-  ['MAX_CALLS', '60', 'The game also ends after this many numbers (24 to 75).'],
+  ['MAX_CALLS', '340', 'The game also ends after this many turns (60 to 600). 340 turns of 8 seconds is 45 minutes, and most games end around 40.'],
   ['OPEN_ALL_AT', '', 'When room signups open to everybody, Manila time, like 2027-01-16 20:00.'],
   ['CHEAT_DELAY', '60', 'How much later somebody gets in if they tried a used code. Minutes, or like 2h or 1d.'],
   ['ELIGIBLE_STATUSES', 'ACCEPTED,CONFIRMED', 'Applicants with these statuses can play. Read again every time Make tokens runs.'],
   ['REHEARSAL', 'OFF', 'ON = the menu works on the rehearsal tabs, and the core team sees the rehearsal at ?page=rooms. Real players notice nothing.'],
   ['REHEARSAL_START', '', 'Filled in by Deal cards during a rehearsal (three minutes later). You can type another time.'],
-  ['REHEARSAL_OPEN_ALL_AT', '', 'The same, for when signups open to all in the rehearsal.']
+  ['REHEARSAL_OPEN_ALL_AT', '', 'The same, for when signups open to all in the rehearsal.'],
+  ['PATTERN', 'KEY', 'The shape to circle: KEY (10 rooms), CROSS (8) or FRAME (16). It can change until the game starts.']
 ];
 /** The Settings tab, checked. Anything unreadable falls back to its default and is listed in `bad` (Check the setup shows it). */
 function settings_() {
@@ -267,8 +316,9 @@ function settings_() {
   const text = k => raw[k] instanceof Date ? raw[k] : String(raw[k] == null ? '' : raw[k]).trim();
   const whole = (k, lo, hi) => { const d = Number(SETTINGS.find(s => s[0] === k)[1]), v = text(k), n = Number(v); if (v !== '' && Number.isInteger(n) && n >= lo && n <= hi) return n; if (v !== '') bad.push(k); return d; };
   const date = k => { const v = text(k), w = when_(v); if (v !== '' && !w) bad.push(k); return w; };
+  const shape = String(text('PATTERN') || 'KEY').toUpperCase(), known = Object.prototype.hasOwnProperty.call(PATTERNS, shape); if (!known) bad.push('PATTERN');
   const wait = duration_(text('CHEAT_DELAY')); if (wait == null && text('CHEAT_DELAY') !== '') bad.push('CHEAT_DELAY');
-  return { GAME_START: date('GAME_START'), CALL_INTERVAL: whole('CALL_INTERVAL', 8, 120), WINNER_COUNT: whole('WINNER_COUNT', 1, 500), MAX_CALLS: whole('MAX_CALLS', 24, BALLS),
+  return { GAME_START: date('GAME_START'), CALL_INTERVAL: whole('CALL_INTERVAL', 8, 120), WINNER_COUNT: whole('WINNER_COUNT', 1, 500), MAX_CALLS: whole('MAX_CALLS', 60, 600), PATTERN: known ? shape : 'KEY',
     OPEN_ALL_AT: date('OPEN_ALL_AT'), CHEAT_DELAY: wait == null ? 3600000 : wait,
     ELIGIBLE_STATUSES: (String(text('ELIGIBLE_STATUSES')) || 'ACCEPTED,CONFIRMED').split(',').map(x => x.trim().toUpperCase()).filter(Boolean),
     REHEARSAL: /^(on|yes|true|1)$/i.test(String(text('REHEARSAL'))), REHEARSAL_START: date('REHEARSAL_START'), REHEARSAL_OPEN_ALL_AT: date('REHEARSAL_OPEN_ALL_AT'), bad: bad };

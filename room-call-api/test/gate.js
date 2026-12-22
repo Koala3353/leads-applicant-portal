@@ -1,5 +1,5 @@
 /** node gate.js: the front desk (?page=rooms) and Home's Room Call card, run from the portal's own .gs files. */
-const assert = require('assert'), { world, mail, id, mnl } = require('./setup'), { portal, FILES } = require('./portal'), { pool } = require('./threads'), { lineOf } = require('./mock');
+const assert = require('assert'), { world, mail, id, mnl } = require('./setup'), { portal, FILES } = require('./portal'), { pool } = require('./threads'), { keyOf, EVERY, TURNS } = require('./mock');
 const HOUR = 3600000, DAY = 24 * HOUR;
 let n = 0; const check = async (name, fn) => { try { await fn(); n++; console.log('  ok  ' + name); } catch (e) { console.log('FAIL  ' + name + '\n' + (e && e.stack || e)); process.exitCode = 1; } };
 /** A world with the game set for 8 PM, everybody in 24 hours later, and `codes` already won by players 1, 2, 3… */
@@ -25,9 +25,9 @@ function desk(codes = 3, o = {}) {
   });
 
   await check('a code won in the real game opens the desk, once, and that person stays in', () => {
-    const w = desk(0); w.go(w.start - 60000); const t = w.token(4), first = w.post({ do: 'open', t }); let s, line, card; w.go(w.start + 1000);
-    for (let k = 0; k < 60 && line === undefined; k++) { s = w.post({ do: 'poll', t }); const hit = lineOf(first.cards, s.calls); if (hit) ({ line, card } = hit); else w.tick(20000); }
-    const won = w.post({ do: 'claim', t, card, line }); assert.ok(won.won && won.code, JSON.stringify(won)); w.fresh();
+    const w = desk(0); w.go(w.start - 60000); const t = w.token(4), first = w.post({ do: 'open', t }); let s, card; w.go(w.start + 1000);
+    for (let k = 0; k < TURNS && !card; k++) { s = w.post({ do: 'poll', t }); const hit = keyOf(first.cards, s.calls); if (hit) card = hit.card; else w.tick(EVERY); }
+    const won = w.post({ do: 'claim', t, card }); assert.ok(won.won && won.code, JSON.stringify(won)); w.fresh();
     assert.equal(w.as(mail(4), 'rooms_get').state, 'code');
     const v = w.as(mail(4), 'rooms_redeem', ' ' + won.code.slice(0, 4).toLowerCase() + '-' + won.code.slice(4).toLowerCase() + ' ');
     assert.deepEqual([v.state, v.how, /room board opens here/.test(v.board)], ['in', 'code', true]);
@@ -98,7 +98,7 @@ function desk(codes = 3, o = {}) {
 
   await check('Home\'s card: the right link for the right person, a practice link in a preview, and nothing for anybody else', () => {
     const w = desk(); const card = (e, ...a) => w.as(e, ...(a.length ? a : ['home_getContext'])).roomCall, c = card(mail(4));
-    assert.deepEqual(c, { link: 'https://koala3353.github.io/leads-applicant-portal/room-call/?t=' + w.token(4), start: w.start, ends: w.start + 1200000, openAt: w.open, sample: false });
+    assert.deepEqual(c, { link: 'https://koala3353.github.io/leads-applicant-portal/room-call/?t=' + w.token(4), start: w.start, ends: w.start + TURNS * EVERY, openAt: w.open, sample: false });
     assert.deepEqual(['', 'nobody@student.example.edu', 'no1@x.edu', 'no2@x.edu', 'core1@student.example.edu'].map(e => card(e)), [null, null, null, null, null]);
     const v = card('core1@student.example.edu', 'home_viewAs', id(4)); assert.equal(v.sample, true); assert.ok(v.link.endsWith('?practice=1')); assert.equal(card('core1@student.example.edu', 'home_viewAs', 'APP-9001'), null);
     w.B.tab('PORTAL', 'Settings').rows.find(r => r[0] === 'ResultsReleased')[1] = false; w.fresh(); assert.equal(card(mail(4)), null);
