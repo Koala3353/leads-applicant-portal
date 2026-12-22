@@ -130,6 +130,13 @@ ok('claims: false ones are refused, logged and cost 3 seconds; marks the page se
   for (let i = 0; i < 400; i++) { w.tick(3001); w.post({ do: 'claim', t, card: 1 }); } a(w.read('Claims').length <= 41);   // can't fill the Sheet
 });
 
+ok('the page and the server agree on what counts: the same shapes, and the same squares after every turn', () => {
+  const fs = require('fs'), path = require('path'), src = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8'), w = world(3), f = w.app.ctx; w.app.begin();
+  const page = new Function(src('docs/room-call/rules.js').replace(/^export /gm, '') + '; return { SHAPES, holds, roomsOf, FREE }')(), theirs = new Function('return ' + /const PATTERNS = (\{[\s\S]*?\n\});/.exec(src('room-call-api/Code.gs'))[1])();
+  a.deepEqual(Object.fromEntries(Object.entries(page.SHAPES).map(([k, v]) => [k, v.cells])), theirs); a.equal(page.FREE, 12);
+  for (const shape in theirs) for (let g = 0; g < 4; g++) { const night = f.night_(TURNS, shape), c = Array.from({ length: 25 }, (_, i) => i === 12 ? 0 : i % 5 * 15 + 1 + (Math.floor(i / 5) * 3 + g) % 15); for (let n = 0; n <= night.length; n += 1 + n % 3) a.deepEqual(page.holds(c, night.slice(0, n)).on, [...f.holds_(c, night.slice(0, n))]); }
+});
+
 ok('one room short is not a key: every room has to be out at the moment of the claim', () => {
   const w = world(12); w.run('make_tokens'); w.run('deal_cards'); const at = w.scheduled(), who = [1, 2, 3, 4, 5, 6].map(w.token), all = who.map(t => w.post({ do: 'open', t }).cards), order = JSON.parse(w.B.props.room.GAME_L).order;
   let n = 0, x = -1; while (x < 0) { n++; x = all.findIndex(c => keyOf(c, order.slice(0, n))); } const t = who[x], win = keyOf(all[x], order.slice(0, n)), other = who[(x + 1) % 6], me = x + 1;

@@ -27,13 +27,15 @@ export const sound = {
   },
   hush(k = .3) { const b = this.bed; this.bed = null; if (b) { b.g.gain.cancelScheduledValues(this.ac.currentTime); b.g.gain.setTargetAtTime(0, this.ac.currentTime, k); b.s.stop(this.ac.currentTime + k * 6); } },
   async once(n, v = .6) { this.want = ''; this.hush(.35); if (!this.live) return; const b = await this.load(n); if (!b || !this.live) return; const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; g.gain.value = v; s.connect(g).connect(this.out); s.start(); },
-  tone(f, at, len, v, type = 'sine', to = f) {
+  /** a place to the left or right, moving from a to b (-1 to 1) in len seconds */
+  side(a, b, len) { if (!this.live) return null; const p = this.ac.createStereoPanner && this.ac.createStereoPanner(); if (!p) return this.out; const t = this.ac.currentTime; p.pan.setValueAtTime(a, t); p.pan.linearRampToValueAtTime(b, t + len); p.connect(this.out); return p; },
+  tone(f, at, len, v, type = 'sine', to = f, dest = this.out) {
     if (!this.live) return; const t = this.ac.currentTime + at, o = this.ac.createOscillator(), g = this.ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + len);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(this.out); o.start(t); o.stop(t + len + .02);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(dest); o.start(t); o.stop(t + len + .02);
   },
-  hiss(freq, q, at, len, v, pow = 3) {
+  hiss(freq, q, at, len, v, pow = 3, dest = this.out) {
     if (!this.live) return; const n = Math.ceil(this.ac.sampleRate * len), b = this.ac.createBuffer(1, n, this.ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** pow;
-    const s = this.ac.createBufferSource(), f = this.ac.createBiquadFilter(), g = this.ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.value = v; s.connect(f).connect(g).connect(this.out); s.start(this.ac.currentTime + at);
+    const s = this.ac.createBufferSource(), f = this.ac.createBiquadFilter(), g = this.ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.value = v; s.connect(f).connect(g).connect(dest); s.start(this.ac.currentTime + at);
   },
   strike(v, to = this.out) { if (!this.brass) { const b = bell(this.ac.sampleRate, RING.bursts); this.brass = this.ac.createBuffer(1, b.length, this.ac.sampleRate); this.brass.getChannelData(0).set(b); } const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = this.brass; g.gain.value = v; s.connect(g).connect(to); s.start(); return s; },
   ring() { if (this.live) this.strike(.1); },   // once, when the game is about to start
@@ -45,7 +47,27 @@ export const sound = {
   hang() { const c = this.call; this.call = null; if (!c) return; clearTimeout(c.t); c.g.gain.cancelScheduledValues(this.ac.currentTime); c.g.gain.setTargetAtTime(0, this.ac.currentTime, .03); if (c.s) c.s.stop(this.ac.currentTime + .3); },
   lift() { this.hiss(1500, .8, 0, .06, .5); this.hiss(320, 1, .05, .16, .9); this.hiss(2400, .5, .3, 1.6, .05, 1); this.tone(425, .35, .5, .02); },
   dial() { [[697, 1336], [770, 1209], [852, 1477], [941, 1336]].forEach((p, i) => p.forEach(f => this.tone(f, i * .11, .09, .05))); },
-  room(col) { this.hiss(180, .8, 0, .34, .5); this.hiss(700, 1, .02, .09, .1); (TUNE[col] || TUNE.L).forEach((m, i) => { const f = hz(m + 12); this.tone(f, .18 + i * .3, 2.8, .1); this.tone(f * 2.005, .18 + i * .3, 1.3, .03); this.tone(f * 5.4, .18 + i * .3, .1, .008); }); },
+  room(col, at = 0) { this.hiss(180, .8, at, .34, .5); this.hiss(700, 1, at + .02, .09, .1); (TUNE[col] || TUNE.L).forEach((m, i) => { const f = hz(m + 12); this.tone(f, at + .18 + i * .3, 2.8, .1); this.tone(f * 2.005, at + .18 + i * .3, 1.3, .03); this.tone(f * 5.4, at + .18 + i * .3, .1, .008); }); },
+  /** Somebody got a key: feet running past with a ring of keys, and the floor of the music dropping out for a second. big = it was one of the last ones */
+  taken(k, big) {
+    if (!this.live) return; for (let r = 0; r < k; r++) { const d = r % 2 ? -1 : 1, p = this.side(-.9 * d, .9 * d, 1.3); for (let i = 0; i < 7; i++) { const t = r * .55 + i * .17, v = 1.5 * Math.sin((i + 1) / 8 * Math.PI); this.hiss(150, 1.1, t, .11, v, 3, p); this.hiss(900, .8, t, .04, v * .16, 3, p); for (let j = 0; j < 2; j++) this.tone(2900 + Math.random() * 2600, t + .03 + j * .05, .22, .02 + v * .035, 'triangle', undefined, p); } }
+    this.tone(98, 0, 1.5, .2, 'triangle', 41); [62, 65, 69].forEach((m, i) => this.tone(hz(m), .05 + i * .02, 2.4, .035, 'triangle')); if (big) this.toll(.5);
+  },
+  toll(at = 0) { [[1, .16, 5], [2.01, .09, 3.6], [2.76, .06, 2.6], [5.4, .025, 1.2]].forEach(([m, v, d]) => this.tone(147 * m, at, d, v)); },
+  /** housekeeping coming, a row being wiped, a door, crossed lines, last call */
+  happen(what) {
+    if (!this.live) return;
+    if (what === 'W') { const p = this.side(.9, .15, 7); for (let i = 0; i < 8; i++) { const v = .03 + i * .011, t = i * .82; this.tone(980, t, .3, v, 'triangle', 1420, p); this.tone(1420, t + .36, .26, v * .8, 'triangle', 1040, p); this.hiss(2300, .7, t + .1, .18, .06 + i * .02, 2, p); this.hiss(170, 1, t + .41, .13, .2 + i * .07, 3, p); } this.tone(87, 0, 7, .06, 'triangle', 92); }
+    if (what === 'C') { const p = this.side(.4, -.9, 3); [0, .42, .84].forEach((t, i) => this.hiss([1500, 1150, 1700][i], .5, t, .5, .34, 1.2, p)); for (let i = 0; i < 4; i++) this.tone(1420, 1.4 + i * .7, .28, .06 - i * .011, 'triangle', 1000, p); this.tone(123, .1, 1.7, .14, 'triangle', 62); }
+    if (what === 'O') { this.hiss(1300, 2, 0, .05, .5); this.hiss(500, 1.4, .06, .08, .5); for (let i = 0; i < 26; i++) this.hiss(520 + i * 17 + Math.sin(i * 1.9) * 90, 14, .25 + i * (.055 - i * .0007), .06, 1.5, 2); [62, 69, 74, 78].forEach((m, i) => this.tone(hz(m), 1.1 + i * .13, 3, .05)); }
+    if (what === 'T') { this.hiss(2600, .4, 0, 1.1, .16, 1); [[697, 1336], [770, 1477], [1209, 941]].forEach((d, i) => d.forEach(f => this.tone(f, .12 + i * .24, .2, .035, 'square', f * .98))); this.tone(425, .9, .7, .03); this.tone(431, .9, .7, .03); }
+    if (what === 'L') { this.toll(); this.toll(1.7); this.toll(3.4); this.tone(73, 0, 6, .12, 'triangle', 55); }
+  },
+  /** A heartbeat under the music. v = 0 (none) to 1 (as fast as it gets) */
+  pulse(v) {
+    this.beat = v; if (v < .05 || this.beating) return; this.beating = true;
+    const go = () => { const h = this.beat; if (!(h >= .05)) { this.beating = false; return; } if (this.live && !document.hidden) { const a = .1 + .2 * h; this.tone(105, 0, .19, a, 'triangle', 48); this.hiss(110, 1.2, 0, .1, a * 1.3); this.tone(88, .23, .16, a * .66, 'triangle', 44); } setTimeout(go, 60000 / (54 + 62 * h)); }; go();
+  },
   pencil() { for (let i = 0; i < 5; i++) this.hiss(2600 + Math.random() * 1400, .9, i * .055, .07, .11, 1); },
   line() { [69, 74, 78].forEach((m, i) => this.tone(hz(m + 12), i * .09, .9, .07)); },
   still() { this.hiss(1900, .4, 0, .5, .16, 1); this.tone(150, 0, .32, .16, 'sawtooth', 92); }

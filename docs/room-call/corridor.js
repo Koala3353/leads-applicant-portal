@@ -96,32 +96,62 @@ export class Bedside extends Scene {
   }
 }
 
+/* ---------- people in the hallway ---------- */
+/* Somebody seen from the side, all shadow. Feet at x, fl; h = how tall; p = where they are in their stride (radians); run = 0 walking, 1 running; dir = 1 going right. Returns the hand in front */
+function person(g, x, fl, h, p, run, dir) {
+  const up = run ? Math.abs(Math.sin(p)) * .035 : Math.abs(Math.sin(p)) * .012, lean = run ? .2 : .05, hip = [0, -.49 - up], neck = [Math.sin(lean) * .34, -.83 - up], go = (from, len, a) => [from[0] + Math.sin(a) * len, from[1] + Math.cos(a) * len];
+  const line = (w, ...pts) => { g.lineWidth = w; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); };
+  g.save(); g.translate(x, fl); g.scale(dir * h, h); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = '#000';
+  for (const q of [p + Math.PI, p]) { const a = Math.sin(q) * (run ? .82 : .42), bend = (run ? .35 : .08) + (run ? 1.25 : .5) * Math.max(0, Math.cos(q + .5)), knee = go(hip, .25, a), foot = go(knee, .25, a - bend); line(.095, hip, knee); line(.07, knee, foot); line(.055, foot, [foot[0] + .08, foot[1] + .012]); }
+  const tail = .1 + (run ? .12 : .03) * (1 + .5 * Math.sin(p * 2)); g.beginPath(); g.moveTo(neck[0] + .07, neck[1] + .03); g.quadraticCurveTo(.13, -.62, .1, -.42); g.lineTo(-.02 - tail, -.36 + (run ? -.05 : 0)); g.quadraticCurveTo(-.13, -.6, neck[0] - .1, neck[1] + .05); g.closePath(); g.fill();   // the coat
+  const back = go([neck[0] - .02, neck[1] + .06], .17, -Math.sin(p) * (run ? .95 : .4) - .1); line(.055, [neck[0] - .02, neck[1] + .06], back, go(back, .16, -Math.sin(p) * .6 + (run ? .9 : .2)));
+  const el = go([neck[0] + .02, neck[1] + .06], .17, run ? 1.05 + Math.sin(p) * .16 : 1.0), hand = go(el, .16, run ? 2.15 + Math.sin(p) * .2 : 1.45); line(.055, [neck[0] + .02, neck[1] + .06], el, hand);
+  g.beginPath(); g.ellipse(neck[0] + .035, neck[1] - .075, .062, .078, .2, 0, 7); g.fill(); line(.07, neck, [neck[0] + .03, neck[1] - .05]); g.restore();
+  return [x + dir * h * hand[0], fl + h * hand[1]];
+}
+/* the housekeeping trolley: a sack at one end, sheets on top, a mop standing up in it. x = its middle */
+function trolley(g, x, fl, h, t) {
+  const j = Math.sin(t * 23) * .006; g.save(); g.translate(x, fl); g.scale(h, h); g.fillStyle = g.strokeStyle = '#000'; g.lineCap = 'round'; g.fillRect(-.3, -.5 + j, .6, .4); g.beginPath(); g.moveTo(-.3, -.52 + j); g.lineTo(-.46, -.5 + j); g.quadraticCurveTo(-.5, -.16, -.4, -.1); g.lineTo(-.3, -.1); g.fill();
+  for (let i = 0; i < 4; i++) { box(g, -.26 + i % 2 * .27, -.58 - Math.floor(i / 2) * .07 + j, .24, .062, .02); g.fill(); } g.lineWidth = .024; g.beginPath(); g.moveTo(.2, -.5 + j); g.lineTo(.13, -1.02 + j); g.stroke(); g.beginPath(); g.ellipse(.125, -1.04 + j, .05, .075, -.1, 0, 7); g.fill();
+  for (const w of [-.22, .22]) { g.beginPath(); g.arc(w, -.05, .05, 0, 7); g.fill(); } g.lineWidth = .03; g.beginPath(); g.moveTo(.3, -.46 + j); g.lineTo(.4, -.54 + j); g.stroke(); g.restore();
+}
+
 /* ---------- the fifth floor ---------- */
 export class Hall extends Scene {
-  constructor(canvas) { super(canvas, 3.4); this.rooms = []; this.cam = this.from = this.to = 0; this.moved = -9; this.fps = 12; this.opened = 0; this.dark = 0; this.feet = -99; }
+  constructor(canvas) { super(canvas, 3.4); this.canvasOf = canvas; this.now2 = 1; this.near = this.near0 = 0; this.rooms = []; this.cam = this.from = this.to = 0; this.moved = -9; this.fps = 12; this.opened = 0; this.dark = 0; this.feet = -99; this.runs = []; this.cart = null; this.ajar = this.buzzed = -99; this.red = false; }
   /** every room called so far, newest last: ["L7", "S61", …] */
-  show(rooms, jump) {
-    const n = rooms.length, was = this.rooms.length; this.rooms = rooms.slice(); if (n === was) return;
-    this.from = jump || calm.matches ? n - 1 : this.cam; this.to = n - 1; this.moved = this.now; this.busy = 1; if (jump || calm.matches || n < was) { this.cam = this.to; this.moved = -9; }
+  show(rooms, jump, now = 1) {   // now = how many of them were called just now: with two, the camera stops in between
+    const n = rooms.length, was = this.rooms.length; this.rooms = rooms.slice(); if (n === was) return; this.now2 = now; this.near0 = jump || calm.matches ? now - 1 : this.near;
+    this.from = jump || calm.matches ? n - .5 - now / 2 : this.cam; this.to = n - .5 - now / 2; this.moved = this.now; this.busy = 1; if (jump || calm.matches || n < was) { this.cam = this.to; this.moved = -9; }
     if (n % 4 === 3 && !jump) this.feet = this.now + 4.5;   // now and then, somebody is standing on the other side of the door
     this.paint();
   }
+  /** k people run past with a key each */
+  run(k) { if (calm.matches || !this.on) return; const t = this.now, busy = Math.max(t, ...this.runs.map(r => r.t + .55)); for (let i = 0; i < k; i++) this.runs.push({ t: busy + i * .55, dir: (i + this.rooms.length) % 2 ? -1 : 1, v: .92 + rnd(busy + i) * .2 }); this.busy = 1; }
+  /** W the trolley comes up the hall · C it goes past · O the door comes open by itself · T the picture tears */
+  happen(what, every) {
+    const t = this.now; if (calm.matches || !this.on) return this.redo(); if (what === 'W') this.cart = { t, a: 1.35, b: .72, d: every }; if (what === 'C') this.cart = { t, a: this.cart && t - this.cart.t < this.cart.d * 2 ? .72 : 1.2, b: -.5, d: 4.6 };
+    if (what === 'O') this.ajar = t; if (what === 'T' || what === 'L') this.buzzed = t; this.busy = 1;
+  }
   open() { this.opened = this.now; this.busy = 1; this.fps = 30; }          // the door they won
   lightsOut() { this.dark = this.now; this.busy = 1; this.fps = 30; }
-  reset() { this.rooms = []; this.cam = this.from = this.to = 0; this.opened = this.dark = 0; this.feet = -99; }
+  reset() { this.rooms = []; this.cam = this.from = this.to = 0; this.opened = this.dark = 0; this.feet = -99; this.runs = []; this.cart = null; this.ajar = this.buzzed = -99; this.red = false; this.now2 = 1; this.near = this.near0 = 0; }
   draw(t) {
-    const { g, W, H, k } = this.P, still = calm.matches, move = sp(t - this.moved, 0, 1.5); this.cam = lerp(this.from, this.to, es(move)); this.fps = move < 1 || this.opened || this.dark ? 30 : 12; if (move >= 1 && !this.opened && !this.dark) this.busy = 0;
-    const tall = H > W * .9, dh = tall ? H * .5 : H * .8, dw = dh * (tall ? .5 : .52), fl = tall ? H * .72 : H * .93, pitch = Math.max(dw * 2.5, tall ? W * .92 : dw * 2.5), X = i => W / 2 + (i - this.cam) * pitch, first = Math.floor(this.cam - W / pitch / 2 - 1), last = Math.ceil(this.cam + W / pitch / 2 + 1);
+    const { g, W, H, k } = this.P, still = calm.matches, move = sp(t - this.moved, 0, 1.5); this.cam = lerp(this.from, this.to, es(move)); this.runs = this.runs.filter(r => t - r.t < 1.6); if (this.cart && t - this.cart.t > this.cart.d) { if (this.cart.b < 0) this.cart = null; } const acts = this.runs.length || this.cart || t - this.ajar < 7 || t - this.buzzed < 1.3; this.fps = move < 1 || this.opened || this.dark || acts ? 30 : 12; if (move >= 1 && !this.opened && !this.dark && !acts) this.busy = 0;
+    const surge = still ? 0 : this.runs.reduce((a, r) => Math.max(a, sp(t - r.t, 0, .18) * (1 - sp(t - r.t, .95, 1.5))), 0), wide = es(sp(t - this.ajar, .2, 1.4)) * (1 - es(sp(t - this.ajar, 5.2, 6.8)));   // every lamp flares up while somebody runs past
+    const tall = H > W * .9, dh = tall ? H * .5 : H * .8, dw = dh * (tall ? .5 : .52), fl = tall ? H * .72 : H * .93, snug = (this.near = lerp(this.near0, this.now2 - 1, es(move))) * (1 - sp(W / k, 560, 760)), pitch = lerp(Math.max(dw * 2.5, tall ? W * .92 : dw * 2.5), dw * 1.3, snug), X = i => W * (.5 + .125 * snug) + (i - this.cam) * pitch,   // on a phone, two rooms at once stand closer together, clear of the key counter
+      first = Math.floor(this.cam - W / pitch / 2 - 1), last = Math.ceil(this.cam + W / pitch / 2 + 1);
     const o = this.opened ? still ? 1 : es(sp(t - this.opened, .15, 1.5)) : 0, out = i => this.dark ? 1 - (still ? 1 : sp(t - this.dark, .5 + Math.abs(i - this.cam) * -.35 + 1.4, 1.5 + Math.abs(i - this.cam) * -.35 + 1.4)) : 1;
     g.fillStyle = down(g, 0, fl, [0, .03], [.4, .13], [1, .09]); g.fillRect(0, 0, W, fl); g.fillStyle = down(g, fl, H, [0, .12], [1, .02]); g.fillRect(0, fl, W, H - fl);
+    if (surge) { g.fillStyle = grey(.62, surge); g.fillRect(0, 0, W, fl); g.fillStyle = grey(.34, surge); g.fillRect(0, fl, W, H - fl); }
     for (let x = -((this.cam * pitch) % (dw * .14)) - dw; x < W + dw; x += dw * .14) { g.fillStyle = grey(.0, .28); g.fillRect(x, 0, dw * .05, fl); }   // striped wallpaper
     for (let i = first; i <= last; i++) {
-      const x = X(i), here = Math.abs(i - this.cam) < .5, called = i >= 0 && i < this.rooms.length, newest = i === this.rooms.length - 1, up = fl - dh;
+      const x = X(i), here = Math.abs(i - this.cam) < .5, called = i >= 0 && i < this.rooms.length, newest = called && i >= this.rooms.length - this.now2, up = fl - dh;
       const on = (newest ? es(sp(t - this.moved, .9, 1.3)) || (this.moved < 0 ? 1 : 0) : called ? .34 : .16) * out(i) * (still ? 1 : 1 - (rnd(i * 7 + Math.floor(t * 12)) > .93 ? .28 : 0) - .04 * Math.sin(t * 7 + i));
       glow(g, x, up - dh * .1, dh * .95, 1, .62 * on); g.fillStyle = grey(1, .16 * on); g.beginPath(); g.moveTo(x - dw * .2, up - dh * .06); g.lineTo(x + dw * .2, up - dh * .06); g.lineTo(x + dw * 1.0, H); g.lineTo(x - dw * 1.0, H); g.fill();
       box(g, x - dw * .16, up - dh * .13, dw * .32, dh * .055, dh * .02); g.fillStyle = grey(.2 + .8 * on); g.fill();                 // the lamp over the door
       g.fillStyle = grey(.02); g.fillRect(x - dw * .6, up - dw * .1, dw * 1.2, dh + dw * .1); g.fillStyle = grey(.18 + .34 * on); g.fillRect(x - dw * .56, up - dw * .06, dw * 1.12, dh + dw * .06); g.fillStyle = grey(0); g.fillRect(x - dw * .5, up, dw, dh);
-      const mine = here && newest ? o : 0; if (mine) { g.fillStyle = grey(1, mine); g.fillRect(x - dw * .5, up, dw, dh); glow(g, x, up + dh * .5, dh * 2.2, 1, .85 * mine); }
+      const mine = here && newest ? Math.max(o, wide * .34) : 0; if (mine) { g.fillStyle = grey(1, mine); g.fillRect(x - dw * .5, up, dw, dh); glow(g, x, up + dh * .5, dh * 2.2, 1, .85 * mine); }
       const leaf = dw * (1 - mine * .86), v = .1 + .5 * on, L = x - dw * .5;                                                     // the door itself; it opens away from the camera, hinged on the left
       g.fillStyle = across(g, L, L + leaf, [0, v * .75], [.5, v], [1, v * .8]); g.fillRect(L + dw * .012, up + dw * .012, leaf - dw * .024, dh - dw * .02);
       for (const [a, b] of [[.05, .37], [.47, .94]]) for (const [m, h] of [[.13, .57], [.61, .87]].slice(0, 1).concat([])) { const px = L + leaf * m, pw = leaf * .74, py = up + dh * a, ph = dh * (b - a); g.fillStyle = grey(v * .45); g.fillRect(px, py, pw, ph); g.fillStyle = grey(v * 1.25); g.fillRect(px + leaf * .03, py + leaf * .035, pw - leaf * .045, ph - leaf * .05); g.fillStyle = grey(v * .86); g.fillRect(px + leaf * .045, py + leaf * .05, pw - leaf * .09, ph - leaf * .1); }
@@ -132,9 +162,14 @@ export class Hall extends Scene {
       }
     }
     g.fillStyle = grey(.01); g.fillRect(0, fl, W, Math.max(1, dh * .012));
+    if (this.cart && !still) { const q = this.cart, u = sp(t - q.t, 0, q.d), x = W * lerp(q.a, q.b, q.b < 0 ? u : es(u)), low = fl + (H - fl) * .45; glow(g, x, low - dh * .5, dh * 1.15, 1, .5); trolley(g, x, low, dh * .82, t); person(g, x + dh * .6, low, dh * .92, t * (q.b < 0 ? 5.4 : u < 1 ? 4.2 : 0), 0, -1); }
+    const hands = this.runs.filter(r => t >= r.t).map(r => { const u = (t - r.t) / 1.35 * r.v; return person(g, W / 2 + r.dir * (u - .5) * (W + dh * 1.6), fl + (H - fl) * .62, dh * 1.06, (t - r.t) * 13.5, 1, r.dir); });
     const c = this.P.press();
-    for (let i = Math.max(0, first, this.rooms.length - 5); i <= Math.min(last, this.rooms.length - 1); i++) {                                          // the number plates (this room and the four before it), on top of the print so they stay sharp
-      const x = X(i), newest = i === this.rooms.length - 1, s = newest && this.moved > 0 ? es(sp(t - this.moved, .85, 1.15)) : 1, a = s * out(i) * (newest ? 1 - o : 1); if (a <= 0) continue;
+    if (this.red) { c.globalCompositeOperation = 'multiply'; c.fillStyle = '#ff6a55'; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; }   // last call: the emergency light
+    if (!still && t - this.buzzed < 1.2) for (let i = 0; i < 7; i++) { const y = rnd(i + Math.floor(t * 9)) * H, h = H * (.03 + .09 * rnd(i * 3 + Math.floor(t * 9))); c.drawImage(this.canvasOf, 0, y, W, h, (rnd(i * 5 + Math.floor(t * 9)) - .5) * W * .16, y, W, h); }
+    for (const [x, y] of hands) { c.save(); c.translate(x, y); c.rotate(-.7); c.strokeStyle = PAPER; c.lineWidth = Math.max(1.5 * k, dh * .02); const s = dh * .055; c.beginPath(); c.arc(0, -s * 1.5, s, 0, 7); c.moveTo(0, -s * .5); c.lineTo(0, s * 2.4); c.moveTo(0, s * 1.3); c.lineTo(s, s * 1.3); c.moveTo(0, s * 2.3); c.lineTo(s, s * 2.3); c.stroke(); c.restore(); }   // the key in their hand
+    for (let i = Math.max(0, first, this.rooms.length - 4 - this.now2); i <= Math.min(last, this.rooms.length - 1); i++) {                                          // the number plates (this room and the four before it), on top of the print so they stay sharp
+      const x = X(i), newest = i >= this.rooms.length - this.now2, s = newest && this.moved > 0 ? es(sp(t - this.moved, .85, 1.15)) : 1, a = s * out(i) * (newest ? 1 - Math.max(o, 0) : 1); if (a <= 0) continue;
       const pw = dw * (tall ? .74 : .94), ph = pw * .6, py = fl - dh * .75; c.globalAlpha = a; c.fillStyle = INK; c.fillRect(x - pw / 2 - 3 * k, py - ph / 2 - 3 * k, pw + 6 * k, ph + 6 * k); c.fillStyle = newest ? PAPER : '#8d897d'; c.fillRect(x - pw / 2, py - ph / 2, pw, ph);
       c.fillStyle = INK; c.font = `400 ${ph * .8}px Anton, Impact, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(this.rooms[i], x, py + ph * .06, pw * .92); c.globalAlpha = 1;
     }

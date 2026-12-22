@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- Eyes on LEADS: Room Call. A live game of bingo down a hotel phone line; the first few lines called in win a code for early room signups.
-     app.js = the page · corridor.js = the drawings · sound.js + sound/ = the sound · practice.js = the practice round (never touches the server)
+<!-- Eyes on LEADS: Room Call. A live game of bingo down a hotel phone line; the first people to circle a whole key win a code for early room signups.
+     app.js = the page · corridor.js = the drawings · sound.js + sound/ = the sound · rules.js = what counts · practice.js = the practice round (never touches the server)
      room-call-api/ (repo root) = the service it talks to. Each player opens it with their own ?t=… link. -->
 <html lang="en">
 <head>
@@ -79,14 +79,21 @@
         <div class="ticks"><dt class="sr">Marked</dt><dd><span class="tick on">Telephoned</span><span class="tick">Came to see you</span><span class="tick on">Will call again</span></dd></div>
       </dl>
       <div class="msg">
-        <p>When it starts, I'll read out a room every <span id="r-every">20 seconds</span>. If it's on one of your floor plans, circle it.</p>
-        <p>Five in a row is a line, whether it runs across, down or corner to corner. As soon as you have one, press <b>Call it in</b>. The first <span id="r-of">20</span> people who do each get a key.</p>
-        <p>Only circle rooms I've actually called. If you guess, or call in a line you don't have, you'll be holding still for three seconds.</p>
-        <p>I only repeat the last four rooms, so if you miss one, it's gone. If you lose the line, open this link again, and everything you circled will still be there.</p>
+        <p>When it starts, I'll read out a room every <span id="r-every">8 seconds</span>, for <span id="r-mins">45</span> minutes at most. If it's on one of your floor plans, circle it.</p>
+        <p>The shaded rooms on each plan make up a <span class="shape">key</span>. Once you've circled every shaded room on one of them, press <b>Call it in</b>. The first <span id="r-of">80</span> people who do each get a key.</p>
+        <p>Only circle rooms I've actually called. If you guess, or call in too early, you'll be holding still for three seconds.</p>
+        <p>I only repeat the last four rooms, but they do come up again later on. If you lose the line, open this link again, and everything you circled will still be there.</p>
       </div>
       <p class="pen">don't be late</p>
     </article>
     <p class="acts"><button id="try" class="btn" type="button">Try a practice round</button></p>
+    <h3>It's a busy floor</h3>
+    <ul class="happen">
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 9h22v21H7zM7 16h22M7 23h22M29 12h5M10 9V6h7v3M19 9V5h7v4"/><circle cx="11" cy="34" r="2.6"/><circle cx="25" cy="34" r="2.6"/></svg><p><b>Housekeeping.</b> They wipe a whole row on everybody's plans, and those rooms have to be called again. You'll hear the trolley first, so call it in if you can.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 35V5h22v30M9 5l14 5v30L9 35M19 23v2M4 35h32"/></svg><p><b>An open door.</b> Somebody forgot to lock up. One of the shaded rooms is yours without being called.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 10c12 0 22 20 34 20M3 30c12 0 22-20 34-20M31 5l6 5-6 5M31 25l6 5-6 5"/></svg><p><b>Crossed lines.</b> I'll be hearing two rooms at a time for a while.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 29h24c-3-3-3-6-3-11 0-6-4-10-9-10s-9 4-9 10c0 5 0 8-3 11zM17 33a3 3 0 0 0 6 0M20 8V4"/></svg><p><b>Last call.</b> It's two rooms at a time until the end, and housekeeping goes home.</p></li>
+    </ul>
     <h3 id="plans-h">Your floor plans</h3>
     <p id="plans-p" class="dim"></p>
     <p class="acts"><button id="why" class="btn ghost" type="button">See how they're counted</button></p>
@@ -99,10 +106,12 @@
   <div class="feed">
     <canvas id="hall" aria-hidden="true"></canvas>
     <p class="osd" aria-hidden="true"><span class="pill"><span class="rec"></span><span id="cam">Cam 05</span></span></p>
-    <p id="keys" class="pill keys"></p>
+    <p id="keys" class="keys" hidden><b id="left"></b><span id="left-t">keys left</span></p>
+    <p id="flash" aria-hidden="true" hidden></p>
     <p id="said" class="cap"></p>
     <p id="past" class="past"></p>
     <div class="next" aria-hidden="true"><i id="next"></i></div>
+    <div id="rack" class="rack" aria-hidden="true"></div>
   </div>
   <div class="wrap">
     <p id="note" class="tape" role="status" hidden></p>
