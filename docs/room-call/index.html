@@ -35,6 +35,35 @@
   </div>
 </section>
 
+<section id="bill" class="dark" hidden aria-labelledby="bill-h">
+  <div class="wrap">
+    <p class="vt"><span class="rec" aria-hidden="true"></span>On the line // <span class="file"></span></p>
+    <h2 id="bill-h" tabindex="-1"></h2>
+    <p id="bill-p" class="said"></p>
+    <ol id="dealt" class="dealt" aria-hidden="true"></ol>
+    <div class="count">
+      <article class="slip tab" aria-label="How your floor plans were counted">
+        <header><b>Your bill</b><span class="vt">Front desk</span></header>
+        <section><h3>Add reqs</h3><b id="add-n"></b><div id="add-t" class="tally" aria-hidden="true"></div><p id="add-p"></p></section>
+        <section><h3>Referrals</h3><b id="ref-n"></b><div id="ref-t" class="tally" aria-hidden="true"></div><p>I count everybody who applied with your code and hasn't withdrawn.</p></section>
+        <section class="sum"><h3>Floor plans</h3><b id="sum-n"></b></section>
+        <p id="bill-pen" class="pen"></p>
+      </article>
+      <div class="how">
+        <h3>How you get extra ones</h3>
+        <ol id="lift" class="lift">
+          <li data-n="3"><b>3</b><span>Top third of the players</span></li>
+          <li data-n="2"><b>2</b><span>The middle third</span></li>
+          <li data-n="1"><b>1</b><span>Everybody else</span></li>
+        </ol>
+        <p>I line up all the players twice, once by add req points and once by referrals. Then I average your two places, so one counts as much as the other. If you're tied with somebody, you both get the better place.</p>
+        <p id="bill-l"></p>
+      </div>
+    </div>
+    <p class="acts"><button id="told" class="btn" type="button">Show me my floor plans</button></p>
+  </div>
+</section>
+
 <section id="lobby" class="dark" hidden aria-labelledby="lobby-h">
   <div class="wrap">
     <p class="vt"><span class="rec" aria-hidden="true"></span>On the line // <span class="file"></span></p>
@@ -59,6 +88,7 @@
     <p class="acts"><button id="try" class="btn" type="button">Try a practice round</button></p>
     <h3 id="plans-h">Your floor plans</h3>
     <p id="plans-p" class="dim"></p>
+    <p class="acts"><button id="why" class="btn ghost" type="button">See how they're counted</button></p>
     <div id="preview" class="plans" aria-describedby="plans-p"></div>
   </div>
 </section>

@@ -1,9 +1,9 @@
 /* All the sound. The music is made in code ahead of time (sound/make.py), everything small is made here as it happens.
    Nothing plays before a tap, and the choice is remembered. */
 import { RING } from './corridor.js';
-const KEY = 'leads-room-sound', LOOPS = { lobby: [64, .3], game: [80, .22] }, PAD = .5;   // [seconds, loudness]; each loop has .5 s to spare at both ends
+const KEY = 'leads-room-sound', LOOPS = { lobby: [80.64, .22], game: [120.96, .15] }, PAD = .5;   // [seconds, loudness]; each loop has .5 s to spare at both ends
 const hz = m => 440 * 2 ** ((m - 69) / 12);
-const TUNE = { L: [57, 64], E: [60, 67], A: [62, 69], D: [65, 72], S: [68, 71] };   // every column has its own two notes, so you can hear where to look
+const TUNE = { L: [57, 62], E: [62, 67], A: [64, 69], D: [67, 74], S: [69, 76] };   // every column has its own two notes, so you can hear where to look. They're one five-note scale, so none of them fights the music
 export const sound = {
   on: false, ac: null, buf: {}, bed: null, want: '',
   get muted() { try { return localStorage.getItem(KEY) === 'off'; } catch (e) { return false; } },
@@ -19,6 +19,7 @@ export const sound = {
     this.want = n; if (!this.live || (this.bed && this.bed.n === n)) return; this.hush(.5); if (!n) return;
     const b = await this.load(n); if (!b || !this.live || this.want !== n || this.bed) return;
     const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + LOOPS[n][0]; g.gain.value = 0; g.gain.setTargetAtTime(LOOPS[n][1], this.ac.currentTime, 1.4); s.connect(g).connect(this.out); s.start(0, PAD); this.bed = { n, s, g };
+    for (const k in LOOPS) if (k !== n) delete this.buf[k];   // two minutes of music is about 45 MB once unpacked, so phones only hold one at a time
   },
   hush(k = .3) { const b = this.bed; this.bed = null; if (b) { b.g.gain.cancelScheduledValues(this.ac.currentTime); b.g.gain.setTargetAtTime(0, this.ac.currentTime, k); b.s.stop(this.ac.currentTime + k * 6); } },
   async once(n, v = .6) { this.want = ''; this.hush(.35); if (!this.live) return; const b = await this.load(n); if (!b || !this.live) return; const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; g.gain.value = v; s.connect(g).connect(this.out); s.start(); },
@@ -33,9 +34,9 @@ export const sound = {
   ring() { if (!this.live) return; for (const [a, b] of RING.bursts) for (let t = a; t < b; t += .05) { this.tone(1180, t, .12, .035); this.tone(1480, t + .025, .12, .035); this.tone(2960, t, .05, .01); } },   // a real bell: one clapper, two cups
   lift() { this.hiss(1500, .8, 0, .06, .5); this.hiss(320, 1, .05, .16, .9); this.hiss(2400, .5, .3, 1.6, .05, 1); this.tone(425, .35, .5, .02); },
   dial() { [[697, 1336], [770, 1209], [852, 1477], [941, 1336]].forEach((p, i) => p.forEach(f => this.tone(f, i * .11, .09, .05))); },
-  room(col) { this.hiss(180, .8, 0, .28, .9); this.hiss(900, 1, .02, .09, .25); (TUNE[col] || TUNE.L).forEach((m, i) => { const f = hz(m + 12); this.tone(f, .18 + i * .26, 1.6, .12); this.tone(f * 2.005, .18 + i * .26, .8, .045); this.tone(f * 5.4, .18 + i * .26, .12, .02); }); },
+  room(col) { this.hiss(180, .8, 0, .34, .5); this.hiss(700, 1, .02, .09, .1); (TUNE[col] || TUNE.L).forEach((m, i) => { const f = hz(m + 12); this.tone(f, .18 + i * .3, 2.8, .1); this.tone(f * 2.005, .18 + i * .3, 1.3, .03); this.tone(f * 5.4, .18 + i * .3, .1, .008); }); },
   pencil() { for (let i = 0; i < 5; i++) this.hiss(2600 + Math.random() * 1400, .9, i * .055, .07, .11, 1); },
-  line() { [69, 72, 76].forEach((m, i) => this.tone(hz(m + 12), i * .09, .9, .07)); },
+  line() { [69, 74, 78].forEach((m, i) => this.tone(hz(m + 12), i * .09, .9, .07)); },
   still() { this.hiss(1900, .4, 0, .5, .16, 1); this.tone(150, 0, .32, .16, 'sawtooth', 92); }
 };
 document.addEventListener('visibilitychange', () => { if (sound.ac) document.hidden ? sound.ac.suspend() : sound.on && sound.ac.resume(); });

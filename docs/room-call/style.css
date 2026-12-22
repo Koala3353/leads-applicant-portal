@@ -43,6 +43,35 @@ h1:focus,h2:focus{outline:none}
 .dark h3{font:400 1.7rem/1.1 var(--anton);text-transform:uppercase;margin-top:18px}
 .dark .wrap>.plans{margin-top:4px}
 
+/* the bill: how many floor plans, and what they were for */
+#bill{overflow-x:clip}.slip.tab{transform:rotate(-.4deg)}
+.dealt{display:flex;gap:clamp(10px,3vw,20px);list-style:none;margin:6px 0 4px;padding:0}
+.dealt li{display:grid;gap:8px;font:1.1rem/1.1 var(--vt);text-transform:uppercase;color:var(--dim)}
+.dealt i{display:grid;place-items:center;width:clamp(84px,26vw,128px);aspect-ratio:1;border:2px dashed #8b877b}
+.dealt .got{color:var(--paper)}
+.dealt .got i{border:5px solid var(--paper);background:linear-gradient(var(--ink),var(--ink)) 50% 50%/20% 20% no-repeat,repeating-linear-gradient(0deg,transparent 0 calc(20% - 2px),var(--ink) calc(20% - 2px) 20%),repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),var(--ink) calc(20% - 2px) 20%),var(--paper);outline:2px solid var(--ink);outline-offset:-6px;animation:deal .5s cubic-bezier(.2,.8,.3,1) backwards}
+.dealt .got:nth-child(1) i{rotate:-2deg}.dealt .got:nth-child(2) i{rotate:1.5deg;animation-delay:.18s}.dealt .got:nth-child(3) i{rotate:-1deg;animation-delay:.36s}
+.dealt svg{width:16%;color:var(--paper)}
+@keyframes deal{from{opacity:0;transform:translate(40px,-60px) rotate(14deg)}}
+.count{display:grid;gap:34px;width:100%}
+.count>*{min-width:0}
+.dark .tab h3{font:400 1.25rem/1.2 var(--anton);margin:0}
+.tab section{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 14px;padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.tab section>b{font:400 1.15rem/1.2 var(--type);text-align:right}
+.tab section>p,.tally{grid-column:1/-1}.tab section>p{font:1rem/1.5 var(--type)}
+.tally svg{display:block;max-width:100%;height:auto;margin:6px 0 4px}.tally:empty{display:none}
+.tally path{fill:none;stroke:#bcb7a8;stroke-width:2;stroke-linecap:round}
+.tally .on{stroke:#cf0d0d;stroke-width:3.4;stroke-dasharray:1;animation:stroke .18s ease-out backwards}
+@keyframes stroke{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
+.tab .sum{border-bottom:3px double var(--ink)}.dark .tab .sum h3,.tab .sum>b{font:400 1.7rem/1.1 var(--anton);text-transform:uppercase}.tab .sum>b{color:var(--red);font-size:2.4rem}
+.dark .how h3{text-wrap:balance}.how{display:grid;gap:14px;align-content:start;max-width:34em}.dark .how h3{margin:0}
+/* the buttons in the lift: yours is the one that's lit */
+.lift{display:grid;gap:2px;width:100%;max-width:440px;list-style:none;margin:0 0 4px;padding:10px;background:#1c1a16;border:2px solid var(--line);box-shadow:inset 0 0 0 3px var(--ink)}
+.lift li{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:7px 8px;font:1.06rem/1.3 var(--type);color:var(--dim)}
+.lift b{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:3px solid #7d796d;background:#0d0c0a;color:var(--dim);font:400 1.4rem/1 var(--anton)}
+.lift .on{color:var(--white)}.lift .on b{background:var(--paper);border-color:#e50000;color:var(--ink);box-shadow:0 0 0 3px var(--ink),0 0 22px 2px rgba(255,214,150,.5)}
+.lift em{font:1.1rem/1 var(--vt);text-transform:uppercase;background:var(--red);color:#fff;padding:5px 8px 4px;white-space:nowrap}
+
 /* the clock on the bedside table: paper leaves that drop */
 .flip{display:flex;gap:10px;flex-wrap:wrap}
 .leaf{display:grid;gap:6px;justify-items:center;font:1.05rem/1 var(--vt);text-transform:uppercase;color:var(--dim)}
@@ -148,6 +177,7 @@ h1:focus,h2:focus{outline:none}
   .gate{align-items:center;padding-left:max(48px,7vw)}
   .gate::after{background:linear-gradient(90deg,var(--ink) 30%,rgba(7,7,7,0) 58%)}
 }
+@media (min-width:920px){.count{grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:56px}.count .slip{margin-top:4px}}
 @media (max-height:480px) and (orientation:landscape){.feed{height:150px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{body{display:none}}

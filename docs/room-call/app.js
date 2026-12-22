@@ -1,4 +1,4 @@
-/* Eyes on LEADS: Room Call. Pick up → wait on the line → circle the rooms that get called → five in a row, call it in → a key with a code on it.
+/* Eyes on LEADS: Room Call. Pick up → see how many floor plans you get and why → wait on the line → circle the rooms that get called → five in a row, call it in → a key with a code on it.
    The service (room-call-api/) decides everything that matters: which rooms have been called, what is on a card, who has won. This page only
    draws it, and slows down anybody who guesses. No libraries. Everything from the service goes in with textContent. */
 import { Hall, Bedside } from './corridor.js';
@@ -34,7 +34,7 @@ let skew = 0, best = 1e9, ask = net, run = 0, drill = false;   // run goes up wh
 const now = () => Date.now() + (drill ? 0 : skew);
 
 /* ---------- what we know ---------- */
-let S = null, file = '', cards = [], marks = [], game = '', view = 'gate', picked = false, timer = 0, miss = 0, holdTo = 0, calling = false, asking = false, shown = 0, bell = 0;
+let S = null, file = '', score = null, told = false, cards = [], marks = [], game = '', view = 'gate', picked = false, timer = 0, miss = 0, holdTo = 0, calling = false, asking = false, shown = 0, bell = 0;
 const key = () => KEEP + TOKEN.slice(0, 9) + '-' + game;
 function keep() { if (drill || !game) return; try { localStorage.setItem(key(), JSON.stringify({ marks: marks.map(m => [...m]), hold: holdTo, code: S && S.code || '' })); } catch (e) { /* private window: it lasts as long as the page */ } }
 function recall() {
@@ -64,8 +64,8 @@ function take(r) {
   if (!r || (!r.ok && r.code !== 'token' && r.code !== 'nowhere')) { miss++; if (!S && miss > 3 && picked) dead('lost'); else if (miss > 1) note('The line is breaking up. I\'m still here, so keep circling while it comes back.'); return; }
   if (miss) { miss = 0; note(''); }
   if (!r.ok) return dead(r.code);
-  if (r.file) file = r.file; if (r.cards) cards = r.cards;
-  S = r; if (r.game !== game) { game = r.game; recall(); shown = 0; hall.reset(); build(); }
+  const dealt = r.cards && r.cards.length !== cards.length; if (r.file) file = r.file; if (r.cards) { cards = r.cards; score = r.score || null; }
+  S = r; if (r.game !== game) { game = r.game; recall(); shown = 0; hall.reset(); build(); } else if (dealt) { recall(); build(); if (!drill) told = false; }   // handed out while they were waiting: show them what they got
   document.querySelectorAll('.file').forEach(n => { n.textContent = drill ? 'Practice' : 'File ' + file; });
   if (view === 'dead') { view = 'gate'; }
   if (picked) stage(); else if (file) $('gate-s').textContent = 'This line is yours alone, file ' + file + '. It\'s better with the sound on.';
@@ -77,12 +77,13 @@ function stage() {
   if (S.phase === 'over') return finish(false);
   if (S.phase === 'live' && cards.length) { if (view !== 'game') { go('game'); if (!drill) awake(); } return rooms(); }
   if (drill) { if (view !== 'game') go('game'); return rooms(); }
+  if (S.phase === 'soon' && !told) return go('bill'), bill();
   go('lobby'); lobby();
 }
 function go(v) {
-  if (view === v) return; view = v; for (const id of ['gate', 'lobby', 'game', 'end', 'dead']) $(id).hidden = id !== v;
+  if (view === v) return; view = v; for (const id of ['gate', 'bill', 'lobby', 'game', 'end', 'dead']) $(id).hidden = id !== v;
   document.body.classList.toggle('playing', v === 'game'); bedside.stop(); hall.stop(); hall2.stop(); if (v === 'game') hall.play(); if (v === 'end') hall2.play();
-  scrollTo(0, 0); $(v + '-h').focus({ preventScroll: true }); if (v === 'lobby') sound.music('lobby'); if (v === 'game') sound.music('game'); if (v === 'dead') sound.music('');
+  scrollTo(0, 0); $(v + '-h').focus({ preventScroll: true }); if (v === 'lobby' || v === 'bill') sound.music('lobby'); if (v === 'game') sound.music('game'); if (v === 'dead') sound.music('');
 }
 
 /* ---------- picking up ---------- */
@@ -95,6 +96,31 @@ $('pick').onclick = async () => {
   if (Q.has('practice') && !TOKEN) return drillStart();
   if (view === 'gate') { stage(); if (miss > 3) dead('lost'); }
 };
+
+/* ---------- how many floor plans, and why ---------- */
+/** pencil strokes in fives: n of them drawn, the rest of `of` printed faintly */
+function tally(n, of) {
+  const all = Math.min(30, Math.max(n, of)), W = 46, box = svg('svg', { viewBox: `0 0 ${Math.max(1, Math.ceil(all / 5)) * W} 36`, focusable: 'false' });
+  for (let i = 0; i < all; i++) { const g = Math.floor(i / 5) * W, k = i % 5, x = g + 6 + k * 8, j = (i * 7 % 5 - 2) * .7, p = svg('path', { pathLength: 1, d: k < 4 ? `M${x + j} ${5 + j}C${x - 1} 14 ${x + 1.5} 22 ${x - j} ${31 + j}` : `M${g + 1} ${27 + j}C${g + 12} 21 ${g + 24} 15 ${g + 37} ${9 - j}` }); if (i < n) { p.setAttribute('class', 'on'); p.style.animationDelay = .5 + i * .05 + 's'; } box.append(p); }
+  box.style.width = Math.ceil(all / 5) * W + 'px'; return box;
+}
+let billed = '';
+function bill() {
+  const n = cards.length, s = n ? score : null, as = JSON.stringify([game, n, s]); if (billed === as) return; billed = as;
+  const lost = s && !s.found, points = s ? Math.max(0, s.points) : 0, refs = s ? Math.max(0, s.referrals) : 0, W = ['', 'one floor plan', 'two floor plans', 'three floor plans'];
+  $('bill-h').textContent = n ? 'You get ' + W[n] + '.' : 'Your floor plans aren\'t ready yet.';
+  $('bill-p').textContent = !n ? 'Everybody gets at least one. You can get up to three, depending on your add reqs and referrals, and I haven\'t counted those yet.' : n > 1 ? 'Everybody gets one. The rest came from what you\'ve done so far, so I went through your file and added it up.' : 'Everybody gets at least one, and one is all it takes to win. The extra ones come from add reqs and referrals.';
+  $('dealt').replaceChildren(...[1, 2, 3].map(i => { const li = el('li', i <= n ? 'got' : ''), p = el('i'); if (i <= n) p.append(svg('svg', { viewBox: '0 0 30 30' }, svg('use', { href: '#cctv' }))); li.append(p, el('span', '', i <= n ? 'Plan ' + i : n ? 'Not yours' : 'Not yet')); return li; }));
+  const none = n ? '' : 'Not counted yet';   // floor plans but no score: the service didn't say, so the page only explains the rules
+  $('add-n').textContent = lost ? 'Not found' : s ? points + ' of ' + many(s.most, 'point') : none; $('add-t').replaceChildren(...(n && !s ? [] : [tally(Math.floor(points), s ? s.most : 23)]));
+  $('add-p').textContent = lost ? 'You aren\'t on the add req list, so you get one floor plan. If that\'s wrong, tell the core team.' : 'There are nine tasks. An easy one is worth 1 point, a medium one 3 and a hard one 5.';
+  $('ref-n').textContent = !s ? none : refs ? refs + (refs === 1 ? ' person' : ' people') : 'Nobody'; $('ref-t').replaceChildren(...(refs ? [tally(refs, 0)] : []));
+  $('sum-n').textContent = n || '?'; $('bill-pen').textContent = ['there\'s still time', 'one is enough', 'not bad at all', 'you\'ve been busy'][n];
+  $('lift').querySelectorAll('li').forEach(li => { const on = +li.dataset.n === n; li.classList.toggle('on', on); const tag = li.querySelector('em'); if (tag) tag.remove(); if (on) li.append(el('em', '', 'You\'re here')); });
+  $('bill-l').textContent = !n ? 'I\'ll count once, right before the floor plans are handed out. Anything you finish before then still goes in.' : (S.rehearsal && s ? 'The numbers on your bill are made up, because this is a rehearsal. ' : '') + 'I only count once, when the floor plans are handed out, so yours won\'t change now.' + (n > 1 ? ' A line on any one of them wins, and each extra one is another chance at it.' : '');
+  $('told').textContent = n ? (n > 1 ? 'Show me my floor plans' : 'Show me my floor plan') : 'Wait on the line';
+}
+$('told').onclick = () => { told = true; sound.pencil(); stage(); }; $('why').onclick = () => { told = false; stage(); };
 
 /* ---------- waiting on the line ---------- */
 function lobby() {
@@ -217,7 +243,7 @@ function finish(won) {
     $('end-p').textContent = drill ? 'That was every room in the building. It\'s only practice, so go again.' : open ? 'Room signups are open to everybody now, and you don\'t need a key.' : all ? 'Room signups open to everybody on ' + when(all) + '. You won\'t need a key then, so come back and pick yours.' : 'Room signups open to everybody soon. We\'ll tell you when, and you won\'t need a key.'; $('end-s').textContent = '';
   }
   hall2.reset(); hall2.show(was, true); go('end'); $('end').querySelector('.wrap').classList.toggle('come', played);
-  if (won) hall2.open(); else hall2.lightsOut(); if (played) sound.once(won ? 'win' : 'over', won ? .7 : .55); else sound.music('lobby');
+  if (won) hall2.open(); else hall2.lightsOut(); if (played) sound.once(won ? 'win' : 'over', won ? .7 : .5); else sound.music('lobby');
   if (played && won) buzz([40, 60, 40, 60, 90]); say($('end-h').textContent + (won && !drill ? ' Your code is ' + S.code.split('').join(' ') + '.' : '')); clocks();
 }
 $('copy').onclick = async () => {
@@ -231,12 +257,12 @@ function dead(why) {
 $('redo').onclick = () => { miss = 0; $('dead-p').textContent = 'Dialling again.'; beat().then(() => { if (view === 'dead' && miss) dead('lost'); }); };
 
 /* ---------- practice ---------- */
-let real = null, realFile = '', realCards = [];
+let real = null, realFile = '', realCards = [], realScore = null;
 function drillStart() {
-  if (!drill) { real = S; realFile = file; realCards = cards; } if (!sound.muted && !sound.on) { sound.set(true); chip(); }
+  if (!drill) { real = S; realFile = file; realCards = cards; realScore = score; } if (!sound.muted && !sound.on) { sound.set(true); chip(); }
   run++; drill = true; ask = practice(); S = null; cards = []; game = ''; miss = 0; bell = 0; done = ''; note(''); clearTimeout(timer); asking = false; beat().then(() => note('This is practice. It\'s quicker than the real thing, and nothing here counts.'));
 }
-function drillStop() { run++; drill = false; ask = net; S = real; file = realFile; cards = realCards; game = ''; miss = 0; bell = 0; done = ''; asking = false; clearTimeout(timer); if (S) { const s = S; S = null; take(s); beat(); } else if (TOKEN) beat(); else dead('token'); }
+function drillStop() { run++; drill = false; ask = net; S = real; file = realFile; cards = realCards; score = realScore; game = ''; miss = 0; bell = 0; done = ''; asking = false; clearTimeout(timer); if (S) { const s = S; S = null; take(s); beat(); } else if (TOKEN) beat(); else dead('token'); }
 $('try').onclick = $('try2').onclick = $('again').onclick = () => { picked = true; drillStart(); }; $('leave').onclick = $('back').onclick = drillStop;
 
 /* ---------- the phone itself ---------- */

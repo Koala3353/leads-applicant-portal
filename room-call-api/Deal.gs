@@ -6,7 +6,7 @@
  * The portal Sheet and the Participant Tracker are only ever read.
  */
 const PAGE_URL = 'https://koala3353.github.io/leads-applicant-portal/room-call/';
-const TRACKER = { tab: '[01] AddReq Tracker', headRow: 9, id: 'applicant id', points: 'points', most: 23 };   // 9 tasks: Easy 1, Medium 3, Hard 5
+const TRACKER = { tab: '[01] AddReq Tracker', headRow: 9, id: 'applicant id', points: 'points' };
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Room Call')
@@ -123,13 +123,13 @@ function deal_cards() {
     });
     const lost = ranked.filter(x => isNew(x.row) && !x.matched).map(x => String(x.row.ApplicantID));
     if (lost.length) console.warn('Not in the AddReq Tracker, dealt 1 card: ' + lost.join(', '));
-    const high = ranked.filter(x => x.points > TRACKER.most).map(x => String(x.row.ApplicantID));
+    const high = ranked.filter(x => x.points > ADDREQ_MOST).map(x => String(x.row.ApplicantID));
     let when = '';
     if (mode === 'R') when = rehearsalTimes_(s);
     refresh_(mode);
     return [plural_(due.length, 'player') + ' dealt: ' + count[3] + ' with 3 cards, ' + count[2] + ' with 2, ' + count[1] + ' with 1.',
       lost.length ? 'Not found in the AddReq Tracker, so they got 1 card: ' + lost.join(', ') + '.' : '',
-      high.length ? 'More than ' + TRACKER.most + ' points, worth a look in the tracker: ' + high.join(', ') + '.' : '', when];
+      high.length ? 'More than ' + ADDREQ_MOST + ' points, worth a look in the tracker: ' + high.join(', ') + '.' : '', when];
   });
 }
 
@@ -195,7 +195,7 @@ function scores_(all) {
   return out;
 }
 /** A rehearsal deals from made-up scores, so the core team sees all three card counts. */
-function madeUp_(all) { const out = {}; all.forEach((r, i) => { out[id_(r.ApplicantID)] = { points: Math.max(0, TRACKER.most - i), referrals: 0, matched: true }; }); return out; }
+function madeUp_(all) { const out = {}; all.forEach((r, i) => { out[id_(r.ApplicantID)] = { points: Math.max(0, ADDREQ_MOST - i * 2), referrals: Math.max(0, 5 - i), matched: true }; }); return out; }
 
 /** The add req tracker: { APPLICANT ID: points }. Columns by the header text in row 9, and only the first table (there's a leaderboard to its right). */
 function points_() {

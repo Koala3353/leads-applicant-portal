@@ -27,7 +27,7 @@ const REHEARSAL_TAG = ' (rehearsal)';
 const TOKEN = /^[kr][a-km-z2-9]{27}$/;                 // k… = a real player, r… = a rehearsal one. No l, 0 or 1
 const TOKEN_ABC = 'abcdefghijkmnopqrstuvwxyz23456789';
 const CODE_ABC = '34679CDFGHJKMNPQRTVWXY';            // no 0/O, 1/I/L, 2/Z, 5/S, 8/B; no A, E or U either, so a code never spells anything
-const CODE_LEN = 8, PER_CARD = 25, FREE = 12, BALLS = 75;
+const CODE_LEN = 8, PER_CARD = 25, FREE = 12, BALLS = 75, ADDREQ_MOST = 23;   // 9 add req tasks: Easy 1, Medium 3, Hard 5
 const LOCKOUT = 3000;                                  // ms, after a false claim
 const LIMITS = { body: 300, claimsPerMinute: 12, falseLogged: 40 };
 const FRESH = { game: 15000, roster: 300000, won: 45000 };   // ms before a cached copy gets refreshed
@@ -61,7 +61,7 @@ function answer_(body, now) {
   lookAhead_(['r' + mode, 'g' + mode, 'w' + mode]);
   const who = roster_(mode); if (!who) return { ok: false, code: 'busy' };
   if (!Object.prototype.hasOwnProperty.call(who, t)) return { ok: false, code: 'token' };
-  const me = { t: t, mode: mode, email: who[t][0], id: who[t][1], joined: who[t][2] };
+  const me = { t: t, mode: mode, email: who[t][0], id: who[t][1], joined: who[t][2], score: who[t][3] };
   const g = game_(mode), won = won_(mode);
   if (!g || !won) return { ok: false, code: 'busy' };
   if (mode === 'R' && !g.rehearsing) return { ok: false, code: 'token' };   // the dry run is over: its links stop working
@@ -69,7 +69,7 @@ function answer_(body, now) {
   if (d.do === 'open') {
     const cards = cards_(me); if (!cards) return { ok: false, code: 'busy' };
     joined_(me);
-    return Object.assign(state_(me, g, won, now), { file: me.id, cards: cards });
+    return Object.assign(state_(me, g, won, now), { file: me.id, cards: cards }, me.score ? { score: { points: me.score[0], most: ADDREQ_MOST, referrals: me.score[1], found: !!me.score[2] } } : {});
   }
   if (d.do === 'claim') return claim_(me, g, won, d, now);
   return { ok: false, code: 'bad' };
@@ -201,6 +201,8 @@ function readRoster_(mode) {
   rows_(tab_('Players', mode)).forEach(r => {
     const t = String(r.Token).trim(); if (!TOKEN.test(t) || !email_(r.Email) || String(r.Cards).trim() === '0') return;
     p[t] = [email_(r.Email), String(r.ApplicantID).trim(), r.JoinedAt ? 1 : 0];
+    // why they have the cards they have, for their own page only: points, referrals, and whether the tracker knew them (no Rank = it didn't)
+    if (Number(r.Cards) > 0) p[t].push([Number(r.AddReqPoints) || 0, Number(r.Referrals) || 0, String(r.Rank).trim() ? 1 : 0]);
   });
   return p;
 }

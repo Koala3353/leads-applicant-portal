@@ -44,6 +44,13 @@ ok('cards: the snapshot follows the tracker and the referral rule, and never cha
   a.deepEqual(w.players().slice(0, 9), was[0]); a.equal(w.players()[9].Cards, 1); a.deepEqual(w.read('Cards').slice(0, cards.length), cards);
 });
 
+ok('why they have the cards they have: only their own numbers, only when they open the link, and nothing before the deal', () => {
+  const w = world(6, { points: [0, 23, 9, 5, '', 3], by: { 5: id(3) }, missing: 1 }); w.run('make_tokens'); a.equal(w.post({ do: 'open', t: w.token(2) }).score, undefined); w.run('deal_cards');
+  const p = Object.fromEntries(w.players().map(x => [x.ApplicantID, x]));
+  for (let i = 1; i <= 6; i++) { const r = w.post({ do: 'open', t: w.token(i) }), x = p[id(i)]; a.deepEqual(r.score, { points: x.AddReqPoints, most: 23, referrals: x.Referrals, found: i !== 6 }); a.equal(r.cards.length, x.Cards); }
+  a.equal(w.post({ do: 'poll', t: w.token(2) }).score, undefined);
+});
+
 ok('a deal that stops halfway is finished by running it again, without a second set of cards', () => {
   const w = world(6); w.run('make_tokens'); w.run('deal_cards'); const cards = w.read('Cards'); w.B.tab('ROOM', 'Players').rows.slice(1).forEach(r => { r[6] = ''; }); w.run('deal_cards');
   a.deepEqual(w.read('Cards'), cards); for (const x of w.players()) a.equal(cards.filter(c => c.Token === x.Token).length, x.Cards);
@@ -72,7 +79,7 @@ ok('nobody plays without a token, and a token only ever shows its own player', (
   for (const x of [undefined, '', 'k', 5, {}, 'k' + 'a'.repeat(27), t.slice(0, -1), t.toUpperCase(), '__proto__', 'r' + t.slice(1)]) { const r = w.post({ do: 'open', t: x }); a.equal(r.ok, false); a.equal(r.code, 'token'); a.equal(Object.keys(r).length, 2); }
   for (const x of ['', '{', '[]', 'null', '"x"', JSON.stringify({ do: 'open', t, pad: 'x'.repeat(400) }), JSON.stringify({ do: 'toString', t }), JSON.stringify({ t })]) a.equal(w.post(x).code, 'bad');
   const mine = w.post({ do: 'open', t }), text = JSON.stringify(mine); a.equal(mine.file, id(1)); a(!/@/.test(text)); w.players().slice(1).forEach(p => { a(!text.includes(p.ApplicantID)); a(!text.includes(p.Token)); });
-  a.deepEqual(Object.keys(mine).sort(), ['calls', 'cards', 'every', 'file', 'game', 'left', 'max', 'now', 'of', 'ok', 'openAll', 'phase', 'start']);
+  a.deepEqual(Object.keys(mine).sort(), ['calls', 'cards', 'every', 'file', 'game', 'left', 'max', 'now', 'of', 'ok', 'openAll', 'phase', 'score', 'start']);
   a(w.players()[0].JoinedAt instanceof Date); a.equal(w.players()[1].JoinedAt, '');
   const first = +w.players()[0].JoinedAt; w.tick(60000); w.post({ do: 'open', t }); a.equal(+w.players()[0].JoinedAt, first);
 });
