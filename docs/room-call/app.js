@@ -104,6 +104,13 @@ function tally(n, of) {
   for (let i = 0; i < all; i++) { const g = Math.floor(i / 5) * W, k = i % 5, x = g + 6 + k * 8, j = (i * 7 % 5 - 2) * .7, p = svg('path', { pathLength: 1, d: k < 4 ? `M${x + j} ${5 + j}C${x - 1} 14 ${x + 1.5} 22 ${x - j} ${31 + j}` : `M${g + 1} ${27 + j}C${g + 12} 21 ${g + 24} 15 ${g + 37} ${9 - j}` }); if (i < n) { p.setAttribute('class', 'on'); p.style.animationDelay = .5 + i * .05 + 's'; } box.append(p); }
   box.style.width = Math.ceil(all / 5) * W + 'px'; return box;
 }
+/** the corridor, one door for every 5% of the players, front of the line on the left: theirs is the one with a circle around it */
+function doors(top) {
+  const box = svg('svg', { viewBox: '0 0 300 38', focusable: 'false' }), mine = Math.min(19, Math.ceil(top / 5) - 1), at = i => 4 + i * 15;
+  for (let i = 0; i < 20; i++) box.append(svg('path', { d: `M${at(i)} 31V9h8v22M${at(i) + 5.6} 20v1.4`, class: i === mine ? 'mine' : '' }));
+  const x = at(mine) + 4, ring = svg('path', { pathLength: 1, class: 'on', d: `M${x + 4} 4C${x - 7} 1 ${x - 11} 12 ${x - 9} 23C${x - 7} 37 ${x + 8} 38 ${x + 10} 23C${x + 12} 9 ${x + 5} 2 ${x - 4} 5` }); ring.style.animationDelay = '1.7s'; box.append(ring);
+  box.style.width = '300px'; return box;
+}
 let billed = '';
 function bill() {
   const n = cards.length, s = n ? score : null, as = JSON.stringify([game, n, s]); if (billed === as) return; billed = as;
@@ -115,6 +122,7 @@ function bill() {
   $('add-n').textContent = lost ? 'Not found' : s ? points + ' of ' + many(s.most, 'point') : none; $('add-t').replaceChildren(...(n && !s ? [] : [tally(Math.floor(points), s ? s.most : 23)]));
   $('add-p').textContent = lost ? 'You aren\'t on the add req list, so you get one floor plan. If that\'s wrong, tell the core team.' : 'There are nine tasks. An easy one is worth 1 point, a medium one 3 and a hard one 5.';
   $('ref-n').textContent = !s ? none : refs ? refs + (refs === 1 ? ' person' : ' people') : 'Nobody'; $('ref-t').replaceChildren(...(refs ? [tally(refs, 0)] : []));
+  const top = s && s.top > 0 ? s.top : 0; $('place').hidden = !top; $('place-n').textContent = top ? 'Top ' + top + '%' : ''; $('place-t').replaceChildren(...(top ? [doors(top)] : []));   // the lower 40% isn't told: the service doesn't send it
   $('sum-n').textContent = n || '?'; $('bill-pen').textContent = ['there\'s still time', 'one is enough', 'not bad at all', 'you\'ve been busy'][n];
   $('lift').querySelectorAll('li').forEach(li => { const on = +li.dataset.n === n; li.classList.toggle('on', on); const tag = li.querySelector('em'); if (tag) tag.remove(); if (on) li.append(el('em', '', 'You\'re here')); });
   $('bill-l').textContent = !n ? 'I\'ll count once, right before the floor plans are handed out. Anything you finish before then still goes in.' : (S.rehearsal && s ? 'The numbers on your bill are made up, because this is a rehearsal. ' : '') + 'I only count once, when the floor plans are handed out, so yours won\'t change now.' + (n > 1 ? ' A line on any one of them wins, and each extra one is another chance at it.' : '');

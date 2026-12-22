@@ -63,6 +63,7 @@ h1:focus,h2:focus{outline:none}
 .tally path{fill:none;stroke:#bcb7a8;stroke-width:2;stroke-linecap:round}
 .tally .on{stroke:#cf0d0d;stroke-width:3.4;stroke-dasharray:1;animation:stroke .18s ease-out backwards}
 @keyframes stroke{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
+#place .tally svg{overflow:visible}#place .tally .mine{stroke:var(--ink);stroke-width:2.4}#place .tally .on{stroke-width:3;animation-duration:.34s}
 .tab .sum{border-bottom:3px double var(--ink)}.dark .tab .sum h3,.tab .sum>b{font:400 1.7rem/1.1 var(--anton);text-transform:uppercase}.tab .sum>b{color:var(--red);font-size:2.4rem}
 .dark .how h3{text-wrap:balance}.how{display:grid;gap:14px;align-content:start;max-width:34em}.dark .how h3{margin:0}
 /* the buttons in the lift: yours is the one that's lit */

@@ -28,6 +28,7 @@ const TOKEN = /^[kr][a-km-z2-9]{27}$/;                 // k… = a real player, 
 const TOKEN_ABC = 'abcdefghijkmnopqrstuvwxyz23456789';
 const CODE_ABC = '34679CDFGHJKMNPQRTVWXY';            // no 0/O, 1/I/L, 2/Z, 5/S, 8/B; no A, E or U either, so a code never spells anything
 const CODE_LEN = 8, PER_CARD = 25, FREE = 12, BALLS = 75, ADDREQ_MOST = 23;   // 9 add req tasks: Easy 1, Medium 3, Hard 5
+const TOP_SHOWN = 60;                                   // players see their "Top X%" only up to this
 const LOCKOUT = 3000;                                  // ms, after a false claim
 const LIMITS = { body: 300, claimsPerMinute: 12, falseLogged: 40 };
 const FRESH = { game: 15000, roster: 300000, won: 45000 };   // ms before a cached copy gets refreshed
@@ -69,7 +70,7 @@ function answer_(body, now) {
   if (d.do === 'open') {
     const cards = cards_(me); if (!cards) return { ok: false, code: 'busy' };
     joined_(me);
-    return Object.assign(state_(me, g, won, now), { file: me.id, cards: cards }, me.score ? { score: { points: me.score[0], most: ADDREQ_MOST, referrals: me.score[1], found: !!me.score[2] } } : {});
+    return Object.assign(state_(me, g, won, now), { file: me.id, cards: cards }, me.score ? { score: Object.assign({ points: me.score[0], most: ADDREQ_MOST, referrals: me.score[1], found: !!me.score[2] }, me.score[3] ? { top: me.score[3] } : {}) } : {});
   }
   if (d.do === 'claim') return claim_(me, g, won, d, now);
   return { ok: false, code: 'bad' };
@@ -197,14 +198,23 @@ function game_(mode) {
 /** Everybody who can play: { token: [email, ApplicantID, joined] }. Cards = 0 means out (no longer accepted): the link stops working. */
 function roster_(mode) { return copy_('r' + mode, FRESH.roster, () => LockService.getUserLock(), () => readRoster_(mode)); }
 function readRoster_(mode) {
-  const p = {};
-  rows_(tab_('Players', mode)).forEach(r => {
+  const p = {}, rows = rows_(tab_('Players', mode)), ranks = rows.map(r => Number(r.Rank)).filter(n => n > 0);
+  rows.forEach(r => {
     const t = String(r.Token).trim(); if (!TOKEN.test(t) || !email_(r.Email) || String(r.Cards).trim() === '0') return;
     p[t] = [email_(r.Email), String(r.ApplicantID).trim(), r.JoinedAt ? 1 : 0];
-    // why they have the cards they have, for their own page only: points, referrals, and whether the tracker knew them (no Rank = it didn't)
-    if (Number(r.Cards) > 0) p[t].push([Number(r.AddReqPoints) || 0, Number(r.Referrals) || 0, String(r.Rank).trim() ? 1 : 0]);
+    // why they have the cards they have, for their own page only: points, referrals, and whether the tracker knew them (no Rank = it didn't), and their top %
+    if (Number(r.Cards) > 0) p[t].push([Number(r.AddReqPoints) || 0, Number(r.Referrals) || 0, String(r.Rank).trim() ? 1 : 0, top_(Number(r.Rank), ranks)]);
   });
   return p;
+}
+/**
+ * "Top 12%": how much of the list is level with this person or ahead of them. Everybody in a tie counts, so 40 people sharing
+ * first place out of 120 are the top 34%, not the top 1%. 0 = in the lower 40% (or no rank): it never leaves the server and
+ * the page says nothing (Keene, Dec 22 2026).
+ */
+function top_(rank, ranks) {
+  const n = ranks.length, at = rank > 0 ? ranks.filter(x => x <= rank).length : 0;
+  return at && at * 100 <= n * TOP_SHOWN ? Math.ceil(at * 100 / n) : 0;
 }
 /** This player's cards: [[25 numbers, 0 = the free one], …], [] before Deal cards. Kept apart from the roster so a poll stays small. */
 function cards_(me) {

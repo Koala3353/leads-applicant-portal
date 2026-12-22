@@ -47,8 +47,19 @@ ok('cards: the snapshot follows the tracker and the referral rule, and never cha
 ok('why they have the cards they have: only their own numbers, only when they open the link, and nothing before the deal', () => {
   const w = world(6, { points: [0, 23, 9, 5, '', 3], by: { 5: id(3) }, missing: 1 }); w.run('make_tokens'); a.equal(w.post({ do: 'open', t: w.token(2) }).score, undefined); w.run('deal_cards');
   const p = Object.fromEntries(w.players().map(x => [x.ApplicantID, x]));
-  for (let i = 1; i <= 6; i++) { const r = w.post({ do: 'open', t: w.token(i) }), x = p[id(i)]; a.deepEqual(r.score, { points: x.AddReqPoints, most: 23, referrals: x.Referrals, found: i !== 6 }); a.equal(r.cards.length, x.Cards); }
+  for (let i = 1; i <= 6; i++) { const r = w.post({ do: 'open', t: w.token(i) }), x = p[id(i)]; const { top, ...rest } = r.score; a.deepEqual(rest, { points: x.AddReqPoints, most: 23, referrals: x.Referrals, found: i !== 6 }); if (i === 6) a(!('top' in r.score)); a.equal(r.cards.length, x.Cards); }
   a.equal(w.post({ do: 'poll', t: w.token(2) }).score, undefined);
+});
+
+ok('top %: ties count everybody in them, and the lower 40% is never told', () => {
+  const w = world(3), top = (rank, ranks) => w.app.ctx.top_(rank, ranks), line = n => Array.from({ length: n }, (_, i) => i + 1);
+  a.deepEqual([1, 12, 60, 61, 100].map(r => top(r, line(100))), [1, 12, 60, 0, 0]); a.deepEqual([1, 72, 73, 121].map(r => top(r, line(121))), [1, 60, 0, 0]);
+  const tied = [...Array(43).fill(1), ...Array(78).fill(44)]; a.equal(top(1, tied), 36); a.equal(top(44, tied), 0);   // the real tracker before anybody has referrals
+  a.equal(top(0, line(10)), 0); a.equal(top(NaN, line(10)), 0); a.equal(top(1, []), 0); a.equal(top(1, [1]), 0);
+  // the whole way through: ten people, one clear order, one person the tracker doesn't have
+  const g = world(11, { points: [20, 18, 16, 14, 12, 10, 8, 6, 4, 2, 0], missing: 1 }); g.run('make_tokens'); g.run('deal_cards');
+  const got = g.players().map((p, i) => g.post({ do: 'open', t: g.token(i + 1) }).score);
+  a.deepEqual(got.slice(0, 6).map(s => s.top), [10, 20, 30, 40, 50, 60]); got.slice(6).forEach(s => a(!('top' in s), 'the lower 40% must not be in the answer at all'));
 });
 
 ok('a deal that stops halfway is finished by running it again, without a second set of cards', () => {
