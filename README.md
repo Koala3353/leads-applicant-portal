@@ -61,7 +61,7 @@ Three tracks record where each applicant is:
 | `Setup.gs` | Keene | Sheet validation, colors, Activity protection, formatting, the daily trigger. **`setup_all`** runs every setup step (and asks for every permission) in one go. Safe to re-run |
 | `StepsApi.gs` + `Steps.html` | Member B (payment view `?page=pay`), shared with Keene | Steps 02 to 05: payment upload, requirements, 1st GA, room booking |
 | `HomeApi.gs` + `Home.html` | Keene | The hub |
-| `Styles.html`, `PageTop.html`, `Loader.html`, `Mascot.html` | shared | Base theme; top bar with "Back to the hub"; SVG loading overlay; I.R.I.S. the mascot, a pocket CRT television (lines, faces and LED colors in `BRAND.mascot`, turn off with `show: false`) |
+| `Styles.html`, `PageTop.html`, `Loader.html`, `Mascot.html` | shared | Base theme; top bar with "Back to the hub"; full-screen loading scenes; I.R.I.S. the mascot, a pocket CRT television (lines, faces and LED colors in `BRAND.mascot`, turn off with `show: false`) |
 | `Apply.html` (+ `ApplyApi.gs`, to create) | Member A | Placeholder: the application form |
 | `Home.html` + `HomeApi.gs` | Member B, shared with Keene | The hub (the separate Dashboard files were removed) |
 

@@ -839,11 +839,12 @@
   body.camper{background:#060607}
   body.camper .hero,body.camper .wall,body.camper .feeds,body.camper .ticker,body.camper #hub,body.camper .dark,body.camper .watcher{display:none}
   body.camper .wrap{position:relative;z-index:3}
-  body.camper::before{opacity:.45}   /* the page's scanlines would beat against the halftone dots */
+  body.camper::before{display:none}   /* no scanlines through the words here: they go on the camera picture instead (.campfeed::after) */
   .nw{position:relative;z-index:1;isolation:isolate;color:#e9e6dc;--ink:#060607;--pap:#e6e1d1;--halo:0 0 2px #060607,0 0 5px #060607,0 0 9px #060607,0 0 16px #060607,0 0 26px #060607}
   .nw p{max-width:none}
   .campfeed{position:fixed;inset:0;z-index:-1;margin:0;overflow:hidden;background:var(--ink)}
   .campfeed canvas{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;image-rendering:pixelated}
+  .campfeed::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
   /* the detection box around whoever is on the camera. Tapping it = "Look closer". */
   .cf-box{position:absolute;left:0;top:0;padding:0;border:0;color:#ff6a6a;cursor:pointer;transition:opacity .3s;-webkit-tap-highlight-color:transparent;
     --c:linear-gradient(var(--danger),var(--danger));background:var(--c) 0 0/11px 2px,var(--c) 0 0/2px 11px,var(--c) 100% 0/11px 2px,var(--c) 100% 0/2px 11px,var(--c) 0 100%/11px 2px,var(--c) 0 100%/2px 11px,var(--c) 100% 100%/11px 2px,var(--c) 100% 100%/2px 11px;background-repeat:no-repeat}
@@ -885,8 +886,8 @@
   /* 2. the path: five lamps. Lit = done, flickering = next, dark = locked */
   .nw-path{max-width:1240px;margin:0 auto;padding:34vh 0 22vh}
   .nw-h{max-width:640px;margin:0 max(20px,5vw) 11vh;text-shadow:var(--halo)}
-  .nw h2{margin:0;font:400 clamp(2.3rem,11vw,4.4rem)/.96 var(--display);text-transform:uppercase;letter-spacing:.005em;color:#fff;transform:none}
-  .nw-h p{margin:12px 0 0;font:400 1.15rem/1.5 var(--type);color:#fff}
+  .nw h2{margin:0;font:400 clamp(2.3rem,11vw,4.4rem)/.96 var(--display);text-transform:uppercase;letter-spacing:.012em;color:#fff;transform:none;text-wrap:balance}
+  .nw-h p{margin:12px 0 0;max-width:34em;font:400 1.15rem/1.5 var(--type);color:#fff;text-wrap:balance}
   .nw .cnote{max-width:520px;margin:0 max(20px,5vw) 13vh;background:var(--pap);border-left-color:var(--danger)}
   .nw .mods{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(56px,12vh,130px);margin:0;padding:0}
   .nw .mods .mod{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-column:auto;align-content:center;gap:0;width:100%;min-height:270px;margin:0;padding:52px max(20px,5vw) 50px var(--lamp);
@@ -908,12 +909,13 @@
   .nw .mod .row{padding:0}
   .nw .mod .pill{padding:.1em .55em .06em;background:#060607;box-shadow:0 0 0 1px #6f6c64;color:var(--pap);font-size:1.08rem}
   .nw .mod.lamp-next .pill{background:var(--pap);color:#111;box-shadow:none}
-  .nw .mod h3{padding:0;margin:10px 0 0;font-size:clamp(1.75rem,7.4vw,2.5rem);line-height:1;color:#fff;overflow-wrap:break-word}
+  .nw .mod h3{padding:0;margin:11px 0 0;font-size:clamp(1.75rem,7.4vw,2.5rem);line-height:1.04;letter-spacing:.014em;color:#fff;overflow-wrap:break-word;text-wrap:balance}
   .nw .mod.is-locked h3,.nw .mod.is-stopped h3{color:#b9b6ac}
-  .nw .mod .why{margin:9px 0 0;padding:0;border:0;min-height:0;font:400 1rem/1.45 var(--type);letter-spacing:0;color:#dcd8cc}
+  .nw .mod .why{margin:9px 0 0;padding:0;border:0;min-height:0;font:400 1rem/1.5 var(--type);letter-spacing:0;color:#e4e0d4;overflow-wrap:break-word;text-wrap:pretty}
   .nw .mod .why:empty{display:none}
   .nw .mod .go{display:flex;flex-direction:column;align-items:flex-start;padding:0}
-  .nw .mod .go .why{margin:9px 0 0;padding:0;border:0;color:#dcd8cc}
+  .nw .mod .go .why{margin:9px 0 0;padding:0;border:0;color:#e4e0d4}
+  .nw .mod:not(.lamp-next) .go{flex-flow:row wrap;align-items:center;column-gap:26px;margin-top:4px}.nw .mod:not(.lamp-next) .go .why{flex:1 0 100%}   /* the two links share a line where there's room */
   .nw .mod.has-subs .why{display:none}
   .nw .subs{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:9px;font:400 1rem/1.35 var(--type)}
   .nw .subs li{position:relative;padding-left:25px}
@@ -1007,7 +1009,7 @@
     .nw-gate{justify-content:center;gap:34px;padding-bottom:92px;--big:clamp(4rem,min(11vw,21vh),11rem)}
     .nw h1{font-size:clamp(1.8rem,2.9vw,2.9rem)}
     .nw h1 small{font-size:clamp(1.25rem,1.7vw,1.6rem)}
-    .nw .mods .mod{width:min(640px,54vw);min-height:330px;padding:62px 54px 60px 212px}
+    .nw .mods .mod{--mw:min(700px,62vw);width:var(--mw);min-height:330px;padding:62px calc(var(--mw)*.14) 60px 212px}   /* the dark behind the words dissolves over the last 12% (prints()), so they stop before it */
     .nw .mods .mod:nth-child(even){margin-left:auto}
     .nw .mod .ev{left:70px;bottom:62px;width:98px}
     .nw .mod h3{font-size:2.5rem}
@@ -1028,7 +1030,7 @@
   @media (prefers-reduced-motion:reduce){.nw *{animation:none!important;transition:none!important}.palm{display:none}}
 </style>
 </head>
-<body data-base="<?= baseUrl ?>" data-ref="<?= ref ?>" data-reveal="<?= revealAsked ? '1' : '' ?>" data-reveal-as="<?= revealAs ?>" data-viewas="<?= typeof viewAs === 'undefined' ? '' : viewAs ?>" data-loader-wait>
+<body data-base="<?= baseUrl ?>" data-ref="<?= ref ?>" data-reveal="<?= revealAsked ? '1' : '' ?>" data-reveal-as="<?= revealAs ?>" data-viewas="<?= typeof viewAs === 'undefined' ? '' : viewAs ?>" data-scene="hub" data-loader-wait>
 <? var released = homeReleased_(), HR = BRAND.hero.released || {}; ?>
 <p class="preview-bar" id="previewBar" role="status" hidden></p>
 <?!= include_('Loader') ?>
@@ -2420,7 +2422,7 @@
       const wide = innerWidth > 860;
       document.querySelectorAll('#nwPath .mod').forEach(m => {
         const w = m.offsetWidth, h = m.offsetHeight; if (!h) return;
-        const fade = (x, y) => Math.min(edge(.13, .13, y), wide ? edge(.05, .12, x) : 1);
+        const v = Math.min(.13, 42 / h), fade = (x, y) => Math.min(edge(v, v, y), wide ? edge(.05, .12, x) : 1);   // never wider than the card's padding, however tall it gets, so the words stay on the dark part
         ['', 'lit'].forEach(k => { let c = m.querySelector(':scope > canvas' + (k ? '.lit' : ':not(.lit)')); if (!c) { c = document.createElement('canvas'); c.className = k; c.setAttribute('aria-hidden', 'true'); m.insertBefore(c, m.querySelector('.ev')); } S.still(c, w, h, (g, a, b) => lampArt(g, a, b, !!k, wide), { fade: fade, still: true }); });
       });
       const room = $('nwRoom'); if (!room.hidden && room.offsetHeight) S.still(room.querySelector('canvas'), room.offsetWidth, room.offsetHeight, roomArt, { fade: (x, y) => edge(.09, .09, y), still: true });
@@ -2503,7 +2505,8 @@
   /** CAM 05 and the walk to the cabin (Night). Fewer nights left = whoever is on the camera stands nearer. */
   function renderCampFeed(ctx) {
     const on = isCamper(ctx), a = ctx.applicant, N = BRAND.nightWatch;
-    document.body.classList.toggle('camper', on); $('nw').hidden = $('nwMenu').hidden = !on;
+    document.body.classList.toggle('camper', on); if (!document.body.dataset.viewas) try { if (on) localStorage.setItem('leads-camper', '1'); else localStorage.removeItem('leads-camper'); } catch (e) { /* Loader.html just shows the cameras, then */ }
+    $('nw').hidden = $('nwMenu').hidden = !on;
     if (window.HubSound) HubSound.retune();
     if (!on) { Night.close(); return; }
     const n = campNights(ctx), over = n !== null && n < -2, say = n === null ? N.tba : over ? N.over : n < 0 ? N.here : n === 0 ? N.today : n === 1 ? N.last : N.nights, c = ctx.cohort;

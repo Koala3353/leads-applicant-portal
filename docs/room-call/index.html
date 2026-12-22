@@ -16,7 +16,6 @@
 <meta property="og:description" content="Pick up, circle the rooms, and get a key before everybody else.">
 <meta name="theme-color" content="#070707">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=Reenie+Beanie&family=Special+Elite&family=VT323&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,7 +25,18 @@
 <main>
 <section id="gate" class="gate" aria-labelledby="gate-h">
   <canvas id="bedside" aria-hidden="true"></canvas>
-  <div class="gate-in">
+  <div id="door" class="door">
+    <canvas id="doors" aria-hidden="true"></canvas>
+    <div class="door-in">
+      <p id="door-s" class="vt" role="status">Walking you to your room</p>
+      <div id="door-t" hidden>
+        <h2>This one's yours.</h2>
+        <p id="door-p">There's a phone ringing in there. Turn your sound up before you go in.</p>
+        <button id="enter" class="btn" type="button" aria-describedby="door-p">Open the door</button>
+      </div>
+    </div>
+  </div>
+  <div class="gate-in" id="gate-in">
     <p class="vt"><span class="rec" aria-hidden="true"></span><span id="gate-tag">Incoming call</span></p>
     <h1 id="gate-h" tabindex="-1">Your room phone is ringing.</h1>
     <p id="gate-p">A few people get into room signups before everybody else, and each of them gets in with a key. Whoever is calling knows how you can get one.</p>

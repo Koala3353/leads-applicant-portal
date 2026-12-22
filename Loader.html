@@ -4,232 +4,271 @@
        Pages that fetch data first: add data-loader-wait to the body tag and call Loader.hide() when ready.
      - Closes again automatically when someone clicks a link to another portal page, naming where they're going.
      - Loader.show('Uploading…') / Loader.hide() can also be used for slow actions.
-     Look (Oct 2026 redesign, the old one was the same small window every time): six full-screen transitions in the
-     brand's language, picked at random and never the same twice in a row. The next page OPENS with the same one it
-     closed with (remembered in sessionStorage), so leaving and arriving read as one cut:
-       blink    ink eyelids with lashes close over the page, then open on the next one
-       channel  full-screen static with a rolling bar; CH 0X and the destination
-       power    an old CRT switching off: the screen collapses to a bright line, then a dot
-       redact   black redaction bars wipe across, one after another
-       file     a manila folder slides up and the destination is stamped on it
-       ebs      the blue Emergency Broadcast card switches on (colour bars, PLEASE STAND BY)
-     Only transform / opacity / clip-path animate, so it stays smooth on phones. Reduced motion or CRT off: a fade. -->
+     Look (Dec 2026 redesign): the wait is a place you pass through on the way, printed in the same ink dots as the hub.
+     Four scenes, drawn here (no pictures to download), and the one you leave through is the one you arrive in:
+       woods    a walk in the dark with a flashlight. The beam opens onto the page. To the hub, for accepted people
+       lift     behind the doors of the hotel lift while the needle goes round. They slide open. To the front desk
+       drawer   somebody going through the files for yours. The drawer drops away. To the forms, and for slow actions
+       cams     a wall of cameras looking for you. They switch off one by one. To the game, and the hub for everyone else
+     A page that isn't a form says which scene it opens with: data-scene="lift", "cams" or "hub" on its body tag.
+     While it waits it runs at about 24 pictures a second; once the page is open nothing here runs. Reduced motion or CRT
+     off: one still picture and a fade. -->
 <style>
-  .ld{position:fixed;inset:0;z-index:9999;pointer-events:none;visibility:hidden;transition:visibility 0s linear .7s;overflow:hidden;
-    --ink:#050505;--paper:#fefffe;--blue:#1d2bd0;--manila:#d3bc86}
-  .ld.on{pointer-events:auto;visibility:visible;transition:visibility 0s}
-  /* hidden is not stopped: pause its grain, bars and dots while the page is in use (they resume on the next show) */
-  .ld:not(.on) *,.ld:not(.on) *::before,.ld:not(.on) *::after{animation-play-state:paused}
-  .ld .s{position:absolute;inset:0;display:none}
-  .ld[data-v="blink"] .s-blink,.ld[data-v="channel"] .s-channel,.ld[data-v="power"] .s-power,.ld[data-v="redact"] .s-redact,
-  .ld[data-v="file"] .s-file,.ld[data-v="ebs"] .s-ebs{display:block}
-  :root{--ld-in:cubic-bezier(.7,0,.25,1);--ld-out:cubic-bezier(.6,0,.35,1)}
-
-  /* ---------- the words in the middle (every variant) ---------- */
-  .ld-hold{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;
-    color:#fff;opacity:0;transition:opacity .12s ease}
-  .ld.on .ld-hold{opacity:1;transition:opacity .25s ease .34s}
-  .ld-k{margin:0;font:700 clamp(11px,1.6vw,13px)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--glow,#fffc04);
-    display:flex;align-items:center;gap:8px}
-  .ld-k::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--danger,#ff2a2a);animation:ldPulse 1.1s steps(1) infinite}
-  .ld-dest{margin:0;max-width:16ch;font:800 clamp(30px,7.4vw,72px)/.95 var(--title,'JetBrains Mono'),monospace;letter-spacing:-.04em;text-transform:uppercase;
-    text-shadow:-2px 0 rgba(229,0,0,.55),2px 0 rgba(0,15,240,.7)}
-  .ld-msg{margin:0;min-height:1.3em;font:400 clamp(15px,2.2vw,19px)/1.3 var(--os,monospace);letter-spacing:.05em;opacity:.85;transition:opacity .25s ease}
-  .ld-msg::before{content:"C:\\> ";color:var(--glow,#fffc04)}
+  .ld{position:fixed;inset:0;z-index:9999;overflow:hidden;visibility:hidden;pointer-events:none;color:#fefffe}
+  .ld.on{visibility:visible;pointer-events:auto;background:#060607}
+  .ld.going{visibility:visible}
+  .ld.live{background:none}   /* the picture covers the page by itself from here on, and opens by itself */
+  .ld canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+  .ld-hold{position:absolute;left:0;right:0;bottom:0;display:grid;justify-items:center;gap:9px;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .16s,transform .16s;
+    padding:0 max(20px,env(safe-area-inset-right)) max(34px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+  .ld.on .ld-hold{opacity:1;transform:none;transition:opacity .3s .2s,transform .3s .2s}
+  .ld-k{margin:0;font:400 1.15rem/1 VT323,ui-monospace,monospace;letter-spacing:.04em;color:#fffc04}
+  .ld-k:empty{display:none}
+  .ld-dest{margin:0;max-width:15em;font:400 clamp(2rem,8.4vw,3.5rem)/1.06 Anton,'Arial Narrow',sans-serif;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word}
+  .ld-msg{margin:0;max-width:27em;min-height:3em;font:400 1.08rem/1.5 'Special Elite','Courier New',monospace;color:#e4e0d4;text-wrap:balance;transition:opacity .25s}
   .ld-msg.swap{opacity:0}
-  .ld-blocks{display:flex;gap:4px;height:12px}
-  .ld-blocks i{width:12px;background:currentColor;opacity:.15;animation:ldBlock 1.2s steps(1) infinite}
-  .ld-blocks i:nth-child(2){animation-delay:.15s}.ld-blocks i:nth-child(3){animation-delay:.3s}.ld-blocks i:nth-child(4){animation-delay:.45s}
-  .ld-blocks i:nth-child(5){animation-delay:.6s}.ld-blocks i:nth-child(6){animation-delay:.75s}.ld-blocks i:nth-child(7){animation-delay:.9s}
-  @keyframes ldBlock{0%,40%{opacity:1}41%,100%{opacity:.15}}
-  @keyframes ldPulse{50%{opacity:0}}
-  .ld-clock{position:absolute;z-index:6;right:16px;bottom:max(14px,env(safe-area-inset-bottom));font:400 15px/1 var(--os,monospace);letter-spacing:.08em;color:#fff;
-    mix-blend-mode:difference;opacity:0;transition:opacity .12s}
-  .ld.on .ld-clock{opacity:.8;transition:opacity .25s .34s}
-  .ld-rec{position:absolute;z-index:6;left:16px;top:max(14px,env(safe-area-inset-top));font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:#fff;
-    mix-blend-mode:difference;opacity:0;transition:opacity .12s}
-  .ld.on .ld-rec{opacity:.85;transition:opacity .25s .34s}
-
-  /* ---------- blink: two ink lids with a lash fringe ---------- */
-  .s-blink::before{content:"";position:absolute;inset:0;background:var(--ink);opacity:0;transition:opacity .1s}   /* fills the gaps at the sides once the lids meet */
-  .ld.on .s-blink::before{opacity:1;transition:opacity .12s .34s}
-  .s-blink .lid{position:absolute;left:-4%;right:-4%;height:54%;background:var(--ink);transition:transform .42s var(--ld-out)}
-  .s-blink .lid.t{top:0;transform:translateY(-104%);border-radius:0 0 50% 50%/0 0 24% 24%}
-  .s-blink .lid.b{bottom:0;transform:translateY(104%);border-radius:50% 50% 0 0/24% 24% 0 0}
-  .ld.on .s-blink .lid{transform:none;transition:transform .38s var(--ld-in)}
-  .s-blink .lid.t::after{content:"";position:absolute;left:6%;right:6%;bottom:-16px;height:20px;   /* lashes */
-    background:repeating-linear-gradient(100deg,var(--ink) 0 3px,transparent 3px 13px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
-  .s-blink .iris{position:absolute;left:50%;top:50%;width:min(34vw,220px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e50000 0 58%,#8a0000 60% 64%,transparent 66%);
-    transform:translate(-50%,-50%) scale(.2);opacity:0;transition:transform .2s,opacity .15s}
-  .ld.on .s-blink .iris{opacity:.22;transform:translate(-50%,-50%) scale(1);transition:transform .5s var(--ld-in) .3s,opacity .4s .3s}
-
-  /* ---------- channel: static + rolling bar ---------- */
-  .s-channel{background:#0b0b0b;transform:scaleY(.004);opacity:0;transition:transform .32s var(--ld-out),opacity .2s .2s}
-  .ld.on .s-channel{transform:none;opacity:1;transition:transform .34s var(--ld-in),opacity .05s}
-  .s-channel::before{content:"";position:absolute;inset:-60px;opacity:.55;animation:ldGrain .35s steps(3) infinite;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-  .s-channel::after{content:"";position:absolute;left:0;right:0;height:22%;background:linear-gradient(transparent,rgba(255,255,255,.14),transparent);animation:ldRoll 1.6s linear infinite}
-  .s-channel .ch{position:absolute;right:20px;top:max(14px,env(safe-area-inset-top));z-index:6;font:400 clamp(34px,7vw,64px)/1 var(--os,monospace);color:#7dff8a;text-shadow:0 0 12px rgba(125,255,138,.5)}
-  .ld[data-v="channel"] .ld-hold{background:radial-gradient(ellipse 60% 34% at 50% 50%,rgba(0,0,0,.82),rgba(0,0,0,.55) 60%,transparent 85%)}   /* readable over the static */
-  @keyframes ldGrain{0%{transform:translate(0,0)}33%{transform:translate(-30px,20px)}66%{transform:translate(20px,-25px)}}
-  @keyframes ldRoll{from{top:-25%}to{top:105%}}
-
-  /* ---------- power: the CRT switches off to a line, then a dot ---------- */
-  .s-power .half{position:absolute;left:0;right:0;height:50.5%;background:var(--ink);transition:transform .3s var(--ld-out) .16s}
-  .s-power .half.t{top:0;transform:translateY(-101%)}
-  .s-power .half.b{bottom:0;transform:translateY(101%)}
-  .ld.on .s-power .half{transform:none;transition:transform .26s var(--ld-in)}
-  .s-power .line{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:#fff;box-shadow:0 0 18px 4px rgba(190,210,255,.9);
-    transform:scaleX(0);opacity:0;transition:transform .16s ease-in,opacity .1s}
-  .ld.on .s-power .line{animation:ldLine .62s var(--ld-in) .2s both}
-  @keyframes ldLine{0%{transform:scaleX(1);opacity:1}55%{transform:scaleX(.006);opacity:1}100%{transform:scaleX(.006) scaleY(1.6);opacity:0}}
-  .s-power .hold-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#101828,#050505 70%);opacity:0;transition:opacity .1s}
-  .ld.on .s-power .hold-bg{opacity:1;transition:opacity .3s .7s}
-
-  /* ---------- redact: bars wipe across, one after another ---------- */
-  .s-redact{display:none;flex-direction:column}
-  .ld[data-v="redact"] .s-redact{display:flex}
-  .s-redact i{flex:1;background:var(--ink);transform:scaleX(0);transform-origin:right center;transition:transform .26s var(--ld-out)}
-  .ld.on .s-redact i{transform:scaleX(1.02);transform-origin:left center;transition:transform .28s var(--ld-in)}
-  .s-redact i:nth-child(2){transition-delay:.04s}.s-redact i:nth-child(3){transition-delay:.08s}.s-redact i:nth-child(4){transition-delay:.12s}
-  .s-redact i:nth-child(5){transition-delay:.16s}.s-redact i:nth-child(6){transition-delay:.2s}.s-redact i:nth-child(7){transition-delay:.24s}
-  .s-redact i:nth-child(even){margin-left:-2%}
-
-  /* ---------- file: a manila folder slides up, the destination is stamped on it ---------- */
-  .s-file .folder{position:absolute;inset:-2% -2% -6%;background:var(--manila);transform:translateY(104%) rotate(2deg);transition:transform .36s var(--ld-out);
-    box-shadow:0 -10px 40px rgba(0,0,0,.6);background-image:repeating-linear-gradient(0deg,rgba(80,60,20,.05) 0 2px,transparent 2px 5px)}
-  .s-file .folder::before{content:"";position:absolute;left:8%;top:-34px;width:min(30%,260px);height:36px;background:var(--manila);clip-path:polygon(0 100%,8% 0,92% 0,100% 100%)}
-  .ld.on .s-file .folder{transform:rotate(-1deg);transition:transform .4s var(--ld-in)}
-  .ld[data-v="file"] .ld-hold{color:#1b1b1b}
-  .ld[data-v="file"] .ld-dest{color:#b00000;border:5px solid currentColor;padding:.08em .3em;rotate:-6deg;text-shadow:none;font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:.01em;
-    transform:scale(1.8);opacity:0;transition:transform .2s,opacity .1s}
-  .ld.on[data-v="file"] .ld-dest{transform:none;opacity:.92;transition:transform .18s cubic-bezier(.3,1.6,.5,1) .52s,opacity .05s .52s}
-  .ld[data-v="file"] .ld-k{color:#5a4410}.ld[data-v="file"] .ld-msg::before{color:#8a0000}
-
-  /* ---------- ebs: the blue broadcast card switches on ---------- */
-  .s-ebs{background:var(--blue);clip-path:inset(50% 0 50% 0);transition:clip-path .28s var(--ld-out)}
-  .ld.on .s-ebs{clip-path:inset(0 0 0 0);transition:clip-path .34s var(--ld-in)}
-  .s-ebs .bars{position:absolute;left:0;right:0;top:0;height:8%;background:linear-gradient(90deg,#c0c0c0 0 14.3%,#c0c000 0 28.6%,#00c0c0 0 42.9%,#00c000 0 57.2%,#c000c0 0 71.5%,#c00000 0 85.8%,#0000c0 0)}
-  .ld[data-v="ebs"] .ld-dest{font-family:Anton,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:.01em;text-shadow:4px 4px 0 #0a1580}
-  .ld[data-v="ebs"] .ld-k{color:#fff}
-
-  /* reduced motion / CRT off: a plain fade, same words */
-  html.calm .ld .s,html.calm .ld .s *{transition:none!important;animation:none!important;transform:none!important;clip-path:none!important}
-  html.calm .ld{transition:opacity .2s,visibility 0s linear .2s;opacity:0}
-  html.calm .ld.on{opacity:1;transition:opacity .15s}
-  html.calm .ld .s{background:var(--ink)}html.calm .ld[data-v="file"] .s{background:var(--manila)}html.calm .ld[data-v="ebs"] .s{background:var(--blue)}
-  @media (prefers-reduced-motion:reduce){
-    .ld .s,.ld .s *,.ld-hold *{transition:none!important;animation:none!important;transform:none!important;clip-path:none!important}
-    .ld{transition:opacity .2s,visibility 0s linear .2s;opacity:0}.ld.on{opacity:1;transition:opacity .15s}
-    .ld .s{background:var(--ink)}.ld[data-v="file"] .s{background:var(--manila)}.ld[data-v="ebs"] .s{background:var(--blue)}
-  }
+  @media (min-width:700px){.ld-msg{min-height:1.5em}}
+  @media (max-height:480px){.ld-dest{font-size:clamp(1.6rem,4.6vw,2.3rem)}.ld-hold{padding-bottom:18px;gap:5px}.ld-msg{min-height:1.5em;font-size:1rem}}
+  .ld.soft,.ld.soft .ld-hold{transition:opacity .22s;transform:none}
+  .ld.soft.going{opacity:0}
 </style>
 
 <div class="ld on" id="ld" role="status" aria-live="polite" aria-busy="true">
-  <div class="s s-blink" aria-hidden="true"><i class="lid t"></i><i class="lid b"></i><i class="iris"></i></div>
-  <div class="s s-channel" aria-hidden="true"><b class="ch" id="ldCh">CH 03</b></div>
-  <div class="s s-power" aria-hidden="true"><i class="half t"></i><i class="half b"></i><i class="hold-bg"></i><i class="line"></i></div>
-  <div class="s s-redact" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="s s-file" aria-hidden="true"><i class="folder"></i></div>
-  <div class="s s-ebs" aria-hidden="true"><i class="bars"></i></div>
-  <p class="ld-rec" aria-hidden="true">● REC</p>
+  <canvas id="ldC" aria-hidden="true"></canvas>
   <div class="ld-hold">
-    <p class="ld-k" id="ldKicker">Routing</p>
+    <p class="ld-k" id="ldKicker"></p>
     <p class="ld-dest" id="ldDest">Your file</p>
-    <p class="ld-msg" id="ldMsg">Establishing connection…</p>
-    <span class="ld-blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <p class="ld-msg" id="ldMsg">Give me a second to find it.</p>
   </div>
-  <p class="ld-clock" id="ldClock" aria-hidden="true">00:00</p>
 </div>
 
 <script>
   /** Page-transition overlay. Loader.show(msg?) / Loader.hide(). */
   window.Loader = (function () {
-    const el = document.getElementById('ld');
-    const msg = document.getElementById('ldMsg'), dest = document.getElementById('ldDest'), kicker = document.getElementById('ldKicker');
-    const clock = document.getElementById('ldClock');
-    // where a ?page= link goes, in case-file words
+    /* ---------- the pictures ---------- */
+    const Film = (function () {
+      const INK = [[6, 6, 7], [27, 27, 27], [58, 58, 56], [104, 103, 98], [164, 161, 151], [230, 226, 214]], N = 6, TAU = Math.PI * 2;
+      // the hub's halftone screen (Home.html, NightWorld): a 6 by 6 tile, and each pixel's place in the queue to turn from ink to paper
+      const DOTS = (() => {
+        const v = [], o = [];
+        for (let i = 0; i < N * N; i++) { const x = i % N + .5, y = Math.floor(i / N) + .5; v.push([Math.cos(Math.PI * (x + y) / 3) + Math.cos(Math.PI * (x - y) / 3) + x * .003 + y * .007, i]); }
+        v.sort((a, b) => b[0] - a[0]).forEach((e, k) => { o[e[1]] = (k + .5) / (N * N); });
+        return o;
+      })();
+      const GRAIN = new Int8Array(4096).map(() => Math.random() * 17 - 8);
+      const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+      const grey = (v, a = 1) => { v = Math.round(clamp(v, 0, 255)); return 'rgba(' + v + ',' + v + ',' + v + ',' + a + ')'; };
+      const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+      const RED = 'rgb(229,0,0)', YELLOW = 'rgb(255,250,20)';
+      const ramp = (g, x0, y0, x1, y1, stops) => { const q = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(s => q.addColorStop(s[0], grey(s[1], s[2]))); return q; };
+      const round = (g, x, y, r, stops) => { const q = g.createRadialGradient(x, y, 0, x, y, Math.max(1, r)); stops.forEach(s => q.addColorStop(s[0], grey(s[1], s[2]))); return q; };
+      const poly = (g, pts) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fill(); };
+      const dot = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+      /** somebody standing: feet at x, y, and h tall */
+      const person = (g, x, y, h) => { dot(g, x, y - h * .9, h * .085); poly(g, [[x - h * .035, y - h * .84], [x + h * .035, y - h * .84], [x + h * .15, y - h * .76], [x + h * .17, y - h * .42], [x + h * .1, y - h * .44], [x + h * .09, y], [x + h * .01, y], [x, y - h * .38], [x - h * .01, y], [x - h * .09, y], [x - h * .1, y - h * .44], [x - h * .17, y - h * .42], [x - h * .15, y - h * .76]]); };
+      let px = 2, words = 0;
+      /** the bottom of the picture goes dark, so the words are always readable */
+      const shade = (g, W, H) => { const a = Math.min(H * .52, words + 6), b = Math.min(H * .5, 150 / px); g.fillStyle = ramp(g, 0, H, 0, H - a - b, [[0, 6], [a / (a + b), 6], [1, 6, 0]]); g.fillRect(0, H - a - b, W, a + b); };
+
+      /* Every scene is drawn once per picture: t = seconds since it began, c = how much of the page it covers (0 to 1), s = its own dice.
+         Whatever a scene rubs out, the page shows through. */
+      const SCENES = {
+        /* the path to camp */
+        woods(g, W, H, t, c, s) {
+          const hz = H * .4 + Math.abs(Math.sin(t * 3.1)) * H * .007, f = Math.min(H * .62, W * 1.1), walk = t * 1.35, bx = W * (.5 + .12 * Math.sin(t * .9 + s.a) + .04 * Math.sin(t * 2.3)), by = hz + H * (.02 + .035 * Math.sin(t * 1.3 + s.b)), R = Math.min(W * .85, H * .56);
+          g.fillStyle = ramp(g, 0, 0, 0, hz, [[0, 40], [.5, 84], [1, 186]]); g.fillRect(0, 0, W, hz + 1); g.fillStyle = ramp(g, 0, hz, 0, H, [[0, 104], [.4, 122], [1, 90]]); g.fillRect(0, hz, W, H - hz);
+          g.fillStyle = ramp(g, 0, hz, 0, H, [[0, 150], [.35, 214], [1, 235]]); const bend = Math.sin(walk * .11 + s.a) * W * .16; g.beginPath(); g.moveTo(W / 2 + bend - 1, hz); g.quadraticCurveTo(W / 2 + bend * .3, hz + (H - hz) * .3, W * .5 - f * .72, H); g.lineTo(W * .5 + f * .72, H); g.quadraticCurveTo(W / 2 + bend * .3 + f * .1, hz + (H - hz) * .3, W / 2 + bend + 1, hz); g.fill();
+          for (let i = 0; i < 46; i++) { const x = ((rnd(i + 200) * 1.3 + bend / W * .5 + 1.3) % 1.3 - .15) * W, w = W * (.003 + rnd(i + 230) * .008) + .6, v = 60 + rnd(i + 260) * 62; g.fillStyle = grey(v); g.fillRect(x, 0, w, hz + 2); }   // the ones too far to reach
+          g.fillStyle = grey(48); g.beginPath(); g.moveTo(-2, hz + 4); for (let x = -2; x <= W + 6; x += 4) g.lineTo(x, hz + 2 - H * .022 * (rnd(Math.floor(x / 4) + 500) + .5 * Math.sin(x * .05 + bend * .02)) * (1 - .9 * Math.exp(-Math.pow((x - W / 2 - bend) / (W * .025), 2)))); g.lineTo(W + 6, hz + 4); g.fill();
+          for (let i = 0; i < 64; i++) { const z = 8 - (walk + rnd(i + 300) * 8) % 8 + .6, q = f / z, d = i % 2 ? 1 : -1, y = hz + 1.05 * q, k = (y - hz) / (H - hz), x = W / 2 + bend * (1 - k) * (1 - k) + d * f * .72 * Math.pow(k, .92), h = q * (.09 + rnd(i + 330) * .13); g.fillStyle = grey(52 + rnd(i + 360) * 70); for (let b = -2; b < 3; b++) poly(g, [[x + b * q * .035 - q * .012, y], [x + b * q * .06 + d * q * .02, y - h * (1 - Math.abs(b) * .16)], [x + b * q * .035 + q * .012, y]]); }   // grass along the edges
+          for (let i = 0; i < 70; i++) { const z = 9 - (walk + rnd(i) * 9) % 9 + .55, x = (rnd(i + 90) - .5) * 7, w = f * .035 / z * (1 + rnd(i + 40)); g.fillStyle = grey(rnd(i + 7) > .5 ? 40 : 190); g.fillRect(W / 2 + x * f / z, hz + 1.05 * f / z, w * 2, w); }   // leaves and stones
+          const far = 19, all = []; for (let i = 0; i < 34; i++) { const lap = Math.floor((walk + rnd(i) * far) / far), q = i * 7 + lap * 131; all.push([far - (walk + rnd(i) * far) % far + .35, (i % 2 ? 1 : -1) * (1.15 + rnd(q) * 6.4), .16 + rnd(q + 1) * .17, q]); }
+          const who = (t + s.c) % 11, seen = smooth(2.6, 3.2, who) * (1 - smooth(5.2, 5.5, who)); let shown = !(seen > 0);
+          all.sort((a, b) => b[0] - a[0]).forEach(([z, x, r, q]) => {
+            if (!shown && z < 7.5) { shown = true; g.globalAlpha = seen; g.fillStyle = grey(8); person(g, W / 2 + s.d * 1.15 * f / 7.5, hz + 1.05 * f / 7.5, 1.75 * f / 7.5); g.globalAlpha = 1; }   // somebody is standing by the path. They're gone before you get there
+            const X = W / 2 + x * f / z, w = r * f / z, y = hz + 1.05 * f / z, v = 250 / (1 + z * .15) * (1 - .86 * smooth(far - 5, far, z)) + 128 * smooth(9, far, z), lean = (rnd(q + 2) - .5) * w * 1.6; if (X < -w * 6 || X > W + w * 6) return;
+            const left = X > bx ? 1 : .45, right = X > bx ? .45 : 1; g.fillStyle = ramp(g, X - w / 2, 0, X + w / 2, 0, [[0, v * left * .62], [.5, v], [1, v * right * .62]]);
+            poly(g, [[X - w * .85, y + w * .12], [X - w * .5, y - w * 1.5], [X - w * .4 + lean, -2], [X + w * .4 + lean, -2], [X + w * .5, y - w * 1.6], [X + w * .9, y + w * .1]]);
+            g.strokeStyle = grey(v * .72); for (let b = 0; b < 4; b++) { const h = y - f / z * (1.1 + rnd(q + b * 3) * 2.6), d = rnd(q + b * 5) > .5 ? 1 : -1, l = w * (2 + rnd(q + b) * 3.4); g.lineWidth = Math.max(.6, w * .13); g.beginPath(); g.moveTo(X, h); g.quadraticCurveTo(X + d * l * .5, h - l * .12, X + d * l, h - l * (.35 + rnd(q + b * 9) * .4)); g.stroke(); }
+            if (w > 5) { g.strokeStyle = grey(v * .4); g.lineWidth = Math.max(.6, w * .05); for (let b = -1; b < 2; b++) { g.beginPath(); g.moveTo(X + b * w * .24, y - w * .6); g.quadraticCurveTo(X + b * w * .16, y / 2, X + b * w * .2 + lean, 0); g.stroke(); } }
+          });
+          g.globalCompositeOperation = 'multiply'; g.fillStyle = round(g, bx, by, R, [[0, 255], [.4, 250], [.66, 158], [.86, 70], [1, 36]]); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'screen'; g.fillStyle = round(g, bx, by, R * .8, [[0, 40], [1, 0]]); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+          shade(g, W, H);
+          if (c < 1) { const o = 1 - c, r = R * .1 + Math.hypot(W, H) * .95 * o * o, q = g.createRadialGradient(bx, by, r * .55, bx, by, r); q.addColorStop(0, 'rgba(0,0,0,' + clamp(o * 9) + ')'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = q; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+        },
+
+        /* the hotel lift */
+        lift(g, W, H, t, c, s) {
+          const tall = H > W, dw = tall ? W * .86 : Math.min(W * .62, H * 1.02), up = H * (tall ? .23 : .24), L = W / 2 - dw / 2, o = smooth(0, .72, 1 - c), zoom = 1 + (Math.max(W / dw, H / (H - up)) * 1.5 - 1) * Math.pow(clamp((1 - c - .22) / .78), 2), cy = up + (H - up) * .42, half = dw / 2, gap = half * o, still = 1 + Math.sin(t * 17) * .0009;
+          g.fillStyle = grey(6); g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2, cy); g.scale(zoom * still, zoom * still); g.translate(-W / 2, -cy);
+          for (let x = -W; x < W * 2; x += 9) { g.fillStyle = grey(27 + 9 * ((x / 9) & 1)); g.fillRect(x, -H, 9, H * 3); } g.fillStyle = round(g, W / 2, up * .5, Math.max(W, H) * .62, [[0, 70, .55], [1, 6, .75]]); g.fillRect(-W, -H, W * 3, H * 3);
+          const fr = dw * .055; g.fillStyle = grey(10); g.fillRect(L - fr * 1.5, up - fr * 1.5, dw + fr * 3, H * 2); g.fillStyle = ramp(g, L - fr, 0, L + dw + fr, 0, [[0, 150], [.05, 88], [.5, 126], [.95, 88], [1, 150]]); g.fillRect(L - fr, up - fr, dw + fr * 2, H * 2); g.fillStyle = grey(0); g.fillRect(L, up, dw, H * 2);
+          const pass = (t * .62 + s.a) % 1, lit = pass < .5 ? Math.sin(pass * TAU) : 0, sy = up + (H - up) * (pass * 2.6 - .3);   // a floor going by: its light comes down through the gap
+          g.save(); g.beginPath(); g.rect(L, up, dw, H * 2); g.clip();
+          for (const d of [-1, 1]) {
+            const x = d < 0 ? L - gap : L + half + gap; g.fillStyle = ramp(g, x, 0, x + half, 0, d < 0 ? [[0, 70], [.35, 126], [.62, 182], [.8, 140], [1, 98]] : [[0, 98], [.2, 140], [.38, 182], [.65, 126], [1, 70]]); g.fillRect(x, up, half, H * 2);
+            for (const [a, b] of [[.07, .42], [.47, .98]]) { const X = x + half * .14, Y = up + (H - up) * a, w = half * .72, h = (H - up) * (b - a); g.fillStyle = grey(26, .8); g.fillRect(X, Y, w, h); g.fillStyle = grey(196, .75); g.fillRect(X + 1.4, Y + 1.4, w - 1.4, h - 1.4); g.fillStyle = ramp(g, X, 0, X + w, 0, d < 0 ? [[0, 84], [.7, 168], [1, 120]] : [[0, 120], [.3, 168], [1, 84]]); g.fillRect(X + 2.6, Y + 2.6, w - 4, h - 4); }
+          }
+          // who is reflected in them: you, and after a while somebody a little taller behind you
+          const mirror = (x, h, a) => { if (a <= 0) return; g.fillStyle = grey(8, a); [-1, 0, 1].forEach(k => person(g, x + k * dw * .006, up + (H - up) * 1.02, h * (1 + k * .008))); };
+          if (!o) { mirror(W / 2 + dw * .19 + Math.sin(t * .5) * 2, (H - up) * .84, .2 * smooth(3.4, 5.4, t + s.b * .8)); mirror(W / 2 - dw * .15 + Math.sin(t * .7) * 1.5, (H - up) * .72, .17); }
+          const seam = Math.max(1.6, dw * .008); if (gap < 1) { g.fillStyle = grey(4); g.fillRect(W / 2 - seam, up, seam * 2, H * 2); if (lit > 0) { g.globalCompositeOperation = 'screen'; g.fillStyle = round(g, W / 2, sy, dw * .4, [[0, 150, lit * .75], [1, 0, 0]]); g.fillRect(L, up, dw, H); g.fillStyle = ramp(g, 0, sy - H * .22, 0, sy + H * .22, [[0, 255, 0], [.5, 255, lit], [1, 255, 0]]); g.fillRect(W / 2 - seam * .8, up, seam * 1.6, H); g.globalCompositeOperation = 'source-over'; } }
+          g.restore();
+          // the dial over the doors
+          const R = Math.min(up * (tall ? .62 : .54), dw * .3), X = W / 2, Y = up - fr * 1.9, at = o ? 6 : clamp(6 * (1 - Math.exp(-(t + s.c) * .16)) + Math.sin(t * 9) * .02, 0, 5.9);
+          g.fillStyle = grey(8); g.beginPath(); g.arc(X, Y, R * 1.13, Math.PI, 0); g.fill(); g.fillStyle = grey(176); g.beginPath(); g.arc(X, Y, R * 1.07, Math.PI, 0); g.fill(); g.fillStyle = ramp(g, 0, Y - R, 0, Y, [[0, 46], [1, 24]]); g.beginPath(); g.arc(X, Y, R, Math.PI, 0); g.fill();
+          g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '400 ' + Math.max(8, R * .27) + 'px Anton,Impact,sans-serif';
+          for (let i = 0; i < 7; i++) { const a = Math.PI + Math.PI * (.08 + i / 6 * .84), near = clamp(1 - Math.abs(at - i)); g.fillStyle = grey(140 + 115 * near); g.fillText(i ? String(i) : 'L', X + Math.cos(a) * R * .78, Y + Math.sin(a) * R * .78); }
+          const a = Math.PI + Math.PI * (.08 + at / 6 * .84); g.strokeStyle = RED; g.lineWidth = Math.max(1.4, R * .05); g.beginPath(); g.moveTo(X - Math.cos(a) * R * .08, Y - Math.sin(a) * R * .08); g.lineTo(X + Math.cos(a) * R * .56, Y + Math.sin(a) * R * .56); g.stroke(); g.fillStyle = grey(230); dot(g, X, Y - R * .02, R * .09);
+          if (!tall) { const bx = L + dw + fr + Math.min(W * .055, 34), y = up + (H - up) * .4; g.fillStyle = grey(120); g.fillRect(bx, y, 17, 34); g.fillStyle = grey(30); g.fillRect(bx + 1.5, y + 1.5, 14, 31); g.fillStyle = YELLOW; dot(g, bx + 8.5, y + 10, 4); g.fillStyle = grey(150); dot(g, bx + 8.5, y + 24, 4); }
+          g.restore(); shade(g, W, H);
+          if (gap > 0) { const w = gap * zoom, y = cy + (up - cy) * zoom; g.clearRect(W / 2 - w, y, w * 2, H - y); }
+        },
+
+        /* the filing cabinet */
+        drawer(g, W, H, t, c, s) {
+          const beat = 2.7, k = t / beat + s.a, n = Math.floor(k), into = clamp((k - n) / .66), go = n * 6 + 6 * (into < .5 ? 2 * into * into : 1 - 2 * (1 - into) * (1 - into)), first = Math.floor(go), p = go - first;   // six at a time, then a stop to read a name
+          const wide = Math.min(W * .9, H * .84), front = H * (H > W ? .5 : .56), back = -H * .1, x0 = W / 2 + Math.sin(t * .6) * W * .006, row = d => { const q = 1 / (1 + d * .13); return { w: wide * (.42 + .58 * q), y: back + (front - back) * Math.pow(q, .8) }; };
+          g.fillStyle = grey(14); g.fillRect(0, 0, W, H); const a = row(11), b = row(0); g.fillStyle = ramp(g, 0, a.y - 8, 0, H, [[0, 62], [.4, 90], [1, 40]]);
+          for (const d of [-1, 1]) poly(g, [[x0 + d * a.w * .53, a.y - 6], [x0 + d * a.w * .57, a.y - 6], [x0 + d * b.w * .6, b.y + 4], [x0 + d * b.w * .6, H], [x0 + d * b.w * .52, H], [x0 + d * b.w * .52, b.y + 8]]);
+          const folder = (id, d, tip) => {
+            const r = row(Math.max(0, d)), cos = Math.cos(tip * 1.9), w = r.w * (1 + .16 * Math.sin(tip * 1.6)), h = H - r.y, y = H - h * cos + (tip ? tip * h * .2 : 0), X = x0 - w / 2, tab = (id * 7 + Math.floor(rnd(id) * 2)) % 4, tw = w * .2, th = w * .052, tx = X + w * (.05 + tab * .235), v = (190 - 34 * rnd(id + 3)) * (1 - .055 * d) * (1 - .5 * tip); if (y > H) return;
+            g.fillStyle = grey(6, .5); g.fillRect(X - 1, y - 2.5, w + 2, 3); g.fillStyle = grey(Math.min(250, v * 1.25)); for (let i = 0; i < 3; i++) g.fillRect(X + w * (.03 + rnd(id * 5 + i) * .05), y - 1.6 * (3 - i) * (r.w / wide), w * (.8 + rnd(id + i) * .1), 1.1);   // the papers in it
+            g.fillStyle = grey(v); poly(g, [[tx - th * .5, y + 1], [tx + th * .3, y - th], [tx + tw - th * .3, y - th], [tx + tw + th * .5, y + 1]]); g.fillStyle = ramp(g, 0, y, 0, y + h * .5, [[0, v], [.12, v * .82], [1, v * .3]]); g.fillRect(X, y, w, H - y); g.fillStyle = grey(Math.min(255, v * 1.35)); g.fillRect(X, y, w, 1);
+            const mark = id % 9 === s.d; g.fillStyle = mark ? RED : grey(238 * (1 - .05 * d)); g.fillRect(tx + tw * .1, y - th * .8, tw * .8, th * .62); g.fillStyle = mark ? grey(250) : grey(24); g.fillRect(tx + tw * .17, y - th * .58, tw * (.28 + rnd(id + 11) * .34), Math.max(1, th * .2));
+          };
+          for (let i = 12; i > 0; i--) folder(first + i, i - p, 0); folder(first, 0, p);
+          g.globalCompositeOperation = 'multiply'; g.fillStyle = round(g, W / 2 + Math.sin(t * .8 + s.b) * W * .05, H * .3, Math.max(W * .62, H * .56), [[0, 255], [.5, 236], [.8, 130], [1, 54]]); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; shade(g, W, H);
+          if (c < 1) { const o = 1 - c, y = H * 1.3 * o * o, e = H * .26; g.globalCompositeOperation = 'copy'; g.drawImage(g.canvas, 0, y * .55); g.globalCompositeOperation = 'destination-out'; const q = g.createLinearGradient(0, y - e, 0, y + e * .2); q.addColorStop(0, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+        },
+
+        /* the wall of cameras */
+        cams(g, W, H, t, c, s) {
+          const C = W > H * 1.1 ? 4 : 2, R = W > H * 1.1 ? 3 : 4, cw = W / C, ch = H / R, on = Math.floor(t / 1.15 + s.a), list = ['hall', 'stairs', 'chair', 'trees', 'door', 'static', 'you', 'gate', 'hall', 'chair', 'stairs', 'trees'], you = C === 4 ? 5 : 2, found = t > 4.2 || c < 1, now = found ? you : (on * 5 + s.d) % (C * (R - 1));
+          const VIEW = {
+            hall(w, h, q) { g.fillStyle = grey(70); g.fillRect(0, 0, w, h); const x = w * (.46 + .05 * (q % 3)), y = h * .44; g.fillStyle = ramp(g, 0, y, 0, h, [[0, 60], [1, 150]]); poly(g, [[0, h], [w, h], [x + w * .1, y + h * .12], [x - w * .1, y + h * .12]]); g.fillStyle = grey(110); poly(g, [[0, 0], [x - w * .1, y - h * .12], [x - w * .1, y + h * .12], [0, h]]); g.fillStyle = grey(88); poly(g, [[w, 0], [x + w * .1, y - h * .12], [x + w * .1, y + h * .12], [w, h]]); g.fillStyle = grey(212); g.fillRect(x - w * .1, y - h * .12, w * .2, h * .24); g.fillStyle = grey(26); for (const d of [-1, 1]) for (const [m, n] of [[.2, .3], [.38, .46]]) poly(g, [[x + d * w * m, h * (.5 - m * .62)], [x + d * w * n, h * (.5 - n * .72)], [x + d * w * n, h * (.44 + n * 1.05)], [x + d * w * m, h * (.45 + m * .95)]]); if ((t * .3 + q) % 3 < .8) { g.fillStyle = grey(8); person(g, x + w * .02, y + h * .125, h * .2); } },
+            stairs(w, h) { g.fillStyle = grey(54); g.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { g.fillStyle = grey(200 - i * 19); g.fillRect(w * (.12 + i * .035), h * (.9 - i * .1), w * (.76 - i * .07), h * .035); g.fillStyle = grey(84 - i * 6); g.fillRect(w * (.12 + i * .035), h * (.935 - i * .1), w * (.76 - i * .07), h * .066); } g.strokeStyle = grey(224); g.lineWidth = Math.max(1, w * .012); g.beginPath(); g.moveTo(w * .1, h * .62); g.lineTo(w * .38, 0); g.stroke(); },
+            chair(w, h, q) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 34], [.62, 78], [.63, 120], [1, 70]]); g.fillRect(0, 0, w, h); g.fillStyle = round(g, w * .5, h * .74, w * .42, [[0, 230, .8], [1, 230, 0]]); g.fillRect(0, h * .5, w, h * .5); g.fillStyle = grey(10); g.fillRect(w * .4, h * .34, w * .035, h * .5); g.fillRect(w * .565, h * .34, w * .035, h * .5); g.fillRect(w * .4, h * .36, w * .2, h * .05); g.fillRect(w * .4, h * .46, w * .2, h * .04); g.fillRect(w * .38, h * .6, w * .25, h * .05); g.fillRect(w * .375, h * .62, w * .03, h * .28); g.fillRect(w * .605, h * .62, w * .03, h * .28); },
+            trees(w, h, q) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 60], [.7, 138], [.72, 70], [1, 40]]); g.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { const x = w * (i / 8 + rnd(i + q) * .06), r = w * (.014 + rnd(i * 3 + q) * .024); g.fillStyle = grey(14 + 20 * rnd(i)); g.fillRect(x, 0, r, h * (.74 + rnd(i + 4) * .14)); } if ((t * .24 + q * .37) % 2 > 1.2) { g.fillStyle = grey(8); person(g, w * .46, h * .82, h * .36); } },
+            door(w, h) { g.fillStyle = grey(66); g.fillRect(0, 0, w, h); g.fillStyle = grey(116); g.fillRect(0, h * .86, w, h * .14); g.fillStyle = grey(22); g.fillRect(w * .33, h * .14, w * .34, h * .73); g.fillStyle = grey(140); g.fillRect(w * .36, h * .18, w * .28, h * .69); g.fillStyle = grey(96); g.fillRect(w * .4, h * .24, w * .2, h * .24); g.fillRect(w * .4, h * .54, w * .2, h * .26); g.fillStyle = grey(240); g.fillRect(w * .36, h * .855, w * .28, h * .016); dot(g, w * .605, h * .54, w * .012); },
+            gate(w, h) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 24], [.7, 90], [.71, 128], [1, 60]]); g.fillRect(0, 0, w, h); g.fillStyle = grey(8); g.fillRect(w * .12, h * .24, w * .05, h * .62); g.fillRect(w * .83, h * .24, w * .05, h * .62); g.fillRect(w * .06, h * .18, w * .88, h * .07); g.fillStyle = grey(236); dot(g, w * .145, h * .36, w * .022); dot(g, w * .855, h * .36, w * .022); g.strokeStyle = grey(12); g.lineWidth = Math.max(1, w * .01); for (let i = 0; i < 7; i++) { const x = w * (.2 + i * .1); g.beginPath(); g.moveTo(x, h * .42); g.lineTo(x, h * .84); g.stroke(); } },
+            static(w, h) { g.fillStyle = grey(66); g.fillRect(0, 0, w, h); for (let i = 0; i < 170; i++) { g.fillStyle = grey(Math.random() * 255); g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * w * .12, 1 + Math.random() * 1.6); } },
+            you(w, h) { g.fillStyle = ramp(g, 0, 0, 0, h, [[0, 46], [1, 92]]); g.fillRect(0, 0, w, h); g.fillStyle = round(g, w * .5, h * .5, w * .5, [[0, 235, .9], [.5, 150, .5], [1, 90, 0]]); g.fillRect(0, 0, w, h); g.fillStyle = grey(8); const y = h * .012 * Math.sin(t * 1.6); g.beginPath(); g.ellipse(w * .5, h * .5 + y, w * .1, h * .15, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(w * .2, h); g.quadraticCurveTo(w * .22, h * .7 + y, w * .44, h * .66 + y); g.lineTo(w * .56, h * .66 + y); g.quadraticCurveTo(w * .78, h * .7 + y, w * .8, h); g.fill(); }
+          };
+          g.fillStyle = grey(6); g.fillRect(0, 0, W, H);
+          for (let i = 0; i < C * R; i++) {
+            const x = i % C * cw, y = Math.floor(i / C) * ch, m = Math.max(3, cw * .045), w = cw - m * 2, h = ch - m * 2, hot = i === now, seq = (i + s.d) % 11, what = i === you ? 'you' : list[seq === 6 ? 11 : seq];
+            g.fillStyle = grey(hot ? 92 : 40); g.fillRect(x + m * .35, y + m * .35, cw - m * .7, ch - m * .7); g.fillStyle = grey(8); g.fillRect(x + m * .7, y + m * .7, cw - m * 1.4, ch - m * 1.4);
+            g.save(); g.beginPath(); g.rect(x + m, y + m, w, h); g.clip(); g.translate(x + m, y + m); VIEW[(t + rnd(i) * 7) % 6.5 < .16 && i !== you ? 'static' : what](w, h, i); g.fillStyle = grey(6, hot ? 0 : .34); g.fillRect(0, 0, w, h); const roll = ((t * .34 + rnd(i + 3)) % 1.3) * h; g.fillStyle = grey(255, .13); g.fillRect(0, roll, w, h * .09); g.restore();
+            if (hot) { const l = Math.min(w, h) * .2, a = m * 1.9; g.strokeStyle = RED; g.lineWidth = Math.max(1.6, m * .34); for (const [X, Y, dx, dy] of [[x + a, y + a, 1, 1], [x + cw - a, y + a, -1, 1], [x + a, y + ch - a, 1, -1], [x + cw - a, y + ch - a, -1, -1]]) { g.beginPath(); g.moveTo(X + dx * l, Y); g.lineTo(X, Y); g.lineTo(X, Y + dy * l); g.stroke(); } }
+          }
+          shade(g, W, H);
+          if (c < 1) for (let i = 0; i < C * R; i++) {   // each one goes like an old set: down to a bright line, then nothing
+            const order = i === you ? 1 : rnd(i * 5 + s.d), l = clamp(1 - ((1 - c) * 1.62 - order * .62) / .7), x = Math.floor(i % C * cw), y = Math.floor(Math.floor(i / C) * ch), w = Math.ceil(cw) + 1, h = Math.ceil(ch) + 1, keep = l <= 0 ? 0 : Math.max(1.5, h * l * l); if (l >= 1) continue;
+            g.clearRect(x, y, w, (h - keep) / 2); g.clearRect(x, y + (h + keep) / 2, w, (h - keep) / 2 + 1); if (keep) { g.fillStyle = grey(255, 1 - l); const cut = l < .16 ? w * (1 - l / .16) / 2 : 0; g.fillRect(x, y + (h - keep) / 2, w, keep); if (cut) { g.clearRect(x, y, cut, h); g.clearRect(x + w - cut, y, cut, h); } }
+          }
+        }
+      };
+
+      const view = document.getElementById('ldC'), out = view.getContext('2d'), buf = document.createElement('canvas'), g = buf.getContext('2d', { willReadFrequently: true });
+      let W = 0, H = 0, img = null, name = 'drawer', dice = {}, born = 0;
+      function size() {
+        const w = innerWidth || 360, h = innerHeight || 640; px = w * h > 1.7e6 ? 3 : 2; const a = Math.max(8, Math.ceil(w / px)), b = Math.max(8, Math.ceil(h / px)); if (a === W && b === H) return;
+        W = a; H = b; buf.width = view.width = W; buf.height = view.height = H; img = out.createImageData(W, H);
+      }
+      return {
+        has: n => Object.prototype.hasOwnProperty.call(SCENES, n), names: Object.keys(SCENES),
+        pick(n) { name = n; born = performance.now(); dice = { a: Math.random() * 6, b: Math.random() * 6, c: Math.random() * 5, d: Math.floor(Math.random() * 5) }; if (n === 'woods') dice.d = Math.random() < .5 ? -1 : 1; },
+        /** one picture. c = how much of the page is covered; still = the same one every time */
+        print(c, still) {
+          size(); words = document.querySelector('.ld-hold').offsetHeight / px; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+          SCENES[name](g, W, H, still ? 2.4 : (performance.now() - born) / 1000, c, dice);
+          const d = g.getImageData(0, 0, W, H).data, p = img.data, n = INK.length - 1, jump = still ? 0 : Math.floor(Math.random() * 4096);
+          for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
+            const th = DOTS[y % N * N + x % N], A = d[i + 3]; if (A < 255 && A / 255 <= th) { p[i + 3] = 0; continue; }
+            p[i + 3] = 255; const r = d[i], b = d[i + 2]; if (r - b > 24 && (r - b) / 200 > th) { p[i] = r > 200 && d[i + 1] > 150 ? 255 : 229; p[i + 1] = d[i + 1] > r * .7 ? 252 : 0; p[i + 2] = d[i + 1] > r * .7 ? 4 : 0; continue; }
+            const v = (b + GRAIN[(i / 4 * 7 + jump) & 4095]) / 255 * n, f = Math.floor(v), k = Math.max(0, Math.min(n, f + (v - f > th ? 1 : 0))), q = INK[k]; p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2];
+          }
+          out.putImageData(img, 0, 0);
+        }
+      };
+    })();
+
+    /* ---------- the words, and when it opens and closes ---------- */
+    const el = document.getElementById('ld'), msg = document.getElementById('ldMsg'), dest = document.getElementById('ldDest'), kicker = document.getElementById('ldKicker');
+    const CLOSE = 460, OPEN = 1050;   // PreLeads.html changes its section 560 ms after show(), so it has to be covered by then
+    // where a ?page= link goes, in case-file words, and the way there
     const PLACES = { '': 'The hub', home: 'The hub', apply: 'Intake form', game: 'Threat assessment', pay: 'Proof of payment', reqs: 'Requirements',
       ga: '1st GA', room: 'Room booking', rooms: 'The front desk', preleads: 'THE LEADS UP file', 'pre-leads': 'THE LEADS UP file' };
-    const VARIANTS = {
-      blink:   { w: 3, kicker: 'Look away', lines: ['Blink. We are still here…', 'Adjusting the camera…', 'Stay where you are…'] },
-      channel: { w: 3, kicker: 'Changing feed', lines: ['Signal acquired. Stand by…', 'Do not adjust your screen…', 'CAM 02 has a better angle…'] },
-      power:   { w: 2, kicker: 'Feed cut', lines: ['Rebooting the observation room…', 'Act natural…'] },
-      redact:  { w: 2, kicker: 'Classified', lines: ['Redacting what you do not need to see…', 'Some of this is not for you yet…'] },
-      file:    { w: 3, kicker: 'Routing your file', lines: ['Pulling your file…', 'Cross-referencing your answers…', 'Your file is thicker than expected…'] },
-      ebs:     { w: 2, kicker: 'This is a test', lines: ['Please remain seated…', 'Please stand by…'] }
+    const WAY = { '': 'hub', home: 'hub', game: 'cams', room: 'lift', rooms: 'lift' };   // the rest are files
+    const SAY = {
+      woods: ['Back to camp', ['Stay on the path. It isn\'t far now.', 'That light up ahead is the cabin.', 'I think the trees were further apart yesterday.', 'Somebody left the gate open for you.']],
+      lift: ['The front desk', ['The doors stick a little, so give them a second.', 'Somebody already pressed your floor.', 'If it stops somewhere without a number, stay in.', 'It\'s only a few floors. Look straight ahead.']],
+      drawer: ['Your file', ['I know it\'s in here, I was reading it last night.', 'Somebody put yours back in the wrong place.', 'Yours is thicker than I expected.', 'Give me a second to find it.']],
+      cams: ['Looking for you', ['Hold on, you were on the stairs a second ago.', 'I\'ve got you on one of these.', 'Nobody\'s supposed to be in that hallway.', 'There was somebody in that chair this morning.']]
     };
-    let LINES = VARIANTS.blink.lines, started = Date.now(), clockTimer = null, timer = null, safety = null, fixed = false;
     const store = (k, v) => { try { v === undefined ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { /* fine */ } };
     const read = k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } };
+    const body = document.body, reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    const soft = () => reduce.matches || document.documentElement.classList.contains('calm');
+    // the woods are for people who have already seen themselves in (Home.html remembers that), so nothing gives a result away
+    const camper = () => { if (/^(ACCEPTED|CONFIRMED)/i.test(body.getAttribute('data-viewas') || '')) return true; try { return localStorage.getItem('leads-camper') === '1'; } catch (e) { return false; } };
+    const wayTo = w => (w === 'hub' ? (camper() ? 'woods' : 'cams') : Film.has(w) ? w : 'drawer');
 
-    function runClock() {
-      clearInterval(clockTimer); started = Date.now();
-      const pad = n => String(n).padStart(2, '0');
-      const draw = () => { const s = Math.floor((Date.now() - started) / 1000); if (clock) clock.textContent = pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
-      draw(); clockTimer = setInterval(draw, 1000);
+    let scene = '', lines = [], mode = '', t0 = 0, last = 0, raf = 0, timer = 0, end = 0, safety = 0;
+    function setScene(s) { scene = Film.has(s) ? s : 'drawer'; store('leads-ld-v', scene); lines = SAY[scene][1]; Film.pick(scene); }
+    function draw(c, still) { try { Film.print(c, still); el.classList.add('live'); } catch (e) { mode = mode === 'open' ? 'open' : 'hold'; el.classList.remove('live'); el.classList.add('soft'); } }   // no picture: plain ink and a fade
+    function frame(now) {
+      raf = 0; if (!mode) return; raf = requestAnimationFrame(frame);
+      if (now - last < (mode === 'hold' ? 40 : 15) || el.classList.contains('soft')) return; last = now; if (!t0) t0 = now;   // the clock starts with the first picture, so a busy page doesn't eat the opening
+      const k = Math.min(1, (now - t0) / (mode === 'open' ? OPEN : CLOSE)), c = mode === 'hold' ? 1 : mode === 'open' ? 1 - k : 1 - Math.pow(1 - k, 2);
+      if (mode === 'open' && k >= 1) return gone(); if (mode === 'close' && k >= 1) mode = 'hold';
+      draw(mode === 'hold' ? 1 : c);
     }
-    function setVariant(v) {
-      if (!VARIANTS[v]) v = 'blink';
-      el.dataset.v = v; store('leads-ld-v', v);
-      kicker.textContent = VARIANTS[v].kicker; LINES = VARIANTS[v].lines;
-      const ch = document.getElementById('ldCh'); if (ch) ch.textContent = 'CH 0' + (2 + Math.floor(Math.random() * 7));
-    }
-    function pickVariant() {   // weighted random, never the same as last time
-      const last = read('leads-ld-v'), pool = [];
-      Object.keys(VARIANTS).forEach(k => { if (k !== last) for (let i = 0; i < VARIANTS[k].w; i++) pool.push(k); });
-      setVariant(pool[Math.floor(Math.random() * pool.length)]);
-    }
+    function play(m) { mode = m; t0 = 0; last = 0; if (soft()) { if (m !== 'open') draw(1, true); return; } if (!raf) raf = requestAnimationFrame(frame); }
+    function gone() { mode = ''; clearTimeout(end); el.classList.remove('going', 'live'); }
     function cycle() {
-      let i = Math.floor(Math.random() * LINES.length);
-      msg.textContent = LINES[i];
-      clearInterval(timer);
-      timer = setInterval(function () {
-        if (fixed) return;
-        msg.classList.add('swap');
-        setTimeout(function () { i = (i + 1) % LINES.length; msg.textContent = LINES[i]; msg.classList.remove('swap'); }, 250);
-      }, 1800);
+      let i = Math.floor(Math.random() * lines.length); msg.textContent = lines[i]; msg.setAttribute('aria-hidden', 'true');   // chatter: screen readers get where they're going, not every line
+      timer = setInterval(() => { msg.classList.add('swap'); setTimeout(() => { if (!timer) return; i = (i + 1) % lines.length; msg.textContent = lines[i]; msg.classList.remove('swap'); }, 260); }, 3600);
     }
-    function show(text, where, kick) {
-      if (!el.classList.contains('on')) pickVariant();
-      if (kick) kicker.textContent = kick;
-      fixed = !!text;
-      dest.textContent = where || (text ? 'Stand by' : 'Your file');
-      if (text) msg.textContent = text; else cycle();
-      void el.offsetWidth;   // let the "open" state paint first so the closing transition runs
-      el.classList.add('on'); el.setAttribute('aria-busy', 'true');
-      runClock();
+    function speak(text, where, kick) {
+      clearInterval(timer); timer = 0; msg.classList.remove('swap'); kicker.textContent = kick || ''; dest.textContent = where;
+      if (text) { msg.removeAttribute('aria-hidden'); msg.textContent = text; } else cycle();
+    }
+    function show(text, where, kick, way) {
+      const open = !el.classList.contains('on');
+      if (open) setScene(way || (kick ? Film.names.filter(n => n !== 'woods' && n !== scene)[Math.floor(Math.random() * 2)] : /\beye\b|scan/i.test(text || '') ? 'cams' : 'drawer'));   // sections of a form: never the same one twice in a row
+      speak(text, where || (text ? 'Hang on' : SAY[scene][0]), kick);
+      el.classList.toggle('soft', soft()); clearTimeout(end); el.classList.remove('going'); if (open) el.classList.add('live'); el.classList.add('on'); el.setAttribute('aria-busy', 'true');
+      if (open) play('close');
       clearTimeout(safety); safety = setTimeout(hide, 20000);   // never trap anyone (cancelled navigation, very slow network)
     }
     function hide() {
-      el.classList.remove('on'); el.setAttribute('aria-busy', 'false');
-      clearInterval(timer); clearTimeout(safety);
-      setTimeout(function () { if (!el.classList.contains('on')) clearInterval(clockTimer); }, 800);
+      clearInterval(timer); timer = 0; clearTimeout(safety); el.setAttribute('aria-busy', 'false'); if (!el.classList.contains('on')) return;
+      const s = soft() || el.classList.contains('soft'); el.classList.toggle('soft', s); el.classList.add('going'); el.classList.remove('on');   // from here on the page underneath takes the taps
+      play('open'); clearTimeout(end); end = setTimeout(gone, s ? 260 : OPEN + 1200);   // and if no pictures come (a tab in the background), it still goes
     }
 
-    // first load: covered (no closing animation) by the transition the last page closed with, then it opens
-    const arriving = read('leads-ld-to');
-    store('leads-ld-to');
-    if (arriving) setVariant(read('leads-ld-v')); else pickVariant();
-    dest.textContent = arriving || 'Subject located';
-    kicker.textContent = arriving ? 'Arriving' : VARIANTS[el.dataset.v].kicker;
-    // from the results email (...exec?reveal=1, right after Act 1's "A file under your name."): the same film, not a
-    // random transition. The manila folder, and words that carry the tape on until Act 2 plays.
-    if (document.body && document.body.getAttribute('data-reveal') === '1') {
-      setVariant('file');
-      dest.textContent = 'A file under your name';
-      kicker.textContent = 'Tape found';
-      LINES = ['Rewinding the tape…', 'Pulling your file from the archive…', 'Checking it is really you…', 'Your file is thicker than expected…'];
-    }
-    cycle(); runClock();
+    // first load: covered (no closing animation) by the scene the last page closed with, then it opens
+    const arriving = read('leads-ld-to'); store('leads-ld-to');
+    setScene(arriving && Film.has(read('leads-ld-v')) ? read('leads-ld-v') : wayTo(body.getAttribute('data-scene') || ''));
+    // from the results email (...exec?reveal=1, right after Act 1's "A file under your name."): the same film. Somebody is
+    // getting that file out, and the words carry the tape on until Act 2 plays.
+    if (body.getAttribute('data-reveal') === '1') {
+      setScene('drawer'); lines = ['Let me rewind the tape first.', 'I\'m getting it from the archive.', 'Give me a second to check that it\'s really you.', 'Yours is thicker than I expected.'];
+      speak('', 'A file under your name', 'Tape found');
+    } else speak('', arriving || SAY[scene][0]);
+    el.classList.toggle('soft', soft()); play('hold'); if (!soft()) draw(1);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (mode === 'hold' && soft()) draw(1, true); });
     safety = setTimeout(hide, 20000);
     window.addEventListener('DOMContentLoaded', function () {
-      if (!document.body.hasAttribute('data-loader-wait')) setTimeout(hide, 250);
+      if (!body.hasAttribute('data-loader-wait')) setTimeout(hide, 250);
     });
+    window.addEventListener('resize', () => { if (mode === 'hold' && soft()) draw(1, true); });
     // coming back via the browser's back button from cache
     window.addEventListener('pageshow', function (e) { if (e.persisted) hide(); });
 
-    // clicking a link to another portal page (…/exec?page=… or …/dev?page=…): close with a fresh transition,
+    // clicking a link to another portal page (…/exec?page=… or …/dev?page=…): close with the way there,
     // say where they're going, and remember both so the next page opens with the same one
     document.addEventListener('click', function (e) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -239,7 +278,7 @@
       let page = ''; try { page = (new URL(a.href).searchParams.get('page') || '').toLowerCase(); } catch (err) { /* fine */ }
       const place = PLACES[page] || PLACES[''];
       store('leads-ld-to', place);
-      show('', place, 'Routing');
+      show('', place, '', wayTo(page in WAY ? WAY[page] : page in PLACES ? 'drawer' : 'hub'));
     });
 
     return { show: show, hide: hide };

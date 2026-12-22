@@ -202,7 +202,7 @@ window.Ambience = (function () {
   function walk(p, now) {
     near = Math.max(0, Math.min(1, Number(p) || 0)); if (!on || mode !== 'camp' || !tape || !ac || ac.currentTime < hush) return;
     const t = ac.currentTime, to = (x, v) => { if (now) x.setValueAtTime(v, t); else x.setTargetAtTime(v, t, .7); };
-    to(tape.frequency, 420 * Math.pow(34, near)); to(tapeVol.gain, .3 + .7 * near); to(hall.gain, .42 + .5 * near); to(woods.gain, 1 - .86 * near);
+    to(tape.frequency, 420 * Math.pow(34, near)); to(tapeVol.gain, .3 + .7 * near); to(hall.gain, .42 + .5 * near); to(woods.gain, .62 - .54 * near);
   }
   function wind() {   // eight seconds of soft noise on a loop, pushed around by slow waves so it never sounds like a loop
     const n = Math.floor(ac.sampleRate * 8), b = ac.createBuffer(2, n, ac.sampleRate), join = 9000;
@@ -283,8 +283,10 @@ window.Ambience = (function () {
     if (on) stop(.3);
     if (!ctx()) return;
     mode = m; on = true; chordAt = 0;
-    master = ac.createGain(); master.gain.setValueAtTime(0, ac.currentTime); master.gain.linearRampToValueAtTime(mode === 'game' ? .4 : .35, ac.currentTime + 2.5);   // quiet: RecSec asked for much lower (Oct 2026)
-    master.connect(ac.destination);
+    master = ac.createGain(); master.gain.setValueAtTime(0, ac.currentTime); master.gain.linearRampToValueAtTime(mode === 'camp' ? 1.4 : mode === 'game' ? .4 : .35, ac.currentTime + 2.5);   // hub, form and game stay quiet: RecSec asked for much lower (Oct 2026). The song at camp is meant to be heard (Keene, Dec 2026)
+    if (mode === 'camp') {   // something to catch the loudest moments, so it never crackles on a phone speaker
+      const lim = ac.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 10; lim.ratio.value = 10; lim.attack.value = .004; lim.release.value = .3; master.connect(lim); lim.connect(ac.destination);
+    } else master.connect(ac.destination);
     verb = makeVerb();
     if (mode === 'camp') { drone.gain = null; camp(); return; }
     drone(); chord();

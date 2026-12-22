@@ -2,7 +2,7 @@
    Nothing plays before a tap, and the choice is remembered. */
 import { RING } from './corridor.js';
 import { bell } from './bell.js';
-const KEY = 'leads-room-sound', LOOPS = { lobby: [80.64, .22], game: [120.96, .15] }, PAD = .5;   // [seconds, loudness]; each loop has .5 s to spare at both ends
+const KEY = 'leads-room-sound', LOOPS = { lobby: [80.64, .42], game: [120.96, .38] }, PAD = .5;   // [seconds, loudness]; each loop has .5 s to spare at both ends
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 const TUNE = { L: [57, 62], E: [62, 67], A: [64, 69], D: [67, 74], S: [69, 76] };   // every column has its own two notes, so you can hear where to look. They're one five-note scale, so none of them fights the music
 export const sound = {
@@ -13,7 +13,7 @@ export const sound = {
     if (v) this.start();
     if (!v) { this.hush(.05); this.hang(); } else if (this.want) this.music(this.want);
   },
-  start() { try { this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)(); const p = this.ac.resume(); if (p && p.catch) p.catch(() => {}); if (!this.out) { this.out = this.ac.createDynamicsCompressor(); this.out.connect(this.ac.destination); } } catch (e) { this.ac = null; } },
+  start() { try { this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)(); const p = this.ac.resume(); if (p && p.catch) p.catch(() => {}); if (!this.out) { this.mix = this.ac.createDynamicsCompressor(); this.mix.connect(this.ac.destination); this.out = this.ac.createGain(); this.out.gain.value = 1.5; this.out.connect(this.mix); } } catch (e) { this.ac = null; } },
   /** Will the browser let us make a sound yet? Most say no until somebody has tapped the page. Call it straight from the tap: some browsers stop counting it as one after an await */
   async allowed() { this.start(); for (let i = 0; this.ac && this.ac.state !== 'running' && i < 24; i++) await new Promise(r => setTimeout(r, 25)); return !!this.ac && this.ac.state === 'running'; },
   get live() { return this.on && this.ac; },
@@ -22,11 +22,11 @@ export const sound = {
   async music(n) {
     this.want = n; if (!this.live || (this.bed && this.bed.n === n)) return; this.hush(.5); if (!n) return;
     const b = await this.load(n); if (!b || !this.live || this.want !== n || this.bed) return;
-    const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + LOOPS[n][0]; g.gain.value = 0; g.gain.setTargetAtTime(LOOPS[n][1], this.ac.currentTime, 1.4); s.connect(g).connect(this.out); s.start(0, PAD); this.bed = { n, s, g };
+    const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + LOOPS[n][0]; g.gain.value = 0; g.gain.setTargetAtTime(LOOPS[n][1], this.ac.currentTime, 1.4); s.connect(g).connect(this.mix); s.start(0, PAD); this.bed = { n, s, g };
     for (const k in LOOPS) if (k !== n) delete this.buf[k];   // two minutes of music is about 45 MB once unpacked, so phones only hold one at a time
   },
   hush(k = .3) { const b = this.bed; this.bed = null; if (b) { b.g.gain.cancelScheduledValues(this.ac.currentTime); b.g.gain.setTargetAtTime(0, this.ac.currentTime, k); b.s.stop(this.ac.currentTime + k * 6); } },
-  async once(n, v = .6) { this.want = ''; this.hush(.35); if (!this.live) return; const b = await this.load(n); if (!b || !this.live) return; const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; g.gain.value = v; s.connect(g).connect(this.out); s.start(); },
+  async once(n, v = .8) { this.want = ''; this.hush(.35); if (!this.live) return; const b = await this.load(n); if (!b || !this.live) return; const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = b; g.gain.value = v; s.connect(g).connect(this.mix); s.start(); },
   /** a place to the left or right, moving from a to b (-1 to 1) in len seconds */
   side(a, b, len) { if (!this.live) return null; const p = this.ac.createStereoPanner && this.ac.createStereoPanner(); if (!p) return this.out; const t = this.ac.currentTime; p.pan.setValueAtTime(a, t); p.pan.linearRampToValueAtTime(b, t + len); p.connect(this.out); return p; },
   tone(f, at, len, v, type = 'sine', to = f, dest = this.out) {
@@ -40,10 +40,13 @@ export const sound = {
   strike(v, to = this.out) { if (!this.brass) { const b = bell(this.ac.sampleRate, RING.bursts); this.brass = this.ac.createBuffer(1, b.length, this.ac.sampleRate); this.brass.getChannelData(0).set(b); } const s = this.ac.createBufferSource(), g = this.ac.createGain(); s.buffer = this.brass; g.gain.value = v; s.connect(g).connect(to); s.start(); return s; },
   ring() { if (this.live) this.strike(.1); },   // once, when the game is about to start
   /** The phone by the bed, until hang(). clock() is where the picture is in its ring, in seconds, so the bell and the shaking stay together; each() runs with every ring */
-  phone(clock, each) {
-    if (!this.live || this.call) return; const g = this.ac.createGain(), c = this.call = { g, at: performance.now() }; g.connect(this.out); g.gain.value = .35; g.gain.setTargetAtTime(1, this.ac.currentTime + .3, 1.6);   // it starts a little way off, so nobody jumps
-    const next = () => { if (this.call !== c) return; const k = clock() % RING.every; if (k < .25 && !document.hidden) { c.s = this.strike(.22, g); each(); } c.t = setTimeout(next, (RING.every - k) * 1000 + 15); }; next();
+  phone(clock, each, inside) {   // inside = false: they're still out in the hall, so it comes through a door until closer()
+    if (!this.live || this.call) return; const g = this.ac.createGain(), f = this.ac.createBiquadFilter(), c = this.call = { g, f, at: performance.now() }; f.type = 'lowpass'; f.Q.value = .3; f.frequency.value = inside ? 16000 : 620; g.connect(f).connect(this.out); g.gain.value = inside ? .7 : .55; if (inside) g.gain.setTargetAtTime(1, this.ac.currentTime + .2, .8);
+    const next = () => { if (this.call !== c) return; const k = clock() % RING.every; if (k < .25 && !document.hidden) { c.s = this.strike(.36, g); each(); } c.t = setTimeout(next, (RING.every - k) * 1000 + 15); }; next();
   },
+  /** the door between them and the phone comes open */
+  closer() { const c = this.call; if (!c) return; const t = this.ac.currentTime; c.f.frequency.setTargetAtTime(16000, t + .1, .35); c.g.gain.setTargetAtTime(1, t + .1, .5); },
+  latch() { this.hiss(1300, 2, 0, .05, .5); this.hiss(480, 1.4, .06, .09, .6); for (let i = 0; i < 15; i++) this.hiss(430 + i * 16 + Math.sin(i * 1.9) * 80, 14, .2 + i * (.05 - i * .0008), .06, 1.1, 2); },
   hang() { const c = this.call; this.call = null; if (!c) return; clearTimeout(c.t); c.g.gain.cancelScheduledValues(this.ac.currentTime); c.g.gain.setTargetAtTime(0, this.ac.currentTime, .03); if (c.s) c.s.stop(this.ac.currentTime + .3); },
   lift() { this.hiss(1500, .8, 0, .06, .5); this.hiss(320, 1, .05, .16, .9); this.hiss(2400, .5, .3, 1.6, .05, 1); this.tone(425, .35, .5, .02); },
   dial() { [[697, 1336], [770, 1209], [852, 1477], [941, 1336]].forEach((p, i) => p.forEach(f => this.tone(f, i * .11, .09, .05))); },

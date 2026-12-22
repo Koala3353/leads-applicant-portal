@@ -1,12 +1,14 @@
 /* Eyes on LEADS: Room Call. Pick up → see how many floor plans you get and why → wait on the line → circle the rooms that get called → once the shaded ones make a whole key, call it in → a key with a code on it.
    The service (room-call-api/) decides everything that matters: which rooms have been called, what is on a card, who has won. This page only
    draws it, and slows down anybody who guesses. No libraries. Everything from the service goes in with textContent. */
-import { Hall, Bedside } from './corridor.js';
+import { Hall, Bedside, Door, ringing } from './corridor.js';
 import { sound } from './sound.js';
 import { practice } from './practice.js';
 import { SHAPES, FREE, holds, roomsOf } from './rules.js';
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const API = LOCAL ? '/mock' : 'https://script.google.com/macros/s/AKfycbynnrNPgAdya7UDd3buB9DA10A-O0k-EkqYZuSHdcouthlxz5ZJElH7gNGCqPE__b2m/exec';   // room-call-api's one deployment (its /exec link): update it, never make a new one
+/* The fonts come in behind the page, so a slow font server never leaves anybody looking at nothing */
+const type = new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = l.onerror = ok; l.href = 'https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=Reenie+Beanie&family=Special+Elite&family=VT323&display=swap'; document.head.append(l); }).then(() => document.fonts && document.fonts.load('40px Anton', '2627')).catch(() => {});
 const Q = new URLSearchParams(location.search), TOKEN = (Q.get('t') || '').trim(), LETTERS = 'LEADS', TIMEOUT = 20000, HOLD = 3000, PAST = 4, SPARE = 8500, KEEP = 'leads-room-';
 const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -94,18 +96,34 @@ function stage() {
 }
 function go(v) {
   if (view === v) return; view = v; for (const id of ['gate', 'bill', 'lobby', 'game', 'end', 'dead']) $(id).hidden = id !== v;
-  document.body.classList.toggle('playing', v === 'game'); sound.hang(); sound.pulse(0); bedside.stop(); hall.stop(); hall2.stop(); if (v === 'game') hall.play(); if (v === 'end') hall2.play();
+  document.body.classList.toggle('playing', v === 'game'); sound.hang(); sound.pulse(0); bedside.stop(); door.stop(); hall.stop(); hall2.stop(); if (v === 'game') hall.play(); if (v === 'end') hall2.play();
   scrollTo(0, 0); $(v + '-h').focus({ preventScroll: true }); if (v === 'lobby' || v === 'bill') sound.music('lobby'); if (v === 'game') sound.music('game'); if (v === 'dead') sound.music('');
 }
 
 /* ---------- picking up ---------- */
-const bedside = new Bedside($('bedside')), hall = new Hall($('hall')), hall2 = new Hall($('hall2'));
+const bedside = new Bedside($('bedside')), hall = new Hall($('hall')), hall2 = new Hall($('hall2')), door = new Door($('doors'), () => ringing(bedside.now));
 $('sound').onclick = () => { sound.set(!sound.on, true); chip(); if (sound.on) hear(); gateNote(); };
 /** The phone rings out loud as soon as the browser allows it: right away for some, for most at the first tap or key anywhere on the page. */
 async function hear() {
   const no = () => view !== 'gate' || picked || sound.muted || sound.call; if (no() || !await sound.allowed() || no()) return;
-  sound.set(true); chip(); bedside.t0 = performance.now(); sound.phone(() => bedside.now, () => { if (!calm.matches) buzz([850, 300, 850]); }); gateNote();   // from the top of a ring, so the picture and the bell start together
+  sound.set(true); chip(); bedside.t0 = performance.now(); sound.phone(() => bedside.now, () => { if (!calm.matches) buzz([850, 300, 850]); }, inside); gateNote();   // from the top of a ring, so the picture and the bell start together
 }
+/** The page's loading screen, and the reason the phone can be heard: a walk down the hall, then a door. Browsers keep a page quiet until somebody taps it,
+    so opening the door is that tap. If they've turned the sound off, or the browser already lets us, nobody has to tap: the door opens by itself. */
+let inside = false;
+async function arrive() {
+  bedside.play(); door.play(); $('gate').classList.add('shut'); $('gate-in').inert = true; gateNote(); hear(); const free = sound.muted ? Promise.resolve(true) : sound.allowed();
+  const ready = Promise.all([type, new Promise(r => { if (bedside.hall.complete) r(); else bedside.hall.addEventListener('load', r), bedside.hall.addEventListener('error', r); })]);
+  await Promise.all([wait(calm.matches ? 0 : 1500), Promise.race([ready, wait(5000)])]); await door.arrive(); if (inside || view !== 'gate') return;
+  if (await free) { await wait(calm.matches ? 0 : 900); return enter(); }
+  $('door-s').hidden = true; $('door-t').hidden = false; say('This one\'s yours. There\'s a phone ringing in there. Press Open the door.');
+}
+async function enter() {
+  if (inside || view !== 'gate') return; inside = true; if (!sound.muted) { sound.set(true); chip(); sound.latch(); } hear(); sound.closer(); door.enter(); const [x, y] = door.mid || [.5, .5]; $('door').style.transformOrigin = x * 100 + '% ' + y * 100 + '%'; $('door').classList.add('going');
+  await wait(calm.matches ? 0 : 1400); $('gate').classList.remove('shut'); $('gate-in').inert = false; if (view === 'gate') $('gate-h').focus({ preventScroll: true }); await wait(calm.matches ? 0 : 400); door.stop(); $('door').hidden = true;
+}
+$('enter').onclick = enter;
+new ResizeObserver(() => { const y = $('gate-in').offsetTop; if (!y || y === bedside.words) return; bedside.words = y; $('gate').style.setProperty('--words', $('gate').offsetHeight - y + 'px'); bedside.redo(); }).observe($('gate-in'));   // the phone in the picture stays above the words
 function gateNote() { if (view === 'gate') $('gate-s').textContent = (file ? 'This line is yours alone, file ' + file + '. ' : '') + (sound.call || sound.muted ? 'It\'s better with the sound on.' : 'Tap anywhere to hear it ring.'); }
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, v => { if (view === 'gate' && !picked && !(v.target.closest && v.target.closest('#sound'))) hear(); }, { passive: true });
 function chip() { $('sound').textContent = sound.on ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', sound.on); }
@@ -326,7 +344,7 @@ function finish(won) {
     $('end-p').textContent = drill ? 'The other people on the line were faster this time. It\'s only practice, so go again.' : open ? 'Room signups are open to everybody now, and you don\'t need a key.' : all ? 'Room signups open to everybody on ' + when(all) + '. You won\'t need a key then, so come back and pick yours.' : 'Room signups open to everybody soon. We\'ll tell you when, and you won\'t need a key.'; $('end-s').textContent = drill ? '' : 'When you go, sign in with the Ateneo account you applied with.';
   }
   hall2.reset(); hall2.show(was, true); go('end'); $('end').querySelector('.wrap').classList.toggle('come', played);
-  if (won) hall2.open(); else hall2.lightsOut(); if (played) sound.once(won ? 'win' : 'over', won ? .7 : .5); else sound.music('lobby');
+  if (won) hall2.open(); else hall2.lightsOut(); if (played) sound.once(won ? 'win' : 'over', won ? .85 : .7); else sound.music('lobby');
   if (played && won) buzz([40, 60, 40, 60, 90]); say($('end-h').textContent + (won && !drill ? ' Your code is ' + S.code.split('').join(' ') + '.' : '')); clocks();
 }
 $('copy').onclick = async () => {
@@ -355,7 +373,7 @@ function sleepy() { if (lock) lock.release().catch(() => {}); lock = null; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (view === 'game' && !drill) awake(); if (S || miss) { const p = pace(); if (p != null && !asking) again(Math.random() * 700); } });
 addEventListener('online', () => { if (miss && view !== 'dead') again(200); });
 
-if (Q.has('practice') && !TOKEN) { $('gate-tag').textContent = 'Practice line'; $('gate-p').textContent = 'Room Call is how a few people get into room signups before everybody else. This line is only for practice, so you can see how it works.'; bedside.play(); gateNote(); hear(); }
+if (Q.has('practice') && !TOKEN) { $('gate-tag').textContent = 'Practice line'; $('gate-p').textContent = 'Room Call is how a few people get into room signups before everybody else. This line is only for practice, so you can see how it works.'; arrive(); }
 else if (!TOKEN) dead('token');
-else { bedside.play(); beat(); gateNote(); hear(); }
-document.fonts && document.fonts.load('40px Anton').then(() => { hall.redo(); hall2.redo(); });
+else { beat(); arrive(); }
+type.then(() => { door.redo(); hall.redo(); hall2.redo(); });

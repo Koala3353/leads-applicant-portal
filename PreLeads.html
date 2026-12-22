@@ -1084,7 +1084,7 @@ function review(){const items=[['Full name','FullName'],['Nickname','Nickname'],
  const el=document.createElement('div');el.className='ov-review';const b=document.createElement('b');b.textContent='Leadership challenges';el.appendChild(b);let selections=[...form.querySelectorAll('input[name="DauntingAspects"]:checked')].map(el=>el.value);if(selections.includes('Other'))selections=selections.map(x=>x==='Other'?'Other: '+q('OtherDaunting').value:x);el.append(document.createTextNode(selections.join(', ')));root.appendChild(el);
 }
 let lastWasTerminal=false;
-// Between sections: one of seven transitions. The six full-screen ones from Loader.html (named after the section
+// Between sections, a transition. The full-screen scenes from Loader.html (named after the section
 // you're entering), or the ACCESSING SUBJECT PROFILE terminal, never twice in a row. The section changes while covered.
 function animate(n,done){if(reduced.matches){done();return;}
  const useTerminal=!lastWasTerminal&&Math.random()<1/7;lastWasTerminal=useTerminal;
