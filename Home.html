@@ -1076,6 +1076,7 @@
 <p class="preview-bar" id="previewBar" role="status" hidden></p>
 <?!= include_('Loader') ?>
 <?!= include_('Ambience') ?>
+<?!= include_('NightArt') ?>
 <button type="button" class="sound-chip" id="soundChip" aria-pressed="true" aria-label="Background music"><svg viewBox="0 0 44 28" width="44" height="28" aria-hidden="true"><path d="M1 1h42v26H1Z" fill="#161616"/><path d="M4 4h36v13H4Z" fill="#e9e3d0"/><path d="M4 4h36v3H4Z" fill="#e00000"/><path d="M11 9h22v7H11Z" fill="#161616"/><g class="reel" style="transform-origin:15.5px 12.5px"><circle cx="15.5" cy="12.500" r="2.800" fill="#fff"/><path d="M15.500 9.700v5.600M12.700 12.500h5.600" stroke="#161616"/></g><g class="reel" style="transform-origin:28.5px 12.5px"><circle cx="28.500" cy="12.500" r="2.800" fill="#fff"/><path d="M28.500 9.700v5.600M25.700 12.500h5.600" stroke="#161616"/></g><path d="M12 27l2-6h16l2 6Z" fill="#3a3a3a"/></svg><span id="soundLbl">Sound on</span></button>
 <?!= includeOptional_('Mascot', { BRAND: BRAND, page: page }) ?>
 <div class="dark" id="dark" aria-hidden="true"></div>
@@ -2120,9 +2121,12 @@
      feed: black, paper, a little red and blue, and one yellow that is always theirs. Everything stands at a distance in
      metres, so scrolling walks the camera down the path from the gate (z = 0), past five cameras on poles and more eyes
      than there should be, to a cabin that isn't on any map (z = CABIN). Past its door (z = DOOR) it's a room: a wall of
-     monitors, their own walk played back on the big one, and the glass when it switches off (z = END). No picture files. */
+     monitors, their own walk played back on the big one, and the glass when it switches off (z = END). The people and the eyes
+     are cut out of one small picture (NightArt.html); nobody's face can be made out, ever: it's blurred, and the tape slips. */
   const NightWorld = (function () {
-    const CABIN = 104, DOOR = CABIN - .9, END = DOOR + 30, POSTS = [7.5, 14, 25, 36.5, 48], POLES = [59, 70, 81, 92], INK = [[6, 6, 7], [27, 27, 27], [58, 58, 56], [104, 103, 98], [164, 161, 151], [230, 226, 214]];
+    const CABIN = 104, DOOR = CABIN - .9, END = DOOR + 30, POSTS = [7.5, 14, 25, 36.5, 48], POLES = [59, 70, 81, 92];
+    // black to paper in sixteen inks: enough of them for skin and cloth to look like a photograph, few enough to still see the dots
+    const INK = (k => Array.from({ length: 16 }, (_, i) => { const a = k[Math.floor(i / 3)], b = k[Math.min(5, Math.floor(i / 3) + 1)], u = i % 3 / 3; return a.map((v, j) => Math.round(v + (b[j] - v) * u)); }))([[6, 6, 7], [27, 27, 27], [58, 58, 56], [104, 103, 98], [164, 161, 151], [230, 226, 214]]);
     // the halftone screen: a 6 by 6 tile with two dots at 45 degrees. Each pixel's place in the queue to turn from ink to paper
     const N = 6, DOTS = (() => {
       const v = [], o = [];
@@ -2134,7 +2138,6 @@
     const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const grey = (v, a) => { v = Math.round(v); return 'rgba(' + v + ',' + v + ',' + v + ',' + a + ')'; };
     const pathX = z => Math.sin(z * .085) * 1.5 * smooth(0, 14, z) * (1 - smooth(CABIN - 34, CABIN - 12, z));
-    const MAN = new Path2D('M0-46c3.4 0 5.4 2.6 5.2 6.2-.1 2.8-1.2 4.8-2.6 5.8l.2 2.4c3.6.8 6 2.4 6.6 6.4L11 .2l-2.4 1L6-16.4 5-1 4.2 26H.8L0 3l-.9 23h-3.4L-5-1.2l-1-15.4L-8.6 1l-2.4-1 1.6-25.4c.6-4 3-5.6 6.6-6.4l.2-2.4c-1.4-1-2.5-3-2.6-5.8C-5.4-43.4-3.4-46 0-46Z');   // CAM 05's figure: 72 units tall, feet at 26
 
     /** Prints a grey drawing onto a page canvas in ink and paper. fade(x, y), both 0 to 1, lets an edge dissolve into dots. */
     function print(from, W, H, to, o) {
@@ -2144,7 +2147,10 @@
           const R = d[i], B = d[i + 2], th = DOTS[y % N * N + x % N];
           if (o.fade && o.fade(x / W, y / H) < th) { p[i + 3] = 0; continue; }
           p[i + 3] = 255;
-          if (R - B > 10 && (R - B) / 230 > th) { const g = d[i + 1] - B > 60; p[i] = 255; p[i + 1] = g || d[i + 1] > R * .8 ? 255 : 42; p[i + 2] = g ? 48 : 42; continue; }   // their light: yellow dots that thin out into the dark
+          if (R - B > 10) {
+            const G = d[i + 1]; if (G - B > 60 || G > R * .8) { const u = Math.floor((R - B) / 226 * 4 + th * .98) / 4; if (u > 0) { const k = Math.min(1, u * .66 + .4), low = B * .3; p[i] = p[i + 1] = 255 * k; p[i + 2] = Math.max(low, 48 * k); continue; } }   // their light: yellow that breaks up into dots at the edge of the dark
+            else { const u = Math.min(1, Math.floor((R - B) / 215 * 5 + th) / 5); p[i] = 8 + B * .5 + (247 - B * .5) * u; p[i + 1] = p[i + 2] = 8 + B * .5 + (34 - B * .5) * u; continue; }   // red: a light, or an eye that has been open too long
+          }
           if (B - R > 24 && (B - R) / 170 > th) { p[i] = 16; p[i + 1] = 34; p[i + 2] = 255; continue; }   // the light of a screen
           const v = (Math.min(R, B) + (o.noise ? o.noise[(i / 4 * 7 + jump) & 4095] : 0)) / 255 * n, k = Math.max(0, Math.min(n, Math.floor(v) + (v - Math.floor(v) > th ? 1 : 0))), c = INK[k];
           p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2];
@@ -2161,6 +2167,73 @@
       c.save(); c.translate(x, y); c.scale(1, ry / rx); const q = c.createRadialGradient(0, 0, 0, 0, 0, rx);
       q.addColorStop(0, grey(v, a)); q.addColorStop(1, grey(v, 0)); c.fillStyle = q; c.fillRect(-rx, -rx, rx * 2, rx * 2); c.restore();
     }
+
+    /* ---- the people and the eyes (NightArt.html) ---- */
+    const ART = window.NIGHT_ART || { at: {}, src: '' }, people = {}, lids = [], balls = [[], []], specks = []; let iris = null, ready = false;
+    // where the face is on each of them: middle and half size, in the picture's own pixels
+    const FACE = { stand: [59, 36, 18, 20], hood: [62, 36, 17, 21], long: [55, 34, 16, 21], sit: [55, 24, 15, 18], bust: [143, 90, 46, 56], walkf: [20, 13, 7, 9] };
+    const copy = (c, w, h) => { const o = sheetOf(w || c.width, h || c.height); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o; };
+    /** The same picture at half the size, again and again: a small one drawn from a big one in a single step goes jagged. */
+    const halves = c => { const l = [c]; while (l[l.length - 1].width > 24) { const p = l[l.length - 1]; l.push(copy(p, p.width / 2, p.height / 2)); } return l; };
+    const fit = (l, w) => { let i = 0; while (i < l.length - 1 && l[i + 1].width >= w) i++; return l[i]; };
+    /** Nobody gets to see a face. Blurred through and through, and in some frames the tape slips: strips of the head slide
+        sideways, with a red and a blue ghost. amount 0 = only the blur, 1 = a bad slip. r = a random. */
+    function hide(c, face, amount, r) {
+      const [fx, fy, rx, ry] = face, W = c.width, x0 = Math.max(0, Math.floor(fx - rx * 2)), y0 = Math.max(0, Math.floor(fy - ry * 1.5)), w = Math.min(W, Math.ceil(fx + rx * 2)) - x0, h = Math.ceil(ry * 3), o = copy(c), g = o.getContext('2d');
+      const soft = sheetOf(w, h), q = soft.getContext('2d'), small = sheetOf(w / Math.max(2.6, rx / 5.2), h / Math.max(2.6, rx / 5.2)); small.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, small.width, small.height);
+      const drag = rx * (.16 + .5 * amount); for (let i = -2; i < 3; i++) { q.globalAlpha = 1 / (i + 3); q.drawImage(small, i * drag / 2, 0, w, h); }   // blurred, and dragged a little to the side
+      q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; q.translate(fx - x0, fy - y0); q.scale(rx * 1.12, ry * 1.12); const m = q.createRadialGradient(0, 0, 0, 0, 0, 1); m.addColorStop(0, '#000'); m.addColorStop(.8, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = m; q.fillRect(-9, -9, 18, 18);
+      g.globalCompositeOperation = 'source-atop'; g.drawImage(soft, x0, y0); g.globalCompositeOperation = 'source-over';
+      const head = sheetOf(w, h); head.getContext('2d').drawImage(o, x0, y0, w, h, 0, 0, w, h);
+      if (amount > .3) [['rgb(255,42,42)', -1], ['rgb(16,34,255)', 1]].forEach(([ink, side]) => {
+        const t = copy(head), k = t.getContext('2d'); k.globalCompositeOperation = 'source-in'; k.fillStyle = ink; k.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-over'; g.globalAlpha = .9; g.drawImage(t, 0, 0, w, ry * 2.5, x0 + side * rx * (.08 + .3 * amount), y0, w, ry * 2.5);
+      });
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      const now = copy(o), n = amount ? Math.round(2 + 7 * amount) : 0;
+      for (let i = 0; i < n; i++) {
+        const y = Math.floor(fy - ry * 1.15 + r() * ry * 2.2), hh = Math.max(1, Math.round(ry * (.07 + r() * .3))), dx = Math.round((r() < .5 ? -1 : 1) * rx * (.1 + r() * (.16 + .85 * amount))); if (!dx) continue;
+        g.clearRect(0, y, W, hh); g.drawImage(now, 0, y, W, hh, dx, y, W, hh);
+        if (amount > .3 && i % 3 === 0) { g.fillStyle = grey(r() < .5 ? 205 : 20, .8); g.fillRect(fx - rx * (.6 + r()), y, rx * (1 + r() * 1.4), Math.max(1, Math.round(ry * .035))); }
+      }
+      [soft, small, head, now].forEach(x => { x.width = 0; });   // iPhones only have so much room for canvases, and don't tidy up on their own
+      return o;
+    }
+    /** Cuts the picture up. Once, before anything is drawn. */
+    function cutUp(pic) {
+      const part = n => { const a = ART.at[n], c = sheetOf(a[2], a[3]); c.getContext('2d').drawImage(pic, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]); return c; };
+      const over = (c, how, ink) => { const o = copy(c), g = o.getContext('2d'); g.globalCompositeOperation = how; g.fillStyle = ink; g.fillRect(0, 0, o.width, o.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(c, 0, 0); return o; };
+      let h = 9; const r = () => { h = (h * 16807) % 2147483647; return h / 2147483647; };
+      // their light on one side of them is yellow, and it's part of the picture, so it slips with the rest
+      const me = part('bust'), rim = part('rim'), rg = rim.getContext('2d'), d = rg.getImageData(0, 0, rim.width, rim.height); for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = Math.min(255, d.data[i] * 1.5); d.data[i] = d.data[i + 1] = 255; d.data[i + 2] = 0; }
+      rg.putImageData(d, 0, 0); me.getContext('2d').drawImage(rim, 0, 0);
+      const slips = [0, 0, .1, .1, .2, .2, .75, 1, .6, .9];
+      ['stand', 'hood', 'long', 'sit'].forEach(n => { const c = part(n); people[n] = (n === 'sit' ? [0] : slips).map(a => halves(hide(c, FACE[n], a, r))); });
+      people.bust = slips.map(a => halves(hide(me, FACE.bust, a, r)));
+      ['walkb', 'walkf'].forEach(n => { people[n] = [0, 1, 2, 3].map(k => halves(n === 'walkf' ? hide(part(n + k), FACE.walkf, 0, r) : part(n + k))); });
+      const dim = (n, a) => people[n].map(l => halves(over(l[1], 'source-over', grey(0, a))));   // further back in the glass, and a little out of focus
+      people.crowd = [.62, .46, .3].map(a => ['stand', 'long', 'hood'].map(n => dim(n, a)));
+      people.found = ['hood', 'long', 'stand'].map(n => { const c = copy(people[n][0][0]), g = c.getContext('2d'); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) g.drawImage(copy(c), 0, 0); return halves(c); });   // under a flashlight
+      iris = halves(part('iris'));
+      for (let k = 0; k < 3; k++) { const b = part('ball' + k); balls[0].push(halves(b)); balls[1].push(halves(over(b, 'multiply', 'rgb(255,46,46)'))); lids.push([0, 1, 2].map(o => halves(part('lid' + k + o)))); }
+      // far away there's no time for layers: the whole eye in one piece, looking left, straight on or right
+      for (let red = 0; red < 2; red++) for (let k = 0; k < 3; k++) for (let o = 0; o < 3; o++) for (let x = -1; x < 2; x++) { const c = sheetOf(88, 57), g = c.getContext('2d'); g.translate(44, 28.5); layers(g, 88 / 1.7, k, o, red, x * .8, 0); specks.push(halves(c)); }
+      ready = true;
+    }
+    /** An eye in its layers, w pixels from corner to corner, middle at 0, 0. o: 0 open, 1 half shut, 2 shut. dx, dy: where it looks, -1 to 1. */
+    function layers(g, w, k, o, red, dx, dy) {
+      const W = w * 1.7, H = W * 114 / 176, R = w * .215, at = (l, ww, x, y, a, b) => g.drawImage(fit(l, ww), x, y, a, b);
+      if (o < 2) { at(balls[red][k], W, -W / 2, -H / 2, W, H); at(iris, R * 2, dx * w * .17 - R, dy * w * .07 - w * .035 - R, R * 2, R * 2); }
+      at(lids[k][o], W, -W / 2, -H / 2, W, H);
+    }
+    let opening = null; const art = () => opening = opening || new Promise(done => { const i = new Image(), go = ok => { try { if (ok) cutUp(i); } catch (e) { ready = false; } done(ready); }; i.onload = () => go(true); i.onerror = () => go(false); if (ART.src) i.src = ART.src; else go(false); });   // only for accepted people, once. No picture: the walk still works, with nobody on it
+    /** Which frame of somebody's tape: mostly a face that won't hold still, and every few seconds it slips. at = their own place in time. */
+    const slip = (t, at) => { const u = (t + at) % 5.2; return u < .55 || u > 2.9 && u < 3.15 ? 6 + Math.floor(t * 8 + at) % 4 : Math.floor(t * 2.6 + at * 3) % 6; };
+    /** Somebody standing at x, feet at y, h pixels tall. who = a list of sizes from people. */
+    function put(c, who, x, y, h, flip) {
+      if (!who || h < 2) return; const o = who[0], w = h * o.width / o.height, p = fit(who, w); if (!flip) { c.drawImage(p, x - w / 2, y - h, w, h); return; }
+      c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(p, -w / 2, y - h, w, h); c.restore();
+    }
+    const person = (c, n, x, y, h, flip, f) => put(c, ready && people[n][f || 0], x, y, h, flip);
 
     /* the cut-outs: black shapes, plus the same shape with bark on it, which only a flashlight shows */
     function cutouts(r) {
@@ -2220,13 +2293,13 @@
       // and what's in it: hardly any at the gate, and by the cabin nobody could count them
       for (let z = 5.5; z < CABIN - 3; z += .17) {
         const k = smooth(8, CABIN - 34, z); if (r() > .1 + .85 * k) continue;
-        eyes.push({ z: z, x: pathX(z) + (r() < .5 ? -1 : 1) * (1.7 + Math.pow(r(), 1.4) * (3.4 + 7 * r()) + (z > CABIN - 17 ? 4.4 : 0)), y: .4 + r() * 4.5, w: .22 + r() * r() * (.5 + .75 * k), far: 9 + r() * 15, per: 3 + r() * 6, at: r() * 9, tilt: (r() - .5) * .5, red: r() < .06 });
+        eyes.push({ z: z, x: pathX(z) + (r() < .5 ? -1 : 1) * (1.7 + Math.pow(r(), 1.4) * (3.4 + 7 * r()) + (z > CABIN - 17 ? 4.4 : 0)), y: .4 + r() * 4.5, w: .22 + r() * r() * (.5 + .75 * k), far: 9 + r() * 15, per: 3 + r() * 6, at: r() * 9, tilt: (r() - .5) * .5, red: r() < .06, kind: Math.floor(r() * 3), flip: r() < .5 });
       }
-      for (let i = 0; i < 70; i++) { const side = i % 2 ? 1 : -1; eyes.push({ z: CABIN - 7 + r() * 17, x: side * (5.9 + Math.pow(r(), 1.3) * 11), y: .3 + r() * 7.4, w: .4 + r() * .75, far: 26 + r() * 26, per: 3 + r() * 6, at: r() * 9, tilt: (r() - .5) * .5, red: r() < .05 }); }   // all of them came to see you go in
+      for (let i = 0; i < 70; i++) { const side = i % 2 ? 1 : -1; eyes.push({ z: CABIN - 7 + r() * 17, x: side * (5.9 + Math.pow(r(), 1.3) * 11), y: .3 + r() * 7.4, w: .4 + r() * .75, far: 26 + r() * 26, per: 3 + r() * 6, at: r() * 9, tilt: (r() - .5) * .5, red: r() < .05, kind: Math.floor(r() * 3), flip: r() < .5 }); }   // all of them came to see you go in
       const line = POSTS.map((z, i) => ({ x: postX(z, i), y: 2.92, z: z })).concat(POLES.map((z, k) => ({ x: postX(z, 5 + k), y: 2.92, z: z })), [{ x: 1.2, y: 5, z: CABIN }]);
 
       function size(w, h) {
-        px = Math.max(2, Math.sqrt(w * h / 240000)) * more; W = Math.round(w / px); H = Math.round(h / px); canvas.width = W; canvas.height = H;
+        px = Math.max(1.5, Math.sqrt(w * h / 400000)) * more; W = Math.round(w / px); H = Math.round(h / px); canvas.width = W; canvas.height = H;
         g = sheetOf(W, H).getContext('2d', { willReadFrequently: true }); L = sheetOf(W, H); lg = L.getContext('2d', { willReadFrequently: true });
         img = out.createImageData(W, H); sheetKey = ''; F = H * (W < H ? .54 : .82); hz = Math.round(H * (W < H ? .6 : .62));
       }
@@ -2267,7 +2340,7 @@
         const extra = [{ z: CABIN, f: d => { light = cabin(X(0, d), d, s, S, power); } }];
         line.forEach((p, i) => { if (i && p.z > cz + 1 && p.z - cz < view) extra.push({ z: p.z + .02, f: () => wire(line[i - 1], p, X, cz) }); });
         for (const e of eyes) { const d = e.z - cz; if (d > .95 && d < 52 && d < e.far) { const at = [e, X(e.x, d), hz + (cam - e.y) * F / d, d, s]; extra.push({ z: e.z, f: () => eye(...at) }); seen.push(at); } }
-        if (s.who && s.who.on > .01) extra.push({ z: s.who.z, f: d => man(X(s.who.x, d), d, s.who.on) });
+        if (s.who && s.who.on > .01) extra.push({ z: s.who.z, f: d => man(X(s.who.x, d), d, s.who.on, s) });
         POSTS.concat(POLES).forEach((z, i) => extra.push({ z: z, f: d => post(X(postX(z, i), d), d, i < 5 ? (s.lamps || [])[i] || 'off' : 'pole', i, s, power) }));
         (s.hidden || []).forEach(h => {
           const d = h.z - cz; h.at = null; if (d < 1.4 || d > 30) return;
@@ -2305,8 +2378,10 @@
       }
       /** The small lights go on after the print, or the dots would swallow them. */
       function finish() { stamps.forEach(b => { out.globalAlpha = b[3]; out.fillStyle = b[4]; out.fillRect(Math.round(b[0] - b[2] / 2), Math.round(b[1] - b[2] / 2), b[2], b[2]); }); out.globalAlpha = 1; }
-      function man(x, d, a) { const k = F * 1.76 / d / 72, m = F / d; if (d > 4) { const f = smooth(4, 9, d) * a; blob(g, x, hz + .7 * m, 1.5 * m, 1.6 * m, 200, .5 * f); blob(g, x, hz + .7 * m, .75 * m, 1.15 * m, 245, .6 * f); } g.save(); g.globalAlpha = a;   // a little lit fog behind them, or nobody would see them from the gate
-         g.translate(x, hz + 1.55 * F / d - 26 * k); g.scale(k, k); g.fillStyle = '#000'; g.fill(MAN); g.restore(); }
+      function man(x, d, a, s) {   // a little lit fog behind them, or nobody would see them from the gate
+        const m = F / d, y = hz + 1.55 * m; if (d > 4) { const f = smooth(4, 9, d) * a; blob(g, x, hz + .7 * m, 1.5 * m, 1.6 * m, 200, .5 * f); blob(g, x, hz + .7 * m, .75 * m, 1.15 * m, 245, .6 * f); }
+        blob(g, x, y, .62 * m, .1 * m, 0, .7 * a); g.globalAlpha = a; person(g, 'hood', x, y + .03 * m, 1.8 * m, false, s.still ? 5 : slip(s.t, 1)); g.globalAlpha = 1;
+      }
       function post(x, d, st, i, s, power) {   // a camera on a pole. on = cleared, its lamp is lit; next = flickers; wait = half lit; off = dark; pole = no lamp, only watching
         const k = F / d, y = hz + 1.55 * k, up = 2.9 * k, side = i % 2 ? -1 : 1, on = power * (st === 'on' ? 1 : st === 'wait' ? .5 : st === 'next' ? (s.still ? .8 : flick(s.t)) : 0), hx = x + side * .42 * k;
         if (on > .05) {
@@ -2332,20 +2407,12 @@
       }
       /** One eye in the trees. It opens when you're near enough, blinks when it likes, and looks at your light, or at you. */
       function eye(e, x, y, d, s) {
-        const w = e.w * F / d, wake = smooth(e.far, e.far - 3.5, d), lid = s.still ? 1 : (s.t + e.at) % e.per < .17 ? 0 : 1; let o = wake * lid;
-        if (w < 1.5 || o < .06 || x < -w || x > W + w) return;
-        const lamp = s.beam && s.beam.a > .2, tx = lamp ? s.beam.x / px : W * s.cx, ty = lamp ? s.beam.y / px : hz, far = Math.hypot(tx - x, ty - y) || 1, r = Math.min(1, far / (w * 2)), dx = (tx - x) / far * r, dy = (ty - y) / far * r;
-        if (lamp && far < Math.min(W, H) * .2) o *= .55;   // too bright
-        const h = w * .5 * o, dark = Math.min(1, w / 6);
-        g.save(); g.translate(x, y); g.rotate(e.tilt); g.globalAlpha = Math.min(1, (d - .9) / 1.2);
-        g.fillStyle = 'rgba(0,0,0,' + .8 * dark + ')'; g.beginPath(); g.ellipse(0, 0, w * .74, w * .42, 0, 0, 7); g.fill();
-        g.fillStyle = e.red ? 'rgb(255,58,58)' : grey(252, 1);
-        if (w < 7) { g.fillRect(-w / 2, -Math.max(.6, h / 2), w, Math.max(1.2, h)); g.fillStyle = '#000'; g.fillRect(-w * .16 + dx * w * .16, -Math.max(.6, h / 2), w * .32, Math.max(1.2, h)); g.restore(); return; }
-        g.beginPath(); g.moveTo(-w / 2, h * .06); g.quadraticCurveTo(-w * .08, -h * 1.12, w / 2, 0); g.quadraticCurveTo(w * .04, h * 1.02, -w / 2, h * .06); g.save(); g.fill(); g.clip();
-        const ix = dx * w * .15, iy = dy * w * .07, R = w * .2; g.fillStyle = '#000'; g.beginPath(); g.arc(ix, iy, R, 0, 7); g.fill();
-        if (w > 15) { g.strokeStyle = grey(118, 1); g.lineWidth = Math.max(.8, w * .035); g.beginPath(); g.arc(ix, iy, R * .72, 0, 7); g.stroke(); }
-        g.fillStyle = '#fff'; g.beginPath(); g.arc(ix - R * .36, iy - R * .4, Math.max(.8, R * .27), 0, 7); g.fill(); g.restore();
-        if (w > 15) { g.strokeStyle = grey(150, .85); g.lineWidth = Math.max(.8, w * .03); g.beginPath(); g.moveTo(-w * .52, -h * .22); g.quadraticCurveTo(-w * .06, -h * 1.5, w * .5, -h * .26); g.stroke(); }
+        const w = e.w * F / d, wake = smooth(e.far, e.far - 3.5, d); if (!ready || w < 1.5 || wake < .06 || x < -w || x > W + w) return;
+        const lamp = s.beam && s.beam.a > .2, tx = lamp ? s.beam.x / px : W * s.cx, ty = lamp ? s.beam.y / px : hz, far = Math.hypot(tx - x, ty - y) || 1, r = Math.min(1, far / (w * 2)), dx = (tx - x) / far * r * (e.flip ? -1 : 1), dy = (ty - y) / far * r;
+        const blink = s.still ? 9 : (s.t + e.at) % e.per, o = wake < .4 || blink > .05 && blink < .17 ? 2 : wake < .8 || blink < .23 || lamp && far < Math.min(W, H) * .2 ? 1 : 0;   // half shut when your light is too bright
+        g.save(); g.translate(x, y); g.rotate(e.tilt); if (e.flip) g.scale(-1, 1); g.globalAlpha = Math.min(1, (d - .9) / 1.2) * smooth(.05, .4, wake);
+        if (w < 22) { const ww = w * 1.7, l = specks[(e.red ? 27 : 0) + e.kind * 9 + o * 3 + 1 + (dx > .34 ? 1 : dx < -.34 ? -1 : 0)], c = fit(l, ww), h = ww * 57 / 88; g.drawImage(c, -ww / 2, -h / 2, ww, h); if (w < 9) { g.globalCompositeOperation = 'lighter'; g.drawImage(c, -ww / 2, -h / 2, ww, h); } }   // the small ones catch a bit more light, or they'd be lost
+        else layers(g, w, e.kind, o, e.red ? 1 : 0, dx, dy);
         g.restore();
       }
       /** The cabin. Nobody lives here: the wires all go in through the roof, the windows change colour, and the door is open. */
@@ -2389,12 +2456,12 @@
       /** One of the small pictures: somebody, somewhere, who hasn't noticed. Two of each, so they shift their weight. */
       function feed(k, second) {
         const w = 46, h = 34, c = sheetOf(w, h).getContext('2d'), q = seeded('feed' + k), box = (v, x, y, a, b) => { c.fillStyle = grey(v, 1); c.fillRect(x, y, a, b); }, shape = (v, ...p) => { c.fillStyle = grey(v, 1); c.beginPath(); for (let i = 0; i < p.length; i += 2) c[i ? 'lineTo' : 'moveTo'](p[i], p[i + 1]); c.fill(); };
-        const man = (x, y, tallness, v) => { const z = tallness / 72; c.save(); c.translate(x + (second ? .8 : 0), y - 26 * z); c.scale(q() < .5 ? z : -z, z); c.fillStyle = grey(v || 0, 1); c.fill(MAN); c.restore(); }, at = 14 + q() * 18;
+        const who = ['stand', 'hood', 'long'][Math.floor(q() * 3)], man = (x, y, tall) => person(c, who, x + (second ? .8 : 0), y, tall, q() < .5, second ? 5 : 2), at = 14 + q() * 18;
         if (k % 5 === 0) { box(150, 0, 0, w, h); box(108, 0, 12, w, 22); shape(196, 17, 34, 29, 34, 24, 12, 22, 12); for (let i = 0; i < 9; i++) { const x = q() * w; if (Math.abs(x - 23) > 6) box(20, x, 0, 1 + q() * 2.4, 14 + q() * 16); } man(23 + q() * 4, 30, 17); }
         else if (k % 5 === 1) { box(84, 0, 0, w, h); shape(150, 0, 34, w, 34, 28, 17, 18, 17); shape(112, 0, 0, 18, 8, 18, 17, 0, 34); shape(98, w, 0, 28, 8, 28, 17, w, 34); box(220, 18, 8, 10, 9); man(at, 32, 21); }
         else if (k % 5 === 2) { box(132, 0, 0, w, h); box(176, 0, 26, w, 8); box(40, 6, 5, 12, 21); box(92, 7.5, 6.5, 9, 19.5); man(20 + q() * 18, 31, 24); }
         else if (k % 5 === 3) { box(60, 0, 0, w, h); for (let i = 0; i < 7; i++) box(196, 5, 3 + i * 3.6, w - 10, 1.8); man(at, 38, 30); }
-        else { box(158, 0, 0, w, h); blob(c, 23, 14, 26, 20, 225, .8); c.fillStyle = '#000'; const x = 18 + q() * 10 + (second ? .7 : 0); c.beginPath(); c.ellipse(x, 14, 5.4, 7, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(x - 15, h); c.quadraticCurveTo(x - 13, 22, x - 3, 21); c.lineTo(x + 3, 21); c.quadraticCurveTo(x + 13, 22, x + 15, h); c.fill(); }
+        else { box(158, 0, 0, w, h); blob(c, 23, 14, 26, 20, 225, .8); c.globalCompositeOperation = 'multiply'; person(c, k % 2 ? 'hood' : 'stand', 18 + q() * 10 + (second ? .7 : 0), 128, 126, q() < .5, second ? 5 : 2); c.globalCompositeOperation = 'source-over'; }
         return c.canvas;
       }
       const snow = (x, y, w, h, n) => { g.fillStyle = grey(74, 1); g.fillRect(x, y, w, h); for (let i = 0; i < n; i++) { g.fillStyle = grey(Math.random() * 255, 1); g.fillRect(x + Math.random() * w, y + Math.random() * h, 1 + Math.random() * w * .1, 1); } };
@@ -2405,7 +2472,7 @@
         const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, grey(84, 1)); q.addColorStop(1, grey(140, 1)); g.fillStyle = q; g.fillRect(x, y, w, h);
         g.fillStyle = grey(212, 1); g.beginPath(); for (let i = 0; i <= 14; i++) { const b = i / 14, p = P(pathX(z0 + b * 21) - .95, b); g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); } for (let i = 14; i >= 0; i--) { const b = i / 14, p = P(pathX(z0 + b * 21) + .95, b); g.lineTo(p[0], p[1]); } g.fill();
         const u = Math.max(0, Math.min(1, (o.z - z0) / 21)), me = D(u), who = () => {
-          const p = P(pathX(o.z), u), k = p[2] * 1.76 / 72 * 1.15; blob(g, p[0], p[1] - p[2] * .8, p[2] * 1.5, p[2] * 1.5, 255, .8); g.fillStyle = '#000'; g.save(); g.translate(p[0], p[1] - 26 * k); g.scale(k, k); g.fill(MAN); g.restore();
+          const p = P(pathX(o.z), u), k = p[2] * 1.76 / 72 * 1.15; blob(g, p[0], p[1] - p[2] * .8, p[2] * 1.5, p[2] * 1.5, 255, .8); blob(g, p[0], p[1], p[2] * .5, p[2] * .16, 0, .6); person(g, back ? 'walkf' : 'walkb', p[0], p[1] + 4 * k, 78 * k, false, Math.floor(o.z / .42) % 4);
           const a = p[2] * .72, t = p[1] - p[2] * 2.25, b = p[1] + p[2] * .2, l = p[2] * .42; g.strokeStyle = 'rgb(255,42,42)'; g.lineWidth = Math.max(1.2, w * .009); g.beginPath(); [[p[0] - a, t, 1, 1], [p[0] + a, t, -1, 1], [p[0] - a, b, 1, -1], [p[0] + a, b, -1, -1]].forEach(([X, Y, i, j]) => { g.moveTo(X + i * l, Y); g.lineTo(X, Y); g.lineTo(X, Y + j * l); }); g.stroke();
         };
         let done = false; things.filter(t => t.o.tall > 2 && t.z > z0 && t.z < z0 + 21).map(t => [D((t.z - z0) / 21), t]).sort((a, b) => b[0] - a[0]).forEach(([d, t]) => {
@@ -2453,22 +2520,17 @@
         g.fillStyle = grey(6, a); g.fillRect(0, 0, W, H); blob(g, W * .5, H * .4, W * .85, H * .6, 74, .5 * you * a);
         const q2 = seeded('behind');
         for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {   // the people behind you come out of the dark, the nearest last
-          const u = (i + (row % 2 ? .5 : 0) + (q2() - .5) * .5) / 8.5, tallness = H * (tall ? .47 + row * .05 : .34 + row * .085) * (.93 + q2() * .12), k = tallness / 72, X = W * (u * 1.24 - .12) - mx * W * (.012 + .01 * row), v = 32 + row * 15, show = smooth(row * .22, .56 + row * .22, all); if (Math.abs(X - x) < R * (1.7 - row * .1) && row > 0 || show < .02) continue;
-          g.save(); g.globalAlpha = show; g.translate(X, H * (.9 + row * .06) - 26 * k - up * .35); g.scale(k, k); g.fillStyle = grey(v, 1); g.fill(MAN); g.restore();
+          const u = (i + (row % 2 ? .5 : 0) + (q2() - .5) * .5) / 8.5, tallness = H * (tall ? .47 + row * .05 : .34 + row * .085) * (.93 + q2() * .12), X = W * (u * 1.24 - .12) - mx * W * (.012 + .01 * row), show = smooth(row * .22, .56 + row * .22, all); if (Math.abs(X - x) < R * (1.7 - row * .1) && row > 0 || show < .02) continue;
+          g.globalAlpha = show; put(g, ready && people.crowd[row][(i * 2 + row) % 3][s.still ? i % 6 : slip(s.t * .7, i * 1.9 + row * 3.1)], X, H * (.9 + row * .06) - up * .35, tallness, (i + row) % 2 === 1); g.globalAlpha = 1;
         }
         if (you < .02) return;
-        g.save(); g.globalAlpha = you; g.translate(x, y);
-        const body = () => { g.beginPath(); g.moveTo(-R * 2.75, H + up); g.bezierCurveTo(-R * 2.7, R * 2.6, -R * 2.2, R * 1.95, -R * .95, R * 1.62); g.quadraticCurveTo(-R * .52, R * 1.5, -R * .5, R * .95); g.lineTo(R * .5, R * .95); g.quadraticCurveTo(R * .52, R * 1.5, R * .95, R * 1.62); g.bezierCurveTo(R * 2.2, R * 1.95, R * 2.7, R * 2.6, R * 2.75, H); }, head = () => { g.beginPath(); g.ellipse(0, 0, R * .86, R * 1.16, 0, 0, 7); };
-        const lit = (x0, x1, l, m, d) => { const f = g.createLinearGradient(x0, 0, x1, 0); f.addColorStop(0, grey(l, 1)); f.addColorStop(.45, grey(m, 1)); f.addColorStop(1, grey(d, 1)); return f; };
-        g.fillStyle = lit(-R * 2.7, R * 2.7, 120, 46, 16); body(); g.fill(); g.fillStyle = lit(-R * .9, R * .9, 206, 112, 34); head(); g.fill();
-        g.save(); head(); g.clip(); g.fillStyle = grey(12, 1); g.beginPath(); g.ellipse(R * .12, -R * 1.02, R * 1.12, R * .72, -.12, 0, 7); g.fill(); blob(g, -R * .34, -R * .02, R * .3, R * .16, 0, .75); blob(g, R * .34, -R * .02, R * .3, R * .16, 0, .8); blob(g, R * .02, R * .62, R * .32, R * .08, 0, .55); blob(g, R * .1, R * .34, R * .14, R * .12, 0, .4); g.restore();
-        g.lineWidth = Math.max(1.2, R * .05); g.strokeStyle = 'rgba(255,255,0,.95)'; g.beginPath(); g.ellipse(0, 0, R * .86, R * 1.16, 0, Math.PI * .78, Math.PI * 1.36); g.stroke(); g.beginPath(); g.moveTo(-R * 2.7, R * 3.4); g.bezierCurveTo(-R * 2.6, R * 2.5, -R * 2.15, R * 1.95, -R * .95, R * 1.62); g.stroke();   // their light, on one side of them
-        g.restore();
-        if (s.still || (s.t + 1) % 5.3 > .16) [-1, 1].forEach(i => stamps.push([x + i * R * .34 + mx * R * .05, y - R * .03, Math.max(1, Math.round(R * .07)), you, '#fffdf2']));
+        const k = R * 2.4 / 150, h = 470 * k, f = s.still ? 5 : slip(s.t, 0); g.globalAlpha = you;   // 150 = their head in the picture, hair to chin
+        put(g, ready && people.bust[f], x + (145 - FACE.bust[0]) * k + mx * R * .06, y - FACE.bust[1] * k + h, h); g.globalAlpha = 1;
+        const low = smooth(.02, .2, s.up || 0) * .78; if (low > 0) { const top = y + R * 1.3, v = g.createLinearGradient(0, top, 0, top + R * 1.5); v.addColorStop(0, grey(6, 0)); v.addColorStop(1, grey(6, low)); g.fillStyle = v; g.fillRect(0, top, W, H - top); }   // the closing line is read off the dark
       }
       return { size: size, draw: draw, wall: wall, coarser: (w, h) => { if (more < 1.7) { more *= 1.25; size(w, h); } } };
     }
-    return { CABIN: CABIN, DOOR: DOOR, END: END, make: make, still: still, blob: blob, grey: grey, smooth: smooth, pathX: pathX, sky: sky, MAN: MAN };
+    return { CABIN: CABIN, DOOR: DOOR, END: END, make: make, still: still, blob: blob, grey: grey, smooth: smooth, pathX: pathX, sky: sky, art: art, put: put, person: person, found: i => ready && people.found[i % 3] };
   })();
 
   /* ---------- the walk: the camera and everything that moves in it (accepted people only) ----------
@@ -2487,7 +2549,7 @@
     const hour = () => ((Date.now() + 288e5) % 864e5) / 36e5;   // Manila, 0 to 24
     // where they stand on the camera: [side of the path, how much of the distance is left]. They move along this list.
     const SPOTS = [[.42, 1], [-.95, .74], [1.15, .86], [-.3, .62]];
-    let world = null, box = [0, 0], st = null, on = false, raf = 0, last = 0, z = 0, stops = [[0, 0]], roomAt = null, goAt = null, askAt = Infinity, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
+    let world = null, box = [0, 0], st = null, want = null, on = false, raf = 0, last = 0, z = 0, stops = [[0, 0]], roomAt = null, goAt = null, askAt = Infinity, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
     const beam = { x: 0, y: 0, a: 0, to: 0, off: 0 }, found = new Set(); let onIt = null, onFor = 0;
 
     /* what the flashlight finds: z down the path, x beside it, y off the ground, r = size, all in metres. Drawn in grey light. */
@@ -2497,7 +2559,7 @@
       { z: 21, x: 2.3, y: 2.6, r: 1, draw(c, x, y, k) { c.fillStyle = paper(210); c.save(); c.translate(x, y - 2.6 * k); c.rotate(.18); c.fillRect(-.42 * k, -.13 * k, .72 * k, .27 * k); c.fillStyle = paper(90); c.fillRect(.3 * k, -.09 * k, .13 * k, .19 * k); c.restore(); c.fillRect(x - .06 * k, y - 2.45 * k, .09 * k, .5 * k); c.fillStyle = paper(255); dot(c, x - .5 * k, y - 2.68 * k, .06 * k); } },
       { z: 30, x: -1.9, y: 1.5, r: 1, draw(c, x, y, k) { c.fillStyle = paper(120); c.fillRect(x - .5 * k, y - 2.2 * k, k, 1.5 * k); c.strokeStyle = paper(255); c.lineWidth = Math.max(1, .05 * k); c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(x + (-.3 + i * .18) * k, y - 1.85 * k); c.lineTo(x + (-.33 + i * .18) * k, y - 1.15 * k); } c.moveTo(x - .42 * k, y - 1.25 * k); c.lineTo(x + .38 * k, y - 1.75 * k); c.stroke(); } },
       { z: 38, x: 1.8, y: 1.5, r: 1, draw(c, x, y, k) { c.fillStyle = c.strokeStyle = paper(230); c.lineCap = 'round'; c.lineWidth = Math.max(1, .09 * k); c.beginPath(); c.ellipse(x, y - 1.4 * k, .2 * k, .23 * k, 0, 0, 7); c.fill(); c.beginPath(); [[-.2, -.36], [-.08, -.5], [.06, -.51], [.2, -.4], [.36, -.08]].forEach(([a, b]) => { c.moveTo(x + a * .6 * k, y + (-1.4 + b * .5) * k); c.lineTo(x + a * k, y + (-1.4 + b) * k); }); c.stroke(); } },
-      { z: 47, x: 3.2, y: 1, r: 1.8, draw(c, x, y, k) { c.fillStyle = paper(130); [-1.1, -.2, .8, 1.7].forEach((a, i) => { const h = 1.76 * k / 72 * (1 - i % 2 * .07); c.save(); c.translate(x + a * k, y - 26 * h); c.scale(h, h); c.fill(S.MAN); c.restore(); }); } },
+      { z: 47, x: 3.2, y: 1, r: 1.8, draw(c, x, y, k) { [-1.1, -.2, .8, 1.7].forEach((a, i) => S.put(c, S.found(i), x + a * k, y, 1.78 * k * (1 - i % 2 * .07), i > 1)); } },
       { z: 56, x: 1.05, y: .1, r: .9, draw(c, x, y, k) { c.fillStyle = paper(235); [-.16, .16].forEach(a => { c.beginPath(); c.ellipse(x + a * k, y - .05 * k, Math.max(1, .1 * k), Math.max(1, .17 * k), a, 0, 7); c.fill(); }); c.strokeStyle = paper(40); c.lineWidth = Math.max(.6, .04 * k); c.beginPath(); [-.16, .16].forEach(a => { c.moveTo(x + (a - .08) * k, y - .06 * k); c.lineTo(x + a * k, y - .15 * k); c.lineTo(x + (a + .08) * k, y - .06 * k); }); c.stroke(); } },
       { z: S.CABIN - .1, x: 0, y: 3.7, r: 1.5, draw(c, x, y, k) { const n = (st && st.name || T.you).toUpperCase().slice(0, 12), f = Math.min(.85, 4.6 / n.length) * k; c.fillStyle = paper(70); c.fillRect(x - 2 * k, y - 4.2 * k, 4 * k, k); c.fillStyle = paper(255); c.font = '700 ' + f + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y - 3.68 * k, 3.8 * k); } }
     ];
@@ -2632,7 +2694,7 @@
     const edge = (a, b, v) => Math.min(S.smooth(0, a, v), S.smooth(0, b, 1 - v));
     function roomArt(g, w, h) {   // a tube light, a row of chairs, and one of them is taken
       const box = $('nwRoom').getBoundingClientRect(), ph = $('rcPhone').getBoundingClientRect(), sg = $('rcSign').getBoundingClientRect(), tb = ph.bottom - box.top - 7, cx = ph.left + ph.width / 2, wide = w > 860, fl = tb - (wide ? 58 : 40), m = wide ? 168 : 128, top = sg.top - box.top;
-      const X = a => cx + a * m, shape = (v, x, y, ...p) => { g.fillStyle = S.grey(v, 1); g.beginPath(); for (let i = 0; i < p.length; i += 2) g[i ? 'lineTo' : 'moveTo'](x + p[i] * m, y + p[i + 1] * m); g.fill(); };
+      const X = a => cx + a * m;
       g.fillStyle = S.grey(8, 1); g.fillRect(0, 0, w, h);
       const lx = w * (wide ? .36 : .8), ly = (fl - top) * 1.05; S.blob(g, cx, top + (fl - top) * .42, lx, ly, 196, .95); S.blob(g, cx, top - 44, lx * .7, 120, 235, .7);
       // the tube, the skirting and the floor
@@ -2640,7 +2702,7 @@
       const f = g.createLinearGradient(0, fl, 0, tb + 20); f.addColorStop(0, S.grey(58, 1)); f.addColorStop(1, S.grey(18, 1)); g.save(); g.beginPath(); g.ellipse(cx, fl, lx * .98, wide ? 120 : 90, 0, 0, Math.PI); g.fillStyle = f; g.fill(); g.restore(); g.fillStyle = S.grey(14, 1); g.fillRect(cx - lx * .9, fl - 5, lx * 1.8, 5);
       const n = wide ? 5 : 5, gap = wide ? .62 : .58; for (let i = 0; i < n; i++) {
         const x = X((i - (n - 1) / 2) * gap), y = fl + 10; g.fillStyle = S.grey(18, 1); g.fillRect(x - .21 * m, y - .93 * m, .42 * m, .36 * m); g.fillStyle = S.grey(66, 1); g.fillRect(x - .19 * m, y - .91 * m, .38 * m, 2); g.fillStyle = S.grey(12, 1); g.fillRect(x - .24 * m, y - .48 * m, .48 * m, .06 * m); [-.21, .18].forEach(a => g.fillRect(x + a * m, y - .45 * m, .03 * m, .45 * m));
-        if (i === (wide ? 0 : 4)) { shape(0, x, y, -.09, -1.1, .09, -1.1, .19, -1.03, .21, -.6, .3, -.5, .31, -.37, .24, -.33, .2, 0, .09, 0, .08, -.34, -.08, -.34, -.09, 0, -.2, 0, -.24, -.33, -.31, -.37, -.3, -.5, -.21, -.6, -.19, -1.03); g.beginPath(); g.ellipse(x, y - 1.24 * m, .1 * m, .135 * m, 0, 0, 7); g.fill(); g.fillRect(x - .05 * m, y - 1.16 * m, .1 * m, .1 * m); }
+        if (i === (wide ? 0 : 4)) { S.blob(g, x, y + 4, .34 * m, .06 * m, 0, .9); S.person(g, 'sit', x, y + .1 * m, 1.47 * m, !wide); }
       }
       // up in the corner, of course
       const qx = X(wide ? -1.62 : -1.24), qy = top - (wide ? 24 : 40); g.save(); g.translate(qx, qy); g.rotate(.42); g.fillStyle = '#000'; g.fillRect(-26, -9, 50, 19); g.fillRect(-31, -13, 58, 6); g.fillStyle = S.grey(210, 1); g.beginPath(); g.arc(25, 1, 6, 0, 7); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(26, 1, 3.6, 0, 7); g.fill(); g.restore(); g.fillStyle = '#000'; g.fillRect(qx - 6, qy - 38, 6, 34);
@@ -2690,18 +2752,21 @@
       m.addEventListener('click', () => { const open = top.classList.toggle('open'); m.setAttribute('aria-expanded', String(open)); m.textContent = open ? T.close : T.menu; measure(); });
     }
 
+    function begin(state) {
+      const first = !on; st = state; on = true;
+      if (!world) { world = NightWorld.make($('nwWorld'), seeded); listen(); setTimeout(powerCut, 14000); setTimeout(ring, 1500); }
+      tag(); box = [0, 0]; resize(); if (first && !calm()) paint();
+    }
     return {
       /** state: { id, name, count (accepted, 0 = unknown), far (metres), lamps, named (their own name on the tag), away (nobody there) } */
       open(state) {
-        const first = !on; st = state; on = true;
-        if (!world) { world = NightWorld.make($('nwWorld'), seeded); listen(); setTimeout(powerCut, 14000); setTimeout(ring, 1500); }
-        tag(); box = [0, 0]; resize(); if (first && !calm()) paint();
+        want = state; S.art().then(() => { if (want === state) begin(state); });   // the picture with everybody in it opens first (no download, it's in the page)
       },
-      close() { on = false; cancelAnimationFrame(raf); raf = 0; },
+      close() { on = false; want = null; cancelAnimationFrame(raf); raf = 0; },
       /** 0 at the gate, 1 at the cabin. The page's other scares wait for them to walk in. */
-      depth() { return on && world ? Math.min(1, z / S.DOOR) : 1; },
+      depth() { return want ? Math.min(1, z / S.DOOR) : 1; },
       /** True at the gate and from the cabin on: nothing pops up over the first screen and its button, or over the room. */
-      quiet() { return on && world ? z < 13 || z > S.CABIN - 14 : false; }
+      quiet() { return want ? z < 13 || z > S.CABIN - 14 : false; }
     };
   })();
 
