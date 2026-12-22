@@ -63,10 +63,10 @@ function replyTo_() {
 /** The email for one player: { subject, text, html }. */
 function invite_(r, nick, g) {
   const t = String(r.Token).trim(), link = PAGE_URL + (t ? '?t=' + t : '?practice=1'), start = g && g.start ? g.start : 0, f = p => Utilities.formatDate(new Date(start), 'Asia/Manila', p);
-  const name = String(nick).trim().split(/\s+/)[0].slice(0, 24) || 'Agent', long = start ? f('EEEE, MMMM d') + ' at ' + f('h:mm a') : 'a time we\'ll send you soon', mins = g ? Math.max(5, Math.round(g.every * g.max / 60 / 5) * 5) : 20, keys = g ? g.winners : 20;
+  const name = String(nick).trim().split(/\s+/)[0].slice(0, 24) || 'Agent', long = start ? 'On ' + f('EEEE, MMMM d') + ' at ' + f('h:mm a') : 'One of these nights', mins = g ? Math.max(5, Math.round(g.every * g.max / 60 / 5) * 5) : 20, keys = g ? g.winners : 20;
   const v = { name: name, id: String(r.ApplicantID).trim(), link: link, start: start, when: start ? f('EEE, MMM d') + ' at ' + f('h:mm a') : 'To be announced', long: long, mins: mins, keys: keys,
     subject: start ? 'Room Call: your phone rings ' + f('EEEE') + ' at ' + f('h:mm a') : 'Room Call: your phone is about to ring', preheader: 'Circle five rooms in a row and you get into room signups early.' };
-  v.text = 'Keep your phone close, ' + name + '.\n\nOn ' + long + ', I\'ll be reading out room numbers over the phone, one after another. You\'ll have your own floor plans in front of you. Whenever I call a room that\'s on one of them, circle it.\n\n' +
+  v.text = 'Keep your phone close, ' + name + '.\n\n' + long + ', I\'ll be reading out room numbers over the phone, one after another. You\'ll have your own floor plans in front of you. Whenever I call a room that\'s on one of them, circle it.\n\n' +
     'Once you have five in a row, call it in. The first ' + keys + ' people who do get a code that lets them into room signups before everybody else.\n\nYour line: ' + link + '\nThat link is yours alone, so please don\'t pass it around.\n\n' +
     'Come a few minutes early if you can. There\'s a practice round while you wait, and if you\'re late you can still play what\'s left of the game.\n\nWe have been watching. Now pick up the phone.\nI.R.I.S.';
   v.html = inviteHtml_(v);
@@ -98,7 +98,7 @@ function inviteHtml_(v) {
     W + ' style="' + sw('paper') + 'box-shadow:2px 3px 0 rgba(0,0,0,0.3);"><tr><td class="memo-pad" style="padding:24px 24px 26px 24px;">' + inner + '</td></tr></table></td></tr></table></td></tr></table>';
 
   const memo = p(strong('Keep your phone close, ' + esc_(v.name) + '.')) +
-    p('On ' + strong(esc_(v.long)) + ', I&rsquo;ll be reading out room numbers over the phone, one after another. You&rsquo;ll have your own floor plans in front of you. Whenever I call a room that&rsquo;s on one of them, circle it.') +
+    p(strong(esc_(v.long)) + ', I&rsquo;ll be reading out room numbers over the phone, one after another. You&rsquo;ll have your own floor plans in front of you. Whenever I call a room that&rsquo;s on one of them, circle it.') +
     callout('FIVE IN A ROW GETS YOU A KEY.') +
     p('Once you have a full line, call it in. The first ' + strong(v.keys + ' people') + ' who do get a code, and that code lets you into room signups before they open to everybody else.') +
     kv([['When', v.when], ['Where', 'On your phone, through the button below'], ['How long', 'About ' + v.mins + ' minutes at most'], ['Bring', 'Your thumbs, and sound if you can']]) +

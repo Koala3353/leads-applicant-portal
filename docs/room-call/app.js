@@ -5,7 +5,7 @@ import { Hall, Bedside } from './corridor.js';
 import { sound } from './sound.js';
 import { practice, LINES, FREE } from './practice.js';
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const API = LOCAL ? '/mock' : '';   // room-call-api's one deployment (its /exec link): update it, never make a new one
+const API = LOCAL ? '/mock' : 'https://script.google.com/macros/s/AKfycbynnrNPgAdya7UDd3buB9DA10A-O0k-EkqYZuSHdcouthlxz5ZJElH7gNGCqPE__b2m/exec';   // room-call-api's one deployment (its /exec link): update it, never make a new one
 const Q = new URLSearchParams(location.search), TOKEN = (Q.get('t') || '').trim(), LETTERS = 'LEADS', TIMEOUT = 20000, HOLD = 3000, PAST = 4, KEEP = 'leads-room-';
 const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
