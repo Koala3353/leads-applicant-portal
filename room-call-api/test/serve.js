@@ -1,6 +1,7 @@
 // node mock.js serve: docs/ on http://127.0.0.1:8933 with the real game code behind /mock, for looking at the page.
 // /dev starts a fresh game in 20 seconds (?in=5 ?every=3 ?winners=2 ?n=40 change it) and lists links to open. Players' links stay the same until then.
 const http = require('http'), fs = require('fs'), path = require('path'), { world } = require('./setup'), { portal } = require('./portal'), DOCS = path.join(__dirname, '../../docs');
+const PORT = Number(process.argv[3]) || 8933;   // node mock.js serve 8934 = a second one next to it
 const TYPE = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', m4a: 'audio/mp4', mp4: 'video/mp4' };
 const RUN = `<script>window.google={script:{run:new Proxy({},{get:(t,k)=>{const make=(ok,no)=>new Proxy({},{get:(_,f)=>f==='withSuccessHandler'?h=>make(h,no):f==='withFailureHandler'?h=>make(ok,h):(...a)=>fetch('/portal/run',{method:'POST',body:JSON.stringify([f,a])}).then(r=>r.json()).then(r=>r.e?no&&no(new Error(r.e)):ok&&ok(r.v),e=>no&&no(e))});return make()[k]}})}};</script>`;
 module.exports = () => {
@@ -23,5 +24,5 @@ module.exports = () => {
     if (u.pathname === '/dev') { if (u.search) make(u.searchParams); return send(200, w.players().slice(0, 12).map(p => `<p><a href="/room-call/?t=${p.Token}">${p.ApplicantID}, ${p.Cards} cards</a></p>`).join('')); }
     let f = path.join(DOCS, decodeURIComponent(u.pathname)); if (!f.startsWith(DOCS)) return send(403, ''); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
     fs.readFile(f, (e, b) => e ? send(404, 'not found') : send(200, b, TYPE[path.extname(f).slice(1)] || 'application/octet-stream'));
-  }).listen(8933, '127.0.0.1', () => console.log('http://127.0.0.1:8933/dev'));
+  }).listen(PORT, '127.0.0.1', () => console.log('http://127.0.0.1:' + PORT + '/dev'));
 };
