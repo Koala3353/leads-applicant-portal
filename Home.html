@@ -955,6 +955,7 @@
   @keyframes nwStamp{0%{opacity:0;scale:2.5;rotate:-4deg}70%{opacity:1;scale:.95;rotate:-11deg}100%{opacity:.88;scale:1;rotate:-11deg}}
   .nw .mod:has(.stamp) .go{padding-right:min(128px,34%)}
   .nw .mod:has(.stamp) .go .why{flex-basis:calc(100% + min(128px,34%));margin-right:calc(min(128px,34%)*-1)}
+  @media (min-width:540px){.nw .mod:has(.stamp) .go{padding-right:136px}.nw .mod:has(.stamp) .go .why{flex-basis:100%;margin-right:0}}   /* the links fit on one line here, so the sentence has to wrap before it reaches the stamp */
 
   /* 3. the waiting room, and the phone in it */
   .nw-room{position:relative;isolation:isolate;display:grid;align-content:center;min-height:118vh;min-height:118svh;padding:17vh max(20px,5vw)}
@@ -1051,6 +1052,7 @@
     .nw .mod h3{font-size:2.9rem}
     .nw .mod.lamp-next .go .btn{flex:none}
     .nw .stamp{right:20px;bottom:22px}.nw .stamp b{font-size:2.1rem}
+    .nw .mod:has(.stamp) .go{padding-right:164px}
     .nw-near .strip,.nw .strip{font-size:1.25rem}
     .rcall{grid-template-columns:minmax(0,1fr) auto;gap:0 7vw;align-items:end}
     .rc-set{order:0;margin:0}.rc-sign{margin-bottom:150px!important}.rcall svg{width:300px}
