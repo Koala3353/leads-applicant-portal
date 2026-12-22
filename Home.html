@@ -986,7 +986,14 @@
     body.camper .top:not(.open) .who{display:none}
     body.camper .top.open .who{grid-column:1/-1}
   }
-  @media (min-width:901px) and (min-height:481px){.nw-menu{display:none}}
+  @media (min-width:901px) and (min-height:481px){
+    .nw-menu{display:none}
+    /* one row here too: a long Ateneo email gives way before the buttons do */
+    body.camper .top,body.camper .who{flex-wrap:nowrap}
+    body.camper .who{min-width:0}
+    body.camper .who > *{flex:none}
+    body.camper #who{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  }
   /* I.R.I.S. talks beside her screen instead of over the button */
   @media (max-width:860px){
     body.camper .kuya:not(.placed){flex-direction:row;align-items:flex-end;gap:2px}
@@ -2506,7 +2513,7 @@
     $('nwPath').append($('statusNote'), $('mods'));   // the core team's note first, then the lamps
     renderDueStrip(ctx);   // the lamps read this line, and renderGo may swap it for the call's
     const lamps = renderSteps(ctx), count = c && c.accepted > 1 ? c.accepted : 0;
-    $('nwLights').textContent = !count ? N.light : N.lights.replace('{n}', count) + (c.paid ? ' ' + N.counts.replace('{paid}', c.paid).replace('{reqs}', c.reqs) : '');
+    $('nwLights').textContent = !count ? N.light : N.lights.replace('{n}', count) + (c.paid ? ' ' + (c.paid < count ? N.counts : c.reqs < count ? N.allPaid : N.allIn).replace('{paid}', c.paid).replace('{reqs}', c.reqs) : '');
     renderGo(ctx);
     Night.open({ id: a.id, name: a.firstName || '', count: count > 200 ? 0 : count, far: n === null ? 12 : 3.4 + Math.max(0, Math.min(45, n)) * .2, lamps: lamps, named: n !== null && n <= 1, away: over });
   }
@@ -2596,7 +2603,7 @@
     try { announce('context', ctx); } catch (e) { console.error(e); } // a widget error must not stop the hub
     const p = ctx.progress, a = ctx.applicant, R = !!ctx.resultsReleased, HR = BRAND.hero.released || {};
     $('who').textContent = ctx.signedIn ? BRAND.hub.signedIn : BRAND.hub.signedOut;
-    if (ctx.signedIn) { const b = document.createElement('b'); b.textContent = ctx.email; $('who').append(b); }
+    if (ctx.signedIn) { const b = document.createElement('b'); b.textContent = ctx.email; $('who').append(b); $('who').title = ctx.email; }
     if (ctx.preview) {
       const sm = ctx.preview.sample;
       $('previewBar').textContent = BRAND.hub.previewBar.replace('{id}', ctx.preview.id) +

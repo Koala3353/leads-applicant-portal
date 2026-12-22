@@ -396,6 +396,7 @@ const BRAND = {
     more: 'What is this?', less: 'Put it away',
     cabin: 'Kasile Hills',
     lights: 'There\'s one light here for each of the {n} people who got in, and the yellow one is yours.', counts: 'So far {paid} of you have paid, and {reqs} have sent the PNF and D&U.',
+    allPaid: 'All of you have paid, and {reqs} of you have sent the PNF and D&U.', allIn: 'All of you have paid and sent the PNF and D&U, so we\'re just waiting for the day.',
     light: 'The yellow light is yours. It\'s been on since we read your file.',
     end: 'The door isn\'t locked. Come whenever you\'re ready.',
     cut: 'The power went out for a second. One of you moved.',
