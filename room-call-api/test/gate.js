@@ -103,6 +103,8 @@ function desk(codes = 3, o = {}) {
     assert.deepEqual(c, { link: 'https://koala3353.github.io/leads-applicant-portal/room-call/?t=' + w.token(4), start: w.start, ends: w.start + TURNS * EVERY, openAt: w.open, sample: false });
     assert.deepEqual(['', 'nobody@student.example.edu', 'no1@x.edu', 'no2@x.edu', 'core1@student.example.edu'].map(e => card(e)), [null, null, null, null, null]);
     const v = card('core1@student.example.edu', 'home_viewAs', id(4)); assert.equal(v.sample, true); assert.ok(v.link.endsWith('?practice=1')); assert.equal(card('core1@student.example.edu', 'home_viewAs', 'APP-9001'), null);
+    w.set('PAUSED', '12'); w.fresh(); assert.equal(card(mail(4)).ends, w.start + TURNS * EVERY + 12 * 60000);   // a pause pushes the end back, so the card doesn't hide the link of a game that's still going
+    w.set('PAUSED', 'soon'); w.fresh(); assert.equal(card(mail(4)).ends, w.start + TURNS * EVERY);
     w.B.tab('PORTAL', 'Settings').rows.find(r => r[0] === 'ResultsReleased')[1] = false; w.fresh(); assert.equal(card(mail(4)), null);
   });
 

@@ -92,7 +92,8 @@
         <p>When it starts, I'll read out a room every <span id="r-every">8 seconds</span>, for <span id="r-mins">an hour</span> at most. If it's on one of your floor plans, circle it.</p>
         <p>The shaded rooms on each plan make up a <span class="shape">key</span>. Once you've circled every shaded room on one of them, press <b>Call it in</b> and you get a key. There are <span id="r-of">80 keys</span>, and I hang up when the last one's gone.</p>
         <p>Only circle rooms I've actually called. If you guess, or call in too early, you'll be holding still for three seconds.</p>
-        <p>I only repeat the last four rooms, but they do come up again later on. If you lose the line, open this link again, and everything you circled will still be there.</p>
+        <p>I only repeat the last four rooms, but they do come up again later on. If you close this page, open your link again and everything you circled will still be there.</p>
+        <p>If your line goes down, stay where you are. I'll keep dialling, and I'll list the rooms you missed. If it goes down for everybody, the clock stops until we're back.</p>
       </div>
       <p class="pen">don't be late</p>
     </article>
@@ -134,9 +135,18 @@
     <p id="past" class="past"></p>
     <div class="next" aria-hidden="true"><i id="next"></i></div>
     <div id="rack" class="rack" aria-hidden="true"></div>
+    <p id="near" class="others" hidden><span id="near-i" aria-hidden="true"></span><span id="near-t"></span></p>
+    <div id="halt" class="halt" hidden><b id="halt-t"></b><span id="halt-n" role="timer" aria-live="off"></span></div>
   </div>
   <div class="wrap">
     <p id="note" class="tape" role="status" hidden></p>
+    <section id="gap" class="gap" aria-labelledby="gap-h" hidden>
+      <header><h3 id="gap-h">While you were cut off</h3><span class="vt">Transcript</span></header>
+      <p id="gap-p"></p>
+      <ul id="gap-l"></ul>
+      <p id="gap-s" hidden></p>
+      <button id="gap-x" type="button">Put this away</button>
+    </section>
     <div id="plans" class="plans"></div>
     <p class="acts"><button id="leave" class="btn ghost" type="button" hidden>Leave the practice round</button></p>
   </div>
@@ -175,6 +185,7 @@
     <p class="vt">No signal</p>
     <h2 id="dead-h" tabindex="-1"></h2>
     <p id="dead-p" class="said"></p>
+    <p id="dead-s" class="vt" hidden></p>
     <p class="acts"><button id="redo" class="btn" type="button" hidden>Try the line again</button><a id="portal" class="btn" href="../go/" rel="noopener">Open the portal</a><button id="try2" class="btn ghost" type="button">Try a practice round</button></p>
   </div>
 </section>

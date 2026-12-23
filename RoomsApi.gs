@@ -210,7 +210,7 @@ function rooms_settings_() {
   rooms_rows_(t).forEach(r => { v[String(r[0]).trim().toUpperCase()] = r[1]; });
   const text = k => String(v[k] == null ? '' : v[k]).trim(), num = (k, lo, hi, def) => { const n = Number(text(k)); return text(k) !== '' && Number.isInteger(n) && n >= lo && n <= hi ? n : def; };
   const wait = text('CHEAT_DELAY').match(/^(\d+(?:\.\d+)?)\s*(m|min|mins|minutes?|h|hrs?|hours?|d|days?)?$/i), start = rooms_when_(v.GAME_START);
-  return { start: start, ends: start ? start + num('CALL_INTERVAL', 8, 120, 8) * num('MAX_CALLS', 60, 600, 340) * 1000 : 0, openAt: rooms_when_(v.OPEN_ALL_AT), rehearsalOpenAt: rooms_when_(v.REHEARSAL_OPEN_ALL_AT),
+  return { start: start, ends: start ? start + num('CALL_INTERVAL', 8, 120, 8) * num('MAX_CALLS', 60, 600, 340) * 1000 + num('PAUSED', 0, 600, 0) * 60000 : 0, openAt: rooms_when_(v.OPEN_ALL_AT), rehearsalOpenAt: rooms_when_(v.REHEARSAL_OPEN_ALL_AT),
     delay: wait ? Math.round(Number(wait[1]) * ({ h: 60, d: 1440 }[(wait[2] || 'm')[0].toLowerCase()] || 1) * 60000) : 3600000,
     statuses: (text('ELIGIBLE_STATUSES') || 'ACCEPTED,CONFIRMED').split(',').map(x => x.trim().toUpperCase()).filter(String), rehearsal: /^(on|yes|true|1)$/i.test(text('REHEARSAL')) };
 }

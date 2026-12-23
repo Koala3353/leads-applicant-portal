@@ -56,6 +56,8 @@ export const sound = {
     if (!this.live) return; for (let r = 0; r < k; r++) { const d = r % 2 ? -1 : 1, p = this.side(-.9 * d, .9 * d, 1.3); for (let i = 0; i < 7; i++) { const t = r * .55 + i * .17, v = 1.5 * Math.sin((i + 1) / 8 * Math.PI); this.hiss(150, 1.1, t, .11, v, 3, p); this.hiss(900, .8, t, .04, v * .16, 3, p); for (let j = 0; j < 2; j++) this.tone(2900 + Math.random() * 2600, t + .03 + j * .05, .22, .02 + v * .035, 'triangle', undefined, p); } }
     this.tone(98, 0, 1.5, .2, 'triangle', 41); [62, 65, 69].forEach((m, i) => this.tone(hz(m), .05 + i * .02, 2.4, .035, 'triangle')); if (big) this.toll(.5);
   },
+  /** two steps in the hall, right outside: somebody else is getting close */
+  steps() { if (!this.live) return; const p = this.side(.5, .2, 1); [0, .42].forEach((t, i) => { this.hiss(150, 1.1, t, .12, .8 - i * .15, 3, p); this.hiss(900, .8, t, .04, .11, 3, p); }); this.hiss(520, 9, .8, .3, .22, 2, p); },
   toll(at = 0) { [[1, .16, 5], [2.01, .09, 3.6], [2.76, .06, 2.6], [5.4, .025, 1.2]].forEach(([m, v, d]) => this.tone(147 * m, at, d, v)); },
   /** the sign going on the handle: a card on a brass knob, swinging */
   sign() { this.hiss(1100, 1.2, 0, .07, .6); this.tone(520, .02, .5, .05, 'triangle'); [.34, .62, .86, 1.06].forEach((t, i) => this.hiss(1500 - i * 120, 1.6, t, .06, .3 - i * .06)); [62, 69, 74].forEach((m, i) => this.tone(hz(m), .25 + i * .16, 3, .05)); },

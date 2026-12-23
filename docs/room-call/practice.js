@@ -20,7 +20,7 @@ export function practice() {
   }
   const state = () => {
     const n = Date.now() < start ? 0 : Math.min(MAX, Math.floor((Date.now() - start) / (every * 1000)) + 1); while (out.length < n) turn();
-    return { ok: true, now: Date.now(), game: id, phase: n ? codes || Date.now() > start + MAX * every * 1000 ? 'over' : 'live' : 'soon', start, every, max: MAX, shape, calls: out.slice(0, n), left: KEYS - GOES.filter(t => t <= n).length - (codes ? codes.length : 0), of: KEYS, going: (n > 24 && n < 57 ? 1 : 0) + (sign && !codes ? 1 : 0), openAll: 0, ...(sign && { sign }), ...(codes && { code: codes[0], codes }) };
+    return { ok: true, now: Date.now(), game: id, phase: n ? codes || Date.now() > start + MAX * every * 1000 ? 'over' : 'live' : 'soon', start, every, max: MAX, shape, calls: out.slice(0, n), left: KEYS - GOES.filter(t => t <= n).length - (codes ? codes.length : 0), of: KEYS, close: Math.max(0, GOES.filter(t => t > n && t <= n + 9).length - (n < 4 ? 1 : 0)), going: (n > 24 && n < 57 ? 1 : 0) + (sign && !codes ? 1 : 0), openAll: 0, ...(sign && { sign }), ...(codes && { code: codes[0], codes }) };
   };
   return async o => {
     await new Promise(r => setTimeout(r, 120 + Math.random() * 200)); const s = state();

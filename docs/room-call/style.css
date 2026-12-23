@@ -114,7 +114,7 @@ h1:focus,h2:focus{outline:none}
 .mini{display:block;width:100%;height:auto;overflow:visible;background:var(--paper)}.mini path{fill:none;stroke:#8d897d;stroke-width:1}.mini .w{fill:#dba79c;stroke:#b80000}.mini .f{fill:var(--ink)}.mini .o{stroke:var(--ink);stroke-width:2.6}.mini use path{stroke:none}
 
 /* the camera on the fifth floor. It stays put while the floor plans scroll under it */
-.feed{--rack:24px;position:sticky;top:0;z-index:4;height:calc(clamp(200px,29vh,250px) + var(--rack));background:var(--ink);border-bottom:2px solid var(--paper);overflow:hidden}
+.feed{--hooks:24px;--near:0px;--rack:calc(var(--hooks) + var(--near));position:sticky;top:0;z-index:4;height:calc(clamp(200px,29vh,250px) + var(--rack));background:var(--ink);border-bottom:2px solid var(--paper);overflow:hidden}
 .feed canvas{width:100%;height:calc(100% - var(--rack));display:block}
 .feed::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
 .pill{background:rgba(5,5,5,.86);padding:5px 9px;font:1.15rem/1 var(--vt);text-transform:uppercase;width:fit-content}
@@ -124,9 +124,23 @@ h1:focus,h2:focus{outline:none}
 .keys b.drop{animation:gone .5s cubic-bezier(.2,.8,.3,1)}
 @keyframes gone{0%{transform:translateY(-60%) scale(1.5);color:#ff5a4a}40%{transform:none;color:#ff5a4a}}
 /* the key rack: one hook for every key, and they go from the right */
-.rack{position:absolute;z-index:1;left:0;right:0;bottom:0;height:var(--rack);display:flex;padding:3px 6px 0;background:#12110e;overflow:hidden}
+.rack{position:absolute;z-index:1;left:0;right:0;bottom:var(--near);height:var(--hooks);display:flex;padding:3px 6px 0;background:#12110e;overflow:hidden}
 .rack i{flex:1 1 0;min-width:0;height:19px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 19'%3E%3Cpath d='M4 0v2' stroke='%237d796d' stroke-width='1.4'/%3E%3Ccircle cx='4' cy='5' r='2.6' fill='none' stroke='%23e9e6dc' stroke-width='1.7'/%3E%3Cpath d='M4 7.5V18M4 13h3M4 16.6h3' fill='none' stroke='%23e9e6dc' stroke-width='1.7'/%3E%3C/svg%3E") 50% 0/auto 19px no-repeat;transform-origin:50% 0;transition:transform .7s cubic-bezier(.5,-.3,.9,.6),opacity .25s .45s}
 .rack .off{transform:translateY(24px) rotate(70deg);opacity:0;transition-delay:inherit}
+/* how many others are one room away: they stand in line under the rack */
+.counted .feed{--near:29px}
+.others{position:absolute;z-index:1;left:0;right:0;bottom:0;height:var(--near);display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px;background:#25241f;color:var(--paper);font:1.2rem/1 var(--vt);white-space:nowrap;overflow:hidden}
+.others.tense{background:var(--red);color:#fff}
+#near-i{display:flex;align-self:end;gap:1px}#near-i:empty{display:none}
+#near-i i{width:12px;height:24px;background:currentColor;clip-path:path("M6 1a3 3 0 0 1 2.2 5.1c1.9.5 2.8 1.6 3 3.4l.6 8H10l-.4 7H2.4L2 17.5H.2l.6-8c.2-1.8 1.1-2.9 3-3.4A3 3 0 0 1 6 1z");animation:arrive .5s cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes arrive{from{transform:translateX(26px);opacity:0}}
+.others.up{animation:others .7s ease-out}
+@keyframes others{0%{background:#fff;color:var(--ink)}}
+/* the clock has stopped for everybody */
+.halt{position:absolute;z-index:2;left:50%;top:max(10px,env(safe-area-inset-top));translate:-50% 0;display:grid;justify-items:center;gap:2px;padding:10px 16px 6px;background:rgba(5,5,5,.9);outline:2px solid var(--paper);color:#fff;font:400 1.5rem/1 var(--anton);text-transform:uppercase;white-space:nowrap}
+.halt span{font:2.6rem/.9 var(--vt);font-variant-numeric:tabular-nums}
+.halt.held{padding:15px 14px 11px}.halt.held span{font-size:1.3rem;line-height:1.2;text-transform:uppercase}
+.halted .feed canvas{filter:brightness(.42) contrast(1.1);transition:filter .8s}.halted .next i{background:#7d796d}
 /* what gets stamped across the picture */
 #flash{position:absolute;z-index:3;left:50%;bottom:calc(var(--rack) + var(--cap,60px) + 38px);width:max-content;max-width:94%;margin:0;padding:.14em .4em .08em;background:var(--paper);color:var(--ink);font:400 clamp(1.45rem,7vw,2.9rem)/1.05 var(--anton);text-transform:uppercase;text-align:center;translate:-50% 0;rotate:-2.5deg;outline:3px solid var(--ink);opacity:0}
 #flash.key{background:var(--red);color:#fff;rotate:2deg}
@@ -148,6 +162,15 @@ h1:focus,h2:focus{outline:none}
 #game{padding-bottom:max(48px,env(safe-area-inset-bottom))}
 #game>.wrap{display:grid;gap:20px;padding-top:18px}
 .tape{background:var(--paper);color:var(--ink);font:1.05rem/1.4 var(--type);padding:10px 14px 7px;border-left:8px solid var(--red)}
+/* the rooms they didn't hear, because their line was down */
+.gap{width:100%;max-width:440px;margin:0 auto;background:var(--paper);color:var(--ink);padding:12px 14px 14px;border-left:8px solid var(--red)}
+.gap header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.gap h3{margin:0;font:400 1.35rem/1.1 var(--anton);text-transform:uppercase;color:inherit}.gap header .vt{font-size:1.1rem;color:#3f3d37}
+.gap p{margin:10px 0 0;font:1.02rem/1.45 var(--type)}
+.gap ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.gap li{position:relative;padding:6px 9px 3px;border:2px solid #8d897d;font:1.25rem/1.1 var(--type)}.gap li.w{border-color:var(--red);background:#ecd6cd}
+.gap li.done{color:#6b675c;border-color:#b9b4a5;background:none}.gap li.done::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:2px;background:var(--red);rotate:-7deg}
+.gap button{width:100%;min-height:46px;margin-top:14px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:1.25rem/1.1 var(--vt);text-transform:uppercase;cursor:pointer}.gap.done button{background:var(--ink);color:#fff}.gap :focus-visible{outline-color:#0a2bff}
 .plans{display:grid;gap:24px;width:100%;justify-content:center;grid-template-columns:minmax(0,440px)}
 .plan{background:var(--paper);color:var(--ink);padding:12px 12px 14px;position:relative;min-width:0}
 .plan header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px 6px;border-bottom:2px solid var(--ink)}
@@ -167,10 +190,10 @@ h1:focus,h2:focus{outline:none}
 .room:not(.want):not(.free){color:#57544b}
 .want{--t:0px;--r:0px;--b:0px;--l:0px;background:repeating-linear-gradient(-45deg,rgba(184,0,0,.2) 0 1.4px,transparent 1.4px 7px),#d9d1bb;box-shadow:inset 0 var(--t) #b80000,inset var(--r) 0 #b80000,inset 0 var(--b) #b80000,inset var(--l) 0 #b80000}
 .want.t{--t:3px}.want.r{--r:-3px}.want.b{--b:-3px}.want.l{--l:3px}
-@media (max-width:350px){.feed{height:calc(clamp(214px,34vh,250px) + var(--rack))}.cap{font-size:.92rem}#flash{font-size:1.25rem}.keys b{font-size:2rem}.keys{top:calc(max(8px,env(safe-area-inset-top)) + 28px);padding:3px 8px 2px}}
+@media (max-width:350px){.gap header .vt{display:none}.halt{top:58px;font-size:1.25rem;padding:8px 10px 5px}.halt span{font-size:2.1rem}.halt.held span{font-size:1.1rem}.others{font-size:1.08rem;gap:7px}#near-i i:nth-child(n+6){display:none}.feed{height:calc(clamp(214px,34vh,250px) + var(--rack))}.cap{font-size:.92rem}#flash{font-size:1.25rem}.keys b{font-size:2rem}.keys{top:calc(max(8px,env(safe-area-inset-top)) + 28px);padding:3px 8px 2px}}
 @media (hover:hover){.plans:not(.still) .want:not([aria-pressed=true]):hover{background-color:#cbc2a9}}
 .want.ajar{background:linear-gradient(115deg,#fff 0 62%,#f1ecdc 62%);animation:unlock .9s ease-out}
-.open{position:absolute;left:3px;right:3px;bottom:3px;z-index:1;background:var(--ink);color:#fff;font:1rem/1 var(--vt);padding:1px 0 0;text-transform:uppercase;text-align:center;pointer-events:none}.ajar{padding-bottom:14px}.ajar::after{display:none}
+.open{position:absolute;left:3px;right:3px;bottom:3px;z-index:1;background:var(--ink);color:#fff;font:1rem/1 var(--vt);padding:1px 0 0;text-transform:uppercase;text-align:center;pointer-events:none}.ajar,.due{padding-bottom:14px}.due .open{background:var(--red)}.ajar::after,.due::after{display:none}
 @keyframes unlock{0%{background-color:#fff;filter:brightness(1.6)}}
 .want.last::before{border:4px solid #e50000;animation:want 1.1s ease-in-out infinite}
 @keyframes want{50%{opacity:.25}}
@@ -259,7 +282,7 @@ h1:focus,h2:focus{outline:none}
 }
 @media (min-width:920px){.count{grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:56px}.count .slip{margin-top:4px}}
 @media (max-height:480px) and (min-aspect-ratio:21/20){.gate{padding-top:14px;padding-bottom:14px}.gate-in{gap:9px;max-width:44vw}.gate-in p{font-size:.95rem}.gate h1,.door h2{font-size:clamp(1.7rem,4.4vw,2.6rem)}}
-@media (max-height:480px) and (orientation:landscape){.picks{grid-template-columns:1fr 1fr}.choice{max-height:calc(100dvh - 60px)}.feed{height:calc(150px + var(--rack))}#flash{font-size:1.6rem}}
+@media (max-height:480px) and (orientation:landscape){.picks{grid-template-columns:1fr 1fr}.choice{max-height:calc(100dvh - 60px)}.feed{height:calc(150px + var(--rack))}.keys{display:flex;align-items:baseline;gap:7px;padding:3px 9px 2px}.keys b{font-size:1.5rem}#flash{font-size:1.6rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{body{display:none}}
 #end p:empty{display:none}

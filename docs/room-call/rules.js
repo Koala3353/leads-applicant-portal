@@ -9,6 +9,8 @@ export const SHAPES = {   // cells = 0 to 24, read across; draw = the pencil lin
   CROSS: { name: 'cross', cells: [0, 4, 6, 8, 16, 18, 20, 24], draw: 'M9 9L91 91M91 9L9 91' },
   FRAME: { name: 'frame', cells: [0, 1, 2, 3, 4, 5, 9, 10, 14, 15, 19, 20, 21, 22, 23, 24], draw: 'M12 10H88Q90 10 90 12V88Q90 90 88 90H12Q10 90 10 88V11' }
 };
+/** how much of the game has been played by the moment t, in ms: the time since the start, without the pauses. S.holds = [[from, to], …], and to = 0 while nobody knows yet */
+export const played = (S, t) => (S.holds || []).reduce((ms, [from, to]) => ms - Math.max(0, Math.min(t, to || t) - from), t - S.start);
 /** just the rooms, in the order they were called */
 export const roomsOf = turns => turns.filter(x => typeof x !== 'string').flat();
 /** two rows of a list of 25 trade places */
