@@ -37,9 +37,9 @@ h1:focus,h2:focus{outline:none}
 .door{position:absolute;inset:0;z-index:2;overflow:hidden;will-change:transform}
 .door-in{position:absolute;left:0;right:0;bottom:0;display:grid;justify-items:center;gap:12px;padding:70px max(20px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));text-align:center;background:linear-gradient(0deg,var(--ink) 74%,rgba(7,7,7,0))}
 .door h2{font:400 clamp(2rem,8.6vw,3.2rem)/1.05 var(--anton);text-transform:uppercase}
-#door-t{display:grid;justify-items:center;gap:12px;animation:rise .5s ease-out}#door-t p{max-width:27em;text-wrap:balance}#door-t .btn{min-width:210px;margin-top:4px}
+#door-t{display:grid;justify-items:center;gap:12px;animation:words-in .5s ease-out}#door-t p{max-width:27em;text-wrap:balance}#door-t .btn{min-width:210px;margin-top:4px}
 #door-s{font-size:1.4rem}#door-s::after{content:"...";display:inline-block;width:0;overflow:hidden;vertical-align:bottom;animation:dots 1.5s steps(4,jump-none) infinite}#door-s{padding-right:3ch}
-@keyframes dots{to{width:3ch}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes dots{to{width:3ch}}@keyframes words-in{from{opacity:0;transform:translateY(14px)}}
 .door.going .door-in{opacity:0;transition:opacity .2s}.door.going{pointer-events:none;transform:scale(3.4);opacity:0;transition:transform 1.25s cubic-bezier(.6,0,.75,.4) .45s,opacity .4s linear 1.3s}
 .gate-in p{text-wrap:pretty}.gate.shut .gate-in{visibility:hidden;opacity:0}.gate-in{transition:opacity .5s}
 .gate.up .gate-in{opacity:0;transform:translateY(12px);transition:opacity .3s,transform .3s}
