@@ -296,6 +296,71 @@ ok('the invite follows EMAIL_DARK_MODE.md', () => {
   a(!h.includes('<b>Bea')); a(!v.text.includes('!')); a(!/officer/i.test(h + v.text)); a(Buffer.byteLength(h) < 100000);   // Gmail cuts emails off at 102 KB
 });
 
+/** a game that's running, with everybody on the line. order = what gets called, if it matters */
+const running = (n = 12, order) => { const w = world(n); w.run('make_tokens'); w.run('deal_cards'); const at = w.scheduled(), T = w.players().map(p => p.Token), all = T.map(t => w.post({ do: 'open', t }).cards); if (order) { const g = JSON.parse(w.B.props.room.GAME_L); order(all, T).forEach((x, i) => { g.order[i] = x; }); w.B.props.room.GAME_L = JSON.stringify(g); w.B.cache = {}; T.forEach(t => w.post({ do: 'poll', t })); }
+  return { w, at, T, all, t: T[0], n: () => w.post({ do: 'poll', t: T[0] }).calls.length, plan: () => JSON.parse(w.B.props.room.GAME_L) }; };
+
+ok('Pause the game: it stops for everybody at once, nothing is ever taken back, and it carries on from the same turn', () => {
+  const { w, at, t, n, plan, T } = running(); w.run('pause_game'); a(/hasn't started/.test(w.said.at(-1))); w.run('carry_on'); a(/isn't paused/.test(w.said.at(-1)));
+  w.go(at + 100 * EVERY + 1000); a.equal(n(), 101); w.env.yes = false; w.run('pause_game'); a.equal(plan().holds, undefined); w.env.yes = true; w.run('pause_game'); a(/20 seconds/.test(w.said.at(-1)));
+  const from = plan().holds[0][0]; a.equal(from, w.B.now() + 20000); a.deepEqual(w.post({ do: 'poll', t }).holds, [[from, 0]]);   // the page knows before it happens
+  let last = 101; for (let k = 0; k < 40; k++) { w.tick(1000); const c = n(); a(c >= last && c <= 103); last = c; } a.equal(last, 103);
+  w.run('pause_game'); a(/already paused/.test(w.said.at(-1))); a.equal(plan().holds.length, 1); w.run('check_setup'); a(/The game is paused/.test(w.said.at(-1)));
+  w.tick(40 * 60000); let r = w.post({ do: 'poll', t }); a.deepEqual([r.calls.length, r.phase], [103, 'live']);
+  w.run('carry_on'); const back = plan().holds[0][1]; a.equal(back, w.B.now() + 30000); w.go(back - 100); a.equal(n(), 103); a.equal(w.post({ do: 'open', t: T[1] }).calls.length, 103);
+  w.go(back + (103 * EVERY - (from - at)) + 100); a.equal(n(), 104);   // the turn it stopped in gets the rest of its time
+  w.run('carry_on'); a(/isn't paused/.test(w.said.at(-1)));
+  const end = at + TURNS * EVERY + back - from; w.go(end - 100); r = w.post({ do: 'poll', t }); a.deepEqual([r.calls.length, r.phase], [TURNS, 'live']); w.go(end + 100); a.equal(w.post({ do: 'poll', t }).phase, 'over'); w.run('pause_game'); a(/already over/.test(w.said.at(-1)));
+  w.set('GAME_START', mnl(w.B.now() + 7200000)); a.equal(w.post({ do: 'poll', t }).phase, 'soon'); a.equal(plan().holds, undefined);
+});
+
+ok('during a pause: a finished shape can still be called in, however long it takes, and the last seconds of mercy wait too', () => {
+  const { w, at, T, all, plan } = running(12, all => [CELLS.KEY.map(i => all[0][0][i]), 'W', 'C0']); w.go(at + 2 * EVERY + 2000); a.equal(w.post({ do: 'poll', t: T[0] }).calls.length, 3);
+  w.run('pause_game'); const g = plan(); g.holds = [[w.B.now() + 1000, 0]]; w.B.props.room.GAME_L = JSON.stringify(g); w.B.cache = {}; w.tick(600000);
+  a.equal(w.post({ do: 'claim', t: T[1], card: 1 }).code, 'false'); a.equal(w.post({ do: 'claim', t: T[0], card: 1 }).won, true);
+});
+
+ok('Google goes down in the middle: the clock stops when the last phone was heard, and starts again 30 seconds after the first one gets through', () => {
+  const { w, at, T, n, plan } = running(); w.go(at + 50 * EVERY + 500); a.equal(n(), 51); const gone = w.B.now(); w.dark(gone + 5 * 60000);
+  const r = w.post({ do: 'poll', t: T[3] }); a.deepEqual([r.calls.length, r.phase], [51, 'live']); a.deepEqual(r.holds, [[gone + 5000, w.B.now() + 30000]]); a.deepEqual(plan().holds, r.holds);
+  T.forEach(t => a.deepEqual(w.post({ do: 'open', t }).holds, r.holds)); a.equal(plan().holds.length, 1);
+  w.go(w.B.now() + 29000); a.equal(n(), 51); w.go(r.holds[0][1] + 2600); a.equal(n(), 52); w.go(r.holds[0][1] + 2600 + EVERY); a.equal(n(), 53);
+  w.dark(w.B.now() + 25000); a.equal(n(), 56); a.equal(plan().holds.length, 1);   // a short silence is only a short silence
+  w.dark(w.B.now() + 90000); a.equal(n(), 56); a.equal(plan().holds.length, 2);
+});
+
+ok('down at 8 o\'clock sharp: the game waits for people to get in; down over the end: they still get the rest of it', () => {
+  let x = running(); x.w.go(x.at - 20000); x.w.post({ do: 'poll', t: x.t }); x.w.dark(x.at + 180000); const r = x.w.post({ do: 'poll', t: x.t }); a.deepEqual([r.phase, r.calls.length, r.holds[0][0]], ['live', 1, x.at]);
+  x = running(); const end = x.at + TURNS * EVERY; x.w.go(end - 60000); x.n(); x.w.dark(end + 240000); a.equal(x.w.post({ do: 'poll', t: x.t }).phase, 'live');
+  x = running(); x.w.go(x.at - 600000); x.n(); x.w.dark(x.at + 2000); a.equal(x.n(), 1); a.equal(x.plan().holds, undefined);   // the usual quiet before the start isn't an outage
+});
+
+ok('the clock never stops for the wrong reasons: a game that ended, one everybody had won, half an hour of nothing, a cache that forgot', () => {
+  let x = running(); const end = x.at + TURNS * EVERY; x.w.go(end + 500); a.equal(x.w.post({ do: 'poll', t: x.t }).phase, 'over'); x.w.dark(end + 600000); a.equal(x.w.post({ do: 'poll', t: x.t }).phase, 'over'); a.equal(x.plan().holds, undefined);
+  x = running(3); x.w.set('WINNER_COUNT', '2'); x.n(); x.w.go(x.at + 30 * EVERY); x.n(); const codes = x.w.B.tab('ROOM', 'Codes'); [1, 2].forEach(i => codes.rows.push(['CODE000' + i, mail(i), new Date(x.w.B.now()), '', '', 'UNUSED'])); x.w.B.cache = {}; a.equal(x.w.post({ do: 'poll', t: x.T[2] }).phase, 'over'); x.w.dark(x.w.B.now() + 120000); a.equal(x.w.post({ do: 'poll', t: x.T[2] }).phase, 'over'); a.equal(x.plan().holds, undefined);
+  x = running(3); x.w.go(x.at + 30 * EVERY); x.w.B.tab('ROOM', 'Codes').rows.push(['CODE0001', mail(1), new Date(x.w.B.now()), '', '', 'UNUSED']); x.w.B.cache = {}; x.w.post({ do: 'poll', t: x.T[0] }); x.w.dark(x.w.B.now() + 120000); a.equal(x.w.post({ do: 'poll', t: x.T[1] }).calls.length, 46); a.equal(x.plan().holds, undefined);   // the only one there had their key, so nobody was cut off
+  x = running(); x.w.go(x.at + 30 * EVERY); x.n(); x.w.dark(x.w.B.now() + 31 * 60000); a(x.n() > 200); a.equal(x.plan().holds, undefined);
+  x = running(); x.w.go(x.at + 30 * EVERY); x.n(); x.w.dark(x.w.B.now() + 120000); x.w.B.cache = {}; a.equal(x.n(), 46); a.equal(x.plan().holds, undefined);
+  x = running(); x.w.go(x.at + EVERY); x.n(); const real = x.w.B.do.bind(x.w.B); x.w.B.do = (p, op, y) => op === 'cachePut' && Object.keys(y[0]).some(k => /^bL/.test(k)) ? null : real(p, op, y); for (let k = 0; k < 40; k++) { x.w.dark(x.w.B.now() + 61000); x.n(); } a(x.plan().holds.length <= 12);   // the worst a broken cache can do
+});
+
+ok('one room away: everybody hears how many others are, never who, and only the ones who are really there', () => {
+  let rooms; const lack = (cards, turns) => Math.min(...cards.map(c => CELLS.KEY.filter(k => !counts(c, turns, k)).length)), are = (all, turns, n) => all.flatMap((c, i) => lack(c, turns) === n ? [i] : []);
+  const { w, at, T, all } = running(20, all => { do rooms = Array.from({ length: 100 }, (_, i) => i + 1).filter(() => Math.random() < .6); while (are(all, [rooms], 1).length < 4 || are(all, [rooms], 2).length < 2 || are(all, [rooms], 0).length); return [rooms, ...Array(59).fill('W'), 'M']; });
+  const say = i => w.post({ do: 'poll', t: T[i] }), one = are(all, [rooms], 1), two = are(all, [rooms], 2), far = T.findIndex((t, i) => !one.includes(i) && !two.includes(i)), code = i => { w.B.tab('ROOM', 'Codes').rows.push(['CODE00' + (10 + i), mail(i + 1), new Date(w.B.now()), '', '', 'UNUSED']); w.B.cache = Object.fromEntries(Object.entries(w.B.cache).filter(([k]) => !k.startsWith('room/w'))); };
+  a.equal(say(far).close, undefined); w.go(at + 500); T.forEach((t, i) => { const r = say(i); a.equal(r.close, one.filter(j => j !== i).length); a(!T.some(x => JSON.stringify(r).includes(x))); });
+  code(one[0]); a.equal(say(far).close, one.length - 1);   // somebody with a key isn't one room away from it
+  w.go(at + 20 * EVERY); const k = 'room/p' + T[one[1]] + '.0'; w.B.cache[k].v = w.B.cache[k].v.replace(/"at":\d+/, '"at":' + (w.B.now() - 200000)); a.equal(say(far).close, one.length - 2);   // and neither is somebody who closed the page
+  w.go(at + 60 * EVERY + 500); a.equal(say(far).close, two.length); T.forEach((t, i) => { if (two.includes(i)) a.equal(say(i).close, two.length - 1); });   // a clearance pass is worth one room
+  const c = all[two[0]].findIndex(x => lack([x], [rooms]) === 2); a.equal(w.post({ do: 'claim', t: T[two[0]], card: c + 1 }).code, 'false');
+  a.equal(w.post({ do: 'stay', t: T[one[2]], card: all[one[2]].findIndex(x => lack([x], [rooms]) === 1) + 1 }).ok, true); a.equal(say(far).close, two.length);
+});
+
+ok('the portal\'s Home card hears about a pause through the Settings tab, and a rehearsal never touches it', () => {
+  const { w, at } = running(), v = () => String(w.B.tab('ROOM', 'Settings').rows.find(r => r[0] === 'PAUSED')[1]); a.equal(v(), ''); w.go(at + 60000); w.run('pause_game'); a.equal(v(), '180'); w.tick(20000 + 9.5 * 60000); w.run('carry_on'); a.equal(v(), '10');
+  w.set('GAME_START', mnl(w.B.now() + 7200000)); w.post({ do: 'poll', t: w.token(1) }); a.equal(v(), '');
+});
+
 ok('settings: bad values fall back and are reported; dates are Manila time', () => {
   const w = world(3), f = w.app.ctx; a.equal(f.when_('2027-01-15 20:00'), T0 + 3600000); a.equal(f.when_('2027-01-15 8:00 PM'), T0 + 3600000); a.equal(f.when_('2027-02-31 20:00'), 0); a.equal(f.when_('tomorrow'), 0); a.equal(f.when_('2027-01-15'), 0); a.equal(f.when_('2027-01-15 24:10'), 0);
   a.deepEqual(['60', '90m', '2h', '1d', '0', '1.5h', 'x', ''].map(f.duration_), [3600000, 5400000, 7200000, 86400000, 0, 5400000, null, null]);

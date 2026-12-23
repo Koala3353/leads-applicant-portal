@@ -3,6 +3,7 @@
  *   Make tokens   a personal link for everybody accepted. Run it again whenever more people are accepted: it only adds.
  *   Deal cards    the one-time score snapshot, then 1 to 3 cards each. Players who have cards keep them. The one exception is a card
  *                 that can't be played any more (dealt when there were 75 rooms): it gets new numbers, before the game only.
+ *   Pause the game, Carry on with the game   for when something goes wrong on the night: everybody's clock stops, and starts again.
  * With Settings › REHEARSAL on ON, everything here works on the "(rehearsal)" tabs and the players are the core team.
  * The portal Sheet and the Participant Tracker are only ever read.
  */
@@ -13,6 +14,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Room Call')
     .addItem('Make tokens', 'make_tokens').addItem('Deal cards', 'deal_cards').addSeparator()
     .addItem('Send me a test invite', 'send_test_invite').addItem('Send Room Call invites', 'send_invites').addSeparator()
+    .addItem('Pause the game', 'pause_game').addItem('Carry on with the game', 'carry_on').addSeparator()
     .addItem('Check the setup', 'check_setup').addItem('Reset rehearsal', 'reset_rehearsal').addToUi();
 }
 
@@ -150,6 +152,35 @@ function redeal_(mode, cs, old) {
   return { text: plural_(bad.length, 'card') + ' got new numbers, for ' + plural_(Object.keys(who).length, 'player') + '.' };
 }
 
+/* ---------------- on the night ---------------- */
+
+function pause_game() {
+  menu_('Pause the game', mode => {
+    const no = clock_(mode, (g, live, last) => live || (last && !last[1] ? 'It\'s already paused. Use Carry on with the game to start it again.' : null)); if (no) return no;
+    if (!ask_('Pause the game', 'The calling stops in about ' + STOP.notice / 1000 + ' seconds, for everybody at once, and stays stopped until you use Carry on with the game. Nobody loses a room or a circle, and anybody with a finished plan can still call it in. Go ahead?')) return null;
+    return clock_(mode, (g, live, last, now) => {
+      if (live) return live; if (last && !last[1]) return 'Somebody else just paused it.'; const from = Math.max(now + STOP.notice, last ? last[1] : 0);
+      if (played_(g, from) >= g.max * g.every * 1000) return 'The game ends before a pause could start, so nothing was changed.';
+      pauses_(mode, g, (g.holds || []).concat([[from, 0]])); return 'The calling stops in ' + Math.round((from - now) / 1000) + ' seconds. Use Carry on with the game when you\'re ready.';
+    });
+  });
+}
+function carry_on() {
+  menu_('Carry on with the game', mode => clock_(mode, (g, live, last, now) => {
+    if (!last || last[1]) return last && now < last[1] ? 'It starts again by itself in ' + Math.ceil((last[1] - now) / 1000) + ' seconds.' : 'The game isn\'t paused.';
+    pauses_(mode, g, g.holds.slice(0, -1).concat([[last[0], now + STOP.back]])); return 'The calling starts again in ' + STOP.back / 1000 + ' seconds, from the room where it stopped.';
+  }));
+}
+/** The clock as it stands, read with the claims lock held. what(game, why it can't be paused or '', the last pause, now) */
+function clock_(mode, what) {
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(15000)) throw new Error('The game is busy. Try again in a few seconds.');
+  try {
+    forget_('g' + mode); const g = game_(mode), now = Date.now(); if (!g) throw new Error('The game is busy. Try again in a few seconds.');
+    const phase = phase_(g, readWon_(tab_('Codes', mode)), now).phase, holds = g.holds || [];
+    return what(g, phase === 'soon' ? 'The game hasn\'t started, so there\'s nothing to pause. To move it, change ' + (mode === 'R' ? 'REHEARSAL_START' : 'GAME_START') + ' in Settings.' : phase === 'over' ? 'The game is already over.' : '', holds[holds.length - 1], now);
+  } finally { lock.releaseLock(); }
+}
+
 /** Clears the rehearsal tabs and nothing else. */
 function reset_rehearsal() {
   menu_('Reset rehearsal', () => {
@@ -161,7 +192,7 @@ function reset_rehearsal() {
     set_('REHEARSAL_START', ''); set_('REHEARSAL_OPEN_ALL_AT', '');
     PropertiesService.getScriptProperties().deleteProperty('GAME_R');
     SpreadsheetApp.flush();
-    ['r', 'k', 'g', 'w', 's'].forEach(k => forget_(k + 'R'));
+    ['r', 'k', 'g', 'w', 's', 'b', 'n'].forEach(k => forget_(k + 'R'));
     return 'The rehearsal is empty again. Run Make tokens to start another, or set REHEARSAL to OFF.';
   });
 }
@@ -175,7 +206,8 @@ function check_setup() {
     opens('TRACKER_SHEET_ID', () => { ok.push(Object.keys(points_()).length + ' people in the AddReq Tracker'); });
     s.bad.forEach(k => fix.push('Settings › ' + k + ' can\'t be read, so it is being ignored.'));
     const start = live ? s.GAME_START : s.REHEARSAL_START, open = live ? s.OPEN_ALL_AT : s.REHEARSAL_OPEN_ALL_AT;
-    const g = game_(mode), end = g && g.start ? g.start + g.every * g.max * 1000 : 0;
+    const g = game_(mode), stops = (g && g.holds) || [], end = g && g.start ? g.start + g.every * g.max * 1000 + stops.reduce((ms, h) => ms + (h[1] || now) - h[0], 0) : 0;
+    if (stops.some(h => !h[1])) fix.push('The game is paused. Use Carry on with the game to start it again.'); else if (stops.length) ok.push('Paused ' + plural_(stops.length, 'time') + ', ' + plural_(Math.round(stops.reduce((ms, h) => ms + h[1] - h[0], 0) / 60000), 'minute') + ' in all');
     if (!start) fix.push((live ? 'GAME_START' : 'REHEARSAL_START') + ' is empty.'); else ok.push('Game: ' + when_text_(start) + ', ' + g.max + ' turns of ' + g.every + ' seconds, at most ' + Math.round(g.every * g.max / 60) + ' minutes. Shape to circle: ' + g.shape);
     if (start && start < now) fix.push('The start time has passed.');
     if (!open) fix.push((live ? 'OPEN_ALL_AT' : 'REHEARSAL_OPEN_ALL_AT') + ' is empty, so nobody without a code can get in.');

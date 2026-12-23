@@ -14,7 +14,10 @@
  * tabs ("Players" and "Players (rehearsal)"), so nothing done in a rehearsal can reach a real row.
  *
  * Load: 200 phones ask every 4 to 5 seconds and Google runs about 30 requests at a time, so a poll is one read of
- * CacheService and nothing else. Whoever finds a copy going stale refreshes it while everybody else keeps using the old one.
+ * CacheService and next to nothing else. Whoever finds a copy going stale refreshes it while everybody else keeps using the old one.
+ *
+ * When it goes wrong: the clock can stop. By hand (the menu's Pause the game), or by itself when nobody could reach the game
+ * for a while (heard_), so an outage costs people time and never rooms.
  */
 const TABS = {   // fixed headers: the portal's gate and the room board read these by name. New columns go at the END
   Players: ['Token', 'Email', 'ApplicantID', 'AddReqPoints', 'Referrals', 'Rank', 'Cards', 'JoinedAt', 'InviteSentAt'],
@@ -34,6 +37,14 @@ const GRACE = 10000;                                   // ms: a finished shape c
 const FLOOR_KEYS = 3;                                  // codes for circling the whole floor plan instead of the shape: one to keep, two for friends
 const LIMITS = { body: 300, claimsPerMinute: 12, falseLogged: 40 };
 const FRESH = { game: 15000, roster: 300000, won: 45000 };   // ms before a cached copy gets refreshed
+const STOP = {                                         // when the clock stops (ms). Pauses are kept with the plan as [from, to], and to = 0 while it's still paused
+  silence: 30000,                                      // nobody got an answer for this long: something's down
+  reach: 5000,                                         // the last answer may have been followed by a turn somebody heard, so the clock stops this long after it
+  back: 30000,                                         // from the first phone that gets through (or Carry on) to the calling: everybody else has to find their way back too
+  notice: 20000,                                       // from Pause the game to the pause. Longer than FRESH.game, so no phone ever sees a turn taken back
+  longest: 1800000, most: 12                           // quiet for longer than this, or this many pauses: leave the clock alone
+};
+const BEAT = 4000, SEEN = 60000, THERE = 150000;       // how often an answer is noted down (for heard_), how often a player is, and how long they count as being there
 const REHEARSAL = { every: 5, max: 300 };              // a rehearsal calls fast: 25 minutes at most
 
 /** What has to be circled to win, as cell numbers (0 to 24, read across; the middle, 12, is always free). Settings › PATTERN picks one. The page draws the same shapes: docs/room-call/rules.js. */
@@ -61,15 +72,16 @@ function answer_(body, now) {
   const t = d.t;
   if (typeof t !== 'string' || !TOKEN.test(t)) return { ok: false, code: 'token' };
   const mode = t[0] === 'r' ? 'R' : 'L';
-  lookAhead_(['r' + mode, 'g' + mode, 'w' + mode, 's' + mode]);
+  lookAhead_(['r', 'g', 'w', 's', 'b', 'n'].map(k => k + mode).concat('p' + t));
   const who = roster_(mode); if (!who) return { ok: false, code: 'busy' };
   if (!Object.prototype.hasOwnProperty.call(who, t)) return { ok: false, code: 'token' };
   const me = { t: t, mode: mode, email: who[t][0], id: who[t][1], joined: who[t][2], score: who[t][3] };
-  const g = game_(mode), won = won_(mode), signs = signs_(mode);
+  const won = won_(mode), signs = signs_(mode), g = won && heard_(mode, game_(mode), won, who, now);
   if (!g || !won || !signs) return { ok: false, code: 'busy' };
   if (mode === 'R' && !g.rehearsing) return { ok: false, code: 'token' };   // the dry run is over: its links stop working
   me.going = Object.keys(signs).filter(x => signs[x][2] === g.id && who[x] && !won.by[who[x][0]]).length;
   me.sign = signs[t] && signs[t][2] === g.id ? signs[t] : null;
+  me.close = close_(me, g, won, who, signs, now);
   if (d.do === 'poll') return state_(me, g, won, now);
   if (d.do === 'open') {
     const cards = cards_(me); if (!cards) return { ok: false, code: 'busy' };
@@ -81,11 +93,14 @@ function answer_(body, now) {
 }
 
 /** What one player may know: the turns so far (never one that hasn't come), how many keys are left, how many people are
- *  holding out for the whole floor (only the number), their own sign and their own codes. */
+ *  holding out for the whole floor and how many are one room away (only the numbers), when the clock stood still, their own
+ *  sign and their own codes. */
 function state_(me, g, won, now) {
   const at = phase_(g, won, now), mine = won.by[me.email];
   const out = { ok: true, now: Date.now(), game: g.id, phase: at.phase, start: g.start, every: g.every, max: g.max, shape: g.shape,
     calls: g.order.slice(0, at.called), left: Math.max(0, g.winners - won.n), of: g.winners, going: me.going, openAll: g.openAll };
+  if (g.holds && g.holds.length) out.holds = g.holds;
+  if (at.phase === 'live') out.close = me.close;
   if (me.mode === 'R') out.rehearsal = true;
   if (me.sign) out.sign = { card: me.sign[0], turn: me.sign[1] };
   if (mine) { out.code = mine[0]; if (mine.length > 1) out.codes = mine; }
@@ -95,9 +110,76 @@ function state_(me, g, won, now) {
 /** soon → live → over, and how many turns have passed. The last one gets its full time before the game closes. */
 function phase_(g, won, now) {
   if (!g.start || now < g.start) return { phase: 'soon', called: 0 };
-  const full = won.n >= g.winners, end = g.start + g.max * g.every * 1000;
-  const until = full ? Math.min(end, Math.max(g.start, won.last)) : Math.min(now, end);   // the calling stops with the last key
-  return { phase: full || now >= end ? 'over' : 'live', called: Math.min(g.max, Math.floor((until - g.start) / (g.every * 1000)) + 1), end: end };
+  const full = won.n >= g.winners, late = played_(g, now) - g.max * g.every * 1000;
+  return { phase: full || late >= 0 ? 'over' : 'live', called: called_(g, played_(g, full ? won.last : now)), late: late };   // the calling stops with the last key
+}
+/** How much of the game had been played by the moment t, in ms: the time since the start, without the pauses. The page works it out the same way (docs/room-call/rules.js). */
+function played_(g, t) { return (g.holds || []).reduce((ms, h) => ms - Math.max(0, Math.min(t, h[1] || t) - h[0]), t - g.start); }
+function called_(g, ms) { return Math.max(1, Math.min(g.max, Math.floor(ms / (g.every * 1000)) + 1)); }
+
+/* ---------------- when the line goes dead ---------------- */
+
+/**
+ * Every few seconds somebody's answer is noted down. If a game is on and the last note is old, then nobody could reach us:
+ * Google was down, not one player's signal. The clock then stops where it was when the last phone was heard, and starts again
+ * STOP.back after the first one that gets through, so the only thing anybody loses is time. The first one in does this while
+ * the rest wait at the lock. No note at all (the cache forgot) means we don't know, and then the clock is left alone.
+ * Returns the game to go by, or null: ask again.
+ */
+function heard_(mode, g, won, who, now) {
+  if (!g || !g.start) return g;
+  const key = 'b' + mode, quiet = (b, x) => b && b.v === x.id && won.n < x.winners ? Math.max(0, played_(x, now)) - Math.max(0, played_(x, b.at)) : 0;   // only time that was being played counts
+  let b = get_(key);
+  if (quiet(b, g) > STOP.silence) {
+    const lock = LockService.getScriptLock(); if (!lock.tryLock(8000)) return null;
+    try {
+      const other = get_('g' + mode, true); if (other) g = copy_.memo['g' + mode] = other.v;   // somebody may have been first
+      b = get_(key, true);
+      if (quiet(b, g) > STOP.silence) {
+        const holds = g.holds || [], from = Math.max(b.at + STOP.reach, g.start, holds.length ? holds[holds.length - 1][1] : 0);
+        if (holds.length < STOP.most && now - from <= STOP.longest && played_(g, from) < g.max * g.every * 1000 && there_(Object.keys(who).filter(t => !won.by[who[t][0]]), b.at - THERE).length) g = pauses_(mode, g, holds.concat([[from, Date.now() + STOP.back]]));   // …and somebody who was still playing got cut off
+        put_(key, g.id); b = null;
+      }
+    } finally { lock.releaseLock(); }
+    return g;
+  }
+  if (!b || b.v !== g.id || Date.now() - b.at > BEAT) put_(key, g.id);
+  return g;
+}
+/** Which of these players have been here since then. */
+function there_(tokens, since) { lookAhead_(tokens.map(t => 'p' + t)); return tokens.filter(t => { const p = get_('p' + t); return p && p.at > since; }); }
+/** Writes down the pauses: the plan first, then the copy everybody reads. Only while holding the claims lock; the other lock is the one game_ refreshes under. */
+function pauses_(mode, g, holds) {
+  const lock = LockService.getUserLock(); if (!lock.tryLock(8000)) throw new Error('The game is busy. Try again in a few seconds.');
+  try {
+    const P = PropertiesService.getScriptProperties(), plan = JSON.parse(P.getProperty('GAME_' + mode) || 'null'); if (!plan || plan.id !== g.id) throw new Error('The game has changed. Try again.');
+    plan.holds = holds; P.setProperty('GAME_' + mode, JSON.stringify(plan)); g = put_('g' + mode, Object.assign({}, g, { holds: holds }));
+  } finally { lock.releaseLock(); }
+  if (mode === 'L') try { set_('PAUSED', pausedFor_(holds)); } catch (err) { console.error('PAUSED not saved: ' + err); }
+  return g;
+}
+/** Settings › PAUSED, in minutes, for the portal: its Home card works out the end of the game from Settings. Three hours while nobody knows yet. */
+function pausedFor_(holds) { const l = holds[holds.length - 1]; return !l ? '' : String(l[1] ? Math.ceil(holds.reduce((ms, h) => ms + h[1] - h[0], 0) / 60000) : 180); }
+
+/**
+ * How many OTHER players are one room away from the shape, going by what has been called. Only the number ever leaves here.
+ * It's counted once a turn by whoever comes first, and everybody else reads that. People with a key, people under watch and
+ * people who closed the page don't count. Never worth failing a poll for.
+ */
+function close_(me, g, won, who, signs, now) {
+  try {
+    const seen = get_('p' + me.t); if (!seen || Date.now() - seen.at > SEEN) put_('p' + me.t, 1);
+    const at = phase_(g, won, now); if (at.phase !== 'live') return 0;
+    const key = 'n' + me.mode, have = get_(key), fresh = have && have.v.game === g.id ? played_(g, now) % (g.every * 1000) + 1 : 0, still = t => t !== me.t && who[t] && !won.by[who[t][0]] && !(signs[t] && signs[t][2] === g.id);
+    const all = have && Date.now() - have.at < fresh ? null : allCards_(me.mode);   // read before the lock
+    const near = all ? copy_(key, fresh, () => LockService.getUserLock(), () => ({ game: g.id, who: near_(all, g, at.called, who) }), 1) : have.v;
+    return near && near.game === g.id ? near.who.filter(still).length : 0;
+  } catch (err) { console.error('not counted: ' + err); return 0; }
+}
+function near_(all, g, called, who) {
+  const turns = g.order.slice(0, called), short = turns.indexOf('M') < 0 ? 1 : 2, cells = PATTERNS[g.shape];   // a clearance pass is worth one room
+  const lack = c => { const on = holds_(c.split(',').map(Number), turns, 0); return cells.filter(i => !on[i]).length; };
+  return there_(Object.keys(all).filter(t => who[t] && Math.min.apply(null, all[t].map(lack)) === short), Date.now() - THERE);
 }
 
 /* ---------------- claims ---------------- */
@@ -120,8 +202,8 @@ function claim_(me, g, won, d, now) {
   if (won.by[me.email]) return win(won);
   const at = phase_(g, won, now);
   if (at.phase === 'soon') return { ok: false, code: 'soon' };
-  // the last turn ends exactly at `end`; a claim sent in time can take a few seconds to get here
-  if (at.phase === 'over' && (won.n >= g.winners || now > at.end + 4000)) return miss(won);
+  // a claim sent in time in the last turn can take a few seconds to get here
+  if (at.phase === 'over' && (won.n >= g.winners || at.late > 4000)) return miss(won);
   if (stay && me.sign) return state_(me, g, won, now);   // one sign each, and it stays where it is
 
   const cache = CacheService.getScriptCache(), wait = Number(cache.get('x' + me.t) || 0) - now;
@@ -169,10 +251,10 @@ function claim_(me, g, won, d, now) {
   } finally { lock.releaseLock(); }
 }
 
-/** The turn at which all of `cells` counted on this card, looking back GRACE ms from now. 0 = they don't. A clearance pass ('M') stands in for one room, whichever it is. */
+/** The turn at which all of `cells` counted on this card, looking back GRACE ms of play from now. 0 = they don't. A clearance pass ('M') stands in for one room, whichever it is. */
 function held_(g, won, card, cells, sign, now) {
-  const from = Math.max(1, phase_(g, won, now - GRACE).called);
-  for (let n = phase_(g, won, now).called; n >= from; n--) {
+  const at = played_(g, now), from = called_(g, at - GRACE);
+  for (let n = called_(g, at); n >= from; n--) {
     const turns = g.order.slice(0, n), on = holds_(card, turns, sign);
     if (cells.filter(i => !on[i]).length <= (turns.indexOf('M') < 0 ? 0 : 1)) return n;
   }
@@ -272,7 +354,7 @@ function holds_(card, turns, sign) {
 /* ---------------- the game's clock and its secret plan ---------------- */
 
 /**
- * The running game: { id, start, every, max, winners, shape, order, openAll }. The order (night_) is decided once and lives
+ * The running game: { id, start, every, max, winners, shape, order, holds, openAll }. The order (night_) is decided once and lives
  * in Script Properties, so it is never in the Sheet, a log or a reply. What Settings say counts until the first turn; from
  * then on the start, pace, length, shape and number of winners are fixed, whatever anybody types. The one way to begin
  * again is a new GAME_START in the future: that is a new game with a new order (codes already earned still count).
@@ -290,6 +372,7 @@ function game_(mode) {
       g = { order: keep ? g.order : night_(max, s.PATTERN), start: start, every: R ? REHEARSAL.every : s.CALL_INTERVAL, max: max, shape: s.PATTERN, balls: BALLS,
         winners: R ? Math.max(1, Math.min(s.WINNER_COUNT, Math.ceil(players * 2 / 3))) : s.WINNER_COUNT, id: mode + start.toString(36) };
       if (JSON.stringify(g) !== was) P.setProperty(key, JSON.stringify(g));
+      if (again && !R && JSON.parse(was).holds) set_('PAUSED', '');
     }
     return Object.assign({}, g, { openAll: (R ? s.REHEARSAL_OPEN_ALL_AT : s.OPEN_ALL_AT) || 0, rehearsing: s.REHEARSAL });
   });
@@ -320,9 +403,10 @@ function top_(rank, ranks) {
 }
 /** This player's cards: [[25 numbers, 0 = the free one], …], [] before Deal cards. Kept apart from the roster so a poll stays small. */
 function cards_(me) {
-  const all = copy_('k' + me.mode, FRESH.roster, () => LockService.getUserLock(), () => readCards_(me.mode));
+  const all = allCards_(me.mode);
   return all && (Object.prototype.hasOwnProperty.call(all, me.t) ? all[me.t] : []).map(c => c.split(',').map(Number));
 }
+function allCards_(mode) { return copy_('k' + mode, FRESH.roster, () => LockService.getUserLock(), () => readCards_(mode)); }
 function readCards_(mode) {
   const all = {};
   rows_(tab_('Cards', mode)).forEach(r => {
@@ -361,7 +445,8 @@ const SETTINGS = [   // name, default, note. Dates are Manila time
   ['REHEARSAL', 'OFF', 'ON = the menu works on the rehearsal tabs, and the core team sees the rehearsal at ?page=rooms. Real players notice nothing.'],
   ['REHEARSAL_START', '', 'Filled in by Deal cards during a rehearsal (three minutes later). You can type another time.'],
   ['REHEARSAL_OPEN_ALL_AT', '', 'The same, for when signups open to all in the rehearsal.'],
-  ['PATTERN', 'KEY', 'The shape to circle: KEY (10 rooms), CROSS (8) or FRAME (16). It can change until the game starts.']
+  ['PATTERN', 'KEY', 'The shape to circle: KEY (10 rooms), CROSS (8) or FRAME (16). It can change until the game starts.'],
+  ['PAUSED', '', 'Filled in by itself when the game is paused: for how many minutes, so the portal knows when it ends. To pause, use the menu.']
 ];
 /** The Settings tab, checked. Anything unreadable falls back to its default and is listed in `bad` (Check the setup shows it). */
 function settings_() {
@@ -431,15 +516,15 @@ function email_(v) { return String(v || '').trim().toLowerCase(); }
 /**
  * The value behind `key`, rebuilt when it's older than `fresh` ms. One request does the rebuilding; the rest keep the old
  * copy meanwhile, so a refresh never holds up a crowd. With no copy at all (the first request, or Google dropped it)
- * they wait for the one that has the lock. Null = still busy after 8 seconds: the page asks again.
+ * they wait for the one that has the lock (up to `wait` ms). Null = still busy: the page asks again.
  */
-function copy_(key, fresh, lockFor, build) {
+function copy_(key, fresh, lockFor, build, wait) {
   const memo = copy_.memo = copy_.memo || {};   // one request never reads the same thing twice
   if (memo[key]) return memo[key];
   const have = get_(key);
   if (have && Date.now() - have.at < fresh) return (memo[key] = have.v);
   const lock = lockFor();
-  if (lock.tryLock(have ? 1 : 8000)) {
+  if (lock.tryLock(have ? 1 : wait || 8000)) {
     try {
       const again = have ? null : get_(key, true);     // somebody may have built it while this one waited
       return (memo[key] = again ? again.v : put_(key, build()));
@@ -470,9 +555,10 @@ function get_(key, again) {
     return JSON.parse(s);
   } catch (err) { return null; }
 }
-/** A poll needs four copies: fetch them in one trip. */
+/** A poll needs several copies: fetch them in one trip. */
 function lookAhead_(keys) {
-  try { const got = CacheService.getScriptCache().getAll(keys.map(k => k + '.0')); get_.ahead = {}; keys.forEach(k => { get_.ahead[k + '.0'] = got[k + '.0'] || null; }); }
+  if (!keys.length) return;
+  try { const got = CacheService.getScriptCache().getAll(keys.map(k => k + '.0')); get_.ahead = get_.ahead || {}; keys.forEach(k => { get_.ahead[k + '.0'] = got[k + '.0'] || null; }); }
   catch (err) { get_.ahead = null; }
 }
 function forget_(key) { if (copy_.memo) delete copy_.memo[key]; CacheService.getScriptCache().remove(key + '.0'); }

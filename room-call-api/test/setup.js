@@ -22,8 +22,10 @@ function world(n = 30, o = {}) {
   const run = fn => { app.begin(); try { return app.ctx[fn](); } finally { app.end(); } };
   const post = o => { app.begin(); try { return JSON.parse(app.ctx.doPost({ postData: { contents: typeof o === 'string' ? o : JSON.stringify(o) } })); } finally { app.end(); } };
   const set = (k, v) => { const t = B.tab('ROOM', 'Settings'), r = t.rows.find(x => x[0] === k); r[1] = v; B.cache = Object.fromEntries(Object.entries(B.cache).filter(([c]) => !c.startsWith('room/g') && !c.startsWith('portal/rooms:'))); };
+  const keep = () => Object.keys(B.cache).filter(k => /^room\/(b[LR]|p[kr]\w{27})\.0$/.test(k)).forEach(k => { const c = B.cache[k]; c.v = c.v.replace(/"at":\d+/, '"at":' + B.now()); c.until = B.now() + 216e5; });   // everybody who was there kept asking the whole time
   run('setup_sheet');
   const read = name => B.read('ROOM', name), players = (tag = '') => read('Players' + tag);
-  return { B, app, env, said, run, post, set, read, players, token: i => players().find(p => p.ApplicantID === id(i)).Token, go: ms => { B.base = ms; }, tick: ms => { B.base += ms; }, scheduled(at = T0 + 3600000) { set('GAME_START', mnl(at)); set('OPEN_ALL_AT', mnl(at + 86400000)); return at; } };
+  return { B, app, env, said, run, post, set, read, players, token: i => players().find(p => p.ApplicantID === id(i)).Token, go: ms => { B.base = ms; keep(); }, tick: ms => { B.base += ms; keep(); }, dark: ms => { B.base = ms; },   // dark = the same jump, but nobody could reach the game in between
+     scheduled(at = T0 + 3600000) { set('GAME_START', mnl(at)); set('OPEN_ALL_AT', mnl(at + 86400000)); return at; } };
 }
 module.exports = { world, mnl, mail, id, T0, API };
