@@ -136,3 +136,6 @@ To let somebody off who was flagged by mistake, delete their row in `Flags`. It 
 5. Room Call › Reset rehearsal, set `REHEARSAL` to `OFF`, and clear your own rehearsal tab.
 
 Applicants only see changes once Keene publishes. Never publish it yourself.
+
+## The story your page belongs to
+Read "The story" in `CONTEXT.md`. In short: the person walked to a cabin, the night clerk gave them a number, phoned them for Room Call, and is now at the desk with the book open. Your board is the clerk's book of the rooms underneath the cabin. The clerk is the one talking ("I've put you in Room 204"), in short whole sentences, and anything about beds, times or errors stays plain.

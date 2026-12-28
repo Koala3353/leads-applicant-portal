@@ -381,8 +381,8 @@ const BRAND = {
     found: ['There\'s nobody there. We left the light on for you, though.', 'There\'s nobody there. Your bed is already made.', 'There\'s nobody there now, and the door is open.']
   },
   /* ---------- the walk: all of Home for accepted people (#nw in Home.html). They're told they're almost there, they walk past
-     five stops and more and more eyes, and what they reach is a cabin full of monitors that were on them the whole way. It ends
-     at their own reflection, never on a threat.
+     five stops and more and more eyes, and they reach a cabin. Inside, somebody at a desk tells them to take a number and have a seat:
+     that's Room Call (BRAND.roomCall). Behind the desk are the monitors that were on them the whole way, and their file.
      Each time line is [big, the words after it] and follows their name, so read them together: "Mika, you're almost there and
      there are 38 nights left." {n} = nights left on Manila's calendar. ---------- */
   nightWatch: {
@@ -393,8 +393,8 @@ const BRAND = {
     walk: 'Follow the path',
     path: 'Stay on the path',
     // under the heading: how many of the five stops are cleared (0 to 5)
-    lit: ['There are five stops on the way, with a camera over each one. You haven\'t cleared any of them yet.', 'There are five stops on the way, with a camera over each one. You\'ve cleared the first.', 'There are five stops on the way, with a camera over each one. You\'ve cleared two.',
-          'There are five stops on the way, with a camera over each one. You\'ve cleared three.', 'There are five stops on the way, with a camera over each one. You only have one left to clear.', 'You\'ve cleared all five stops. The cameras are still on, but that\'s just habit.'],
+    lit: ['There are five stops between you and your room, with a camera over each one. You haven\'t cleared any of them yet.', 'There are five stops between you and your room, with a camera over each one. You\'ve cleared the first.', 'There are five stops between you and your room, with a camera over each one. You\'ve cleared two.',
+          'There are five stops between you and your room, with a camera over each one. You\'ve cleared three.', 'There are five stops between you and your room, with a camera over each one. You only have one left to clear.', 'You\'ve cleared all five stops. The cameras are still on, but that\'s just habit.'],
     stop: 'Stop {n} of 5', stamp: { on: 'Cleared', wait: 'Received' },
     why: { apply: 'We read all of it. That\'s how you got this far.', payIn: 'We checked your payment and it\'s in.', paySent: 'We have your proof and we\'re checking it now.',
            reqSent: 'We have your PNF and D&U and we\'re checking them now.', reqIn: 'Your PNF and D&U are approved.' },
@@ -402,7 +402,7 @@ const BRAND = {
     more: 'What is this?', less: 'Put it away',
     // once they've walked it: every stop but the next one is a single line, and the path is shorter
     fold: { stop: 'Stop {n}', opens: 'Opens {date}', on: '{date}', later: 'Not open yet' }, long: 'Take the long way again',
-    near: ['You\'re almost there', 'We know, we said that already. There\'s a cabin up ahead that isn\'t on any of our maps, and somebody left the door open.'],
+    near: ['You\'re almost there', 'We know, we said that already. That cabin up ahead isn\'t on any of our maps. It\'s where you check in. The rooms are underneath.'],
     wall: 'We saw you coming',
     // what the big monitor noticed about their walk. Worked out on their own screen and never saved. {place} = one of phone, cabin, stop, trees
     tape: {
@@ -410,14 +410,14 @@ const BRAND = {
       took: 'It took you {time} to get here.', stopped: 'You stopped {place} for {time}, and we\'d love to know what you were looking at.',
       once: 'You turned back once, and then you kept going.', back: 'You turned back {n} times, and you still kept going.', never: 'You didn\'t turn around once.',
       still: 'We have the whole walk on tape.', fast: 'You came through so quickly that the tape is mostly a blur.',
-      phone: 'by the phone', cabin: 'outside the cabin', stop: 'at stop {n}', trees: 'between the trees',
+      cabin: 'outside the cabin', stop: 'at stop {n}', trees: 'between the trees',
       second: 'one second', seconds: '{n} seconds', minute: 'one minute', minutes: '{n} minutes', and: ' and '
     },
     lights: 'There\'s one screen in here for each of the {n} people who got in, and the yellow one is yours.', counts: 'So far {paid} of you have paid, and {reqs} have sent the PNF and D&U.',
     allPaid: 'All of you have paid, and {reqs} of you have sent the PNF and D&U.', allIn: 'All of you have paid and sent the PNF and D&U, so we\'re just waiting for the day.',
     light: 'The yellow screen is yours. It\'s been on since we read your file.',
-    glass: 'Do you see yourself?',
-    end: 'You were never being hunted. You were being asked to look.',
+    // the very last line, under their file
+    bye: { day: 'That\'s your whole file. We\'ll see you on {date}.', today: 'That\'s your whole file. We\'ll see you tonight.', over: 'That\'s your whole file. Thank you for coming.', tba: 'That\'s your whole file. We\'ll see you soon.' },
     cut: 'The power went out for a second. One of you moved.',
     // what the flashlight (their pointer or finger) finds, in the order of HIDDEN in Home.html
     count: '{n} of {of} found.', foundAll: 'That\'s all seven. You know this path better than we do now.',
@@ -427,7 +427,7 @@ const BRAND = {
   /* ---------- the front desk, ?page=rooms (Rooms.html, RoomsApi.gs). {when} = Manila date and time ---------- */
   rooms: {
     file: 'FRONT_DESK.EXE', eyebrow: 'Room signups', title: 'The front desk',
-    lead: 'This is where you pick your room for the Offsite. A few people get in early with a key from Room Call, and the desk opens to everybody after that.',
+    lead: 'You\'re back in the cabin, and the night clerk is still up. This is where you pick your room for the Offsite. A few people get in early with a key from Room Call. The desk opens to everybody after that.',
     codeTitle: 'Got a key?', codeText: 'Type the code from your key tag and hand it over. It only works once, for whoever uses it first.',
     codeLabel: 'The 8 characters on your key tag', hand: 'Hand it over', handing: 'Checking the book',
     waitTitle: 'No key?', waitText: 'You don\'t need one if you can wait. The desk opens to everybody on {when}.', waitTba: 'You don\'t need one if you can wait. The core team hasn\'t set the opening time yet, and it will show up here when they do.',
@@ -453,9 +453,13 @@ const BRAND = {
   // Home's Room Call card: the bingo game that wins a key (renderRoomCall in Home.html). {when} = Manila date and time
   roomCall: {
     sign: 'Please remain seated',   // on the wall above the phone
+    // what whoever runs the desk says, and the roll of numbers
+    clerk: 'The night clerk',
+    says: { soon: 'The rooms are downstairs. I give out the first keys over the phone. Take a number and have a seat.', live: 'That\'s your phone. I\'m on the other end. Pick it up.', over: 'I\'ve hung up for the night. If you won a key, bring it to my desk.', open: 'You don\'t need a number anymore. Come to the desk and pick your room.', mine: 'You\'re already in my book. You can still have a seat.' },
+    pull: 'Take a number', number: 'YOUR NUMBER', numberNote: 'It\'s your subject number. Every phone rings at the same time, so nobody\'s ahead of you.',
     k: 'Room Call', soon: 'Your room phone rings on {when}.', tba: 'Your room phone is going to ring.', live: 'Your room phone is ringing.', over: 'The calls are over.', open: 'Room signups are open.',
-    text: 'It\'s a live game. Circle the rooms that make up a key before the keys run out, and you get into room signups before everybody else. The link is yours alone.',
-    textTba: 'It\'s a live game, and winning it gets you into room signups before everybody else. The time will show up here once it\'s set.',
+    text: 'It\'s a live game of bingo. I read out room numbers over the phone. Circle the ones that make up a key before the keys run out, and you pick your room before everybody else. The link is yours alone.',
+    textTba: 'It\'s a live game of bingo over the phone. If you win a key, you pick your room before everybody else. The time will show up here once it\'s set.',
     textLive: 'Pick up before the keys run out. If you\'re late you can still join.', textOver: 'If you won a key, take it to the front desk. Everybody else gets in on {when}.', textOverTba: 'If you won a key, take it to the front desk. Everybody else gets in a little later.', textOpen: 'You don\'t need a key anymore, so go and pick your room.', textMine: 'It\'s in the book. You can see it at the front desk whenever you like.',
     go: 'Open my line', goLive: 'Pick up', desk: 'Go to the front desk', have: 'I already have a code', sample: 'Preview: this opens a practice round, never their real link.',
     // the first screen of Home: what's next (renderNext). {left} = the countdown, {room} and {bed} come from the room board

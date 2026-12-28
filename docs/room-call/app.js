@@ -25,7 +25,7 @@ const SAID = ['The lamp in there is still warm.', 'They have that one on tape.',
   'They checked in with no bags.', 'I\'d remember that number if I were you.', 'That page of the register is missing.', 'Somebody in there just stopped walking.', 'They get asked the same question in there every night.', 'The clock in there runs a little fast.', 'The file on that one is thicker than yours.', 'Don\'t look now, but that one\'s awake.', 'The wallpaper in there is newer than the wall.', 'It\'s two doors down from yours.', 'They\'ve stopped pretending in there.', 'Somebody in there is still up.'];
 const AGAIN = ['Yes, that one again.', 'We\'re back at that door.', 'You\'ve heard that one before.', 'They\'re calling down a second time.', 'It keeps coming up tonight.'], PAIR = ['Take both of them down.', 'They\'re talking over each other.', 'Try to keep up.', 'I heard both, so circle both.'], THREE = ['That\'s the one that got reported and both of its neighbours.', 'They\'re checking all three of them.', 'You can hear it through the wall on both sides.'];
 const ROWS = ['top row', 'second row', 'middle row', 'fourth row', 'bottom row'];
-/* What the voice says when something happens, and the word that gets stamped on the picture. The hotel answers to Oversight: they keep the record, and they change it. x = the turn as it came (rules.js) */
+/* What the voice says when something happens, and the word that gets stamped on the picture. The voice is the night clerk, from the cabin on Home. The clerk answers to Oversight: they keep the record, and they change it. x = the turn as it came (rules.js) */
 const plural = () => cards.length > 1, spareSign = () => S && S.sign && plural() ? ' They didn\'t touch the plan you have under watch.' : '', left1 = what => [what + ' your plan is under watch, so they left it alone.', 'Under watch'];
 const HAPPENS = {
   W: () => ['Hold on, Oversight is on this floor with the files. ' + (S.sign ? 'They won\'t touch the plan you have under watch.' : 'If you have the whole ' + shape().name + ', call it in now.'), 'Oversight is here'],
@@ -125,7 +125,7 @@ async function arrive() {
   const ready = Promise.all([type, new Promise(r => { if (bedside.hall.complete) r(); else bedside.hall.addEventListener('load', r), bedside.hall.addEventListener('error', r); })]);
   await Promise.all([wait(calm.matches ? 0 : 1500), Promise.race([ready, wait(5000)])]); await door.arrive(); if (inside || view !== 'gate') return;
   if (await free) { await wait(calm.matches ? 0 : 900); return enter(); }
-  $('door-s').hidden = true; $('door-t').hidden = false; say('This one\'s yours. There\'s a phone ringing in there. Press Open the door.');
+  $('door-s').hidden = true; $('door-t').hidden = false; say('You can wait in here. There\'s a phone ringing in there, and it\'s for you. Press Open the door.');
 }
 async function enter() {
   if (inside || view !== 'gate') return; inside = true; if (!sound.muted) { sound.set(true); chip(); sound.latch(); } hear(); sound.closer(); door.enter(); const [x, y] = door.mid || [.5, .5]; $('door').style.transformOrigin = x * 100 + '% ' + y * 100 + '%'; $('door').classList.add('going');
@@ -448,7 +448,7 @@ function finish(won) {
   if (won) {
     $('end-h').textContent = drill ? 'That\'s how you do it.' : some ? 'You got ' + (got.length === 2 ? 'two' : 'three') + ' keys.' : 'You got a key.';
     $('fobs').replaceChildren(...got.map((c, i) => { const f = el('div', 'fob'), p = el('p'), o = el('output', '', c.slice(0, 4) + '\n' + c.slice(4)); o.setAttribute('aria-label', some ? 'Code ' + (i + 1) + ' of ' + got.length : 'Your code'); p.append(el('span', 'vt', some ? i ? 'For a friend' : 'For you' : 'Eyes on LEADS'), o, ...(some ? [] : [el('span', 'tiny', 'If found, leave it where it is')])); f.append(art('fob-art', '0 0 260 400'), p); return f; }));
-    $('end-p').textContent = drill ? some ? 'In the real game, there\'s a different code on each of these, one for you and two for friends. These don\'t open anything.' : 'In the real game, there\'s a code here that gets you into room signups early. This one doesn\'t open anything.' : open ? 'Room signups are open to everybody now. You can walk straight in.' : some ? 'Keep one and send ' + (got.length === 2 ? 'the other' : 'each of the others') + ' to a friend who\'s coming to the Offsite too. Each code gets one person into room signups before everybody else, and it only works once.' + (got.length < FLOOR_KEYS ? ' It would have been three, but those were the last ones on the rack.' : '') : 'Type this code at the front desk and you\'re into room signups before everybody else. It works once, for whoever uses it first, so keep it to yourself.';
+    $('end-p').textContent = drill ? some ? 'In the real game, there\'s a different code on each of these, one for you and two for friends. These don\'t open anything.' : 'In the real game, there\'s a code here that gets you into room signups early. This one doesn\'t open anything.' : open ? 'Room signups are open to everybody now. You can walk straight in.' : some ? 'Keep one and send ' + (got.length === 2 ? 'the other' : 'each of the others') + ' to a friend who\'s coming to the Offsite too. Each code gets one person into room signups before everybody else, and it only works once.' + (got.length < FLOOR_KEYS ? ' It would have been three, but those were the last ones on the rack.' : '') : 'Bring it back up to my desk. Type this code there and you pick your room before everybody else. It works once, for whoever uses it first, so keep it to yourself.';
     $('end-s').textContent = drill ? '' : 'The front desk asks ' + (some ? 'everybody to sign in, so each of you should use the Ateneo account you applied with. If you close this page, your link will always bring you back to these keys.' : 'you to sign in, so use the Ateneo account you applied with. If you close this page, your link will always bring you back to this key.');
   } else {
     $('end-h').textContent = drill ? 'Nobody called it in.' : S.left ? 'That was the last room.' : 'The keys are all gone.';
@@ -486,7 +486,7 @@ function sleepy() { if (lock) lock.release().catch(() => {}); lock = null; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (view === 'game' && !drill) awake(); if (S || miss) { const p = pace(); if (p != null && !asking) again(Math.random() * 700); } });
 addEventListener('online', () => { if (miss && !asking) again(200 + Math.random() * 1500); });
 
-if (Q.has('practice') && !TOKEN) { $('gate-tag').textContent = 'Practice line'; $('gate-p').textContent = 'Room Call is how a few people get into room signups before everybody else. This line is only for practice, so you can see how it works.'; arrive(); }
+if (Q.has('practice') && !TOKEN) { $('gate-tag').textContent = 'Practice line'; $('gate-p').textContent = 'It\'s the night clerk. Room Call is how a few people get to pick their rooms before everybody else. This line is only for practice, so you can see how it works.'; arrive(); }
 else if (!TOKEN) dead('token');
 else { beat(); arrive(); }
 type.then(() => { door.redo(); hall.redo(); hall2.redo(); });

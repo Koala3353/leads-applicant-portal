@@ -833,8 +833,8 @@
 
   /* ================= the walk: Home for accepted people =================
      They're told they're almost there, and scrolling walks them: the gate (#nwGate), five sheets by the path (#nwPath), a
-     waiting room with the Room Call phone (#nwRoom), a cabin that isn't on any map (#nwNear) and the monitors inside it
-     (#nwIn), and the glass when the big one switches off (#nwLast). The picture is one fixed canvas (NightWorld, Night in the
+     cabin that isn't on any map (#nwNear), the waiting room inside it with the Room Call phone (#nwRoom), the monitors behind the
+     desk and their file (#nwIn), and one last line (#nwEnd). The picture is one fixed canvas (NightWorld, Night in the
      script). Paper, ink, red for what's recording, blue for what's switched on. Yellow is kept for one thing: what's theirs. */
   .nw[hidden]{display:none}
   body.camper{background:#060607}
@@ -999,8 +999,7 @@
   .nw.short .nw-near{min-height:95vh;min-height:95svh}
   .nw.short .nw-in{padding-top:165vh;padding-top:165svh}
   .nw.short .dossier{margin-top:30vh}
-  .nw.short .nw-last{margin-top:50vh}
-  .nw.short .nw-ask{height:100vh;height:100svh}
+  .nw.short .nw-room:not([hidden]) + .nw-in{padding-top:120vh;padding-top:120svh}
 
   /* 3. the waiting room, and the phone in it */
   .nw-room{position:relative;isolation:isolate;display:grid;align-content:center;min-height:118vh;min-height:118svh;padding:17vh max(20px,5vw)}
@@ -1010,6 +1009,22 @@
   .rc-set{order:-1;display:grid;justify-items:center;margin:0 0 46px}
   .rc-sign{margin:0 0 132px!important;padding:13px 20px 10px;background:#000ff0;color:#fff;box-shadow:inset 0 0 0 2px #000ff0,inset 0 0 0 4px #fff,0 4px 0 #060607;font:400 clamp(1.5rem,6.6vw,2rem)/1 var(--display)!important;letter-spacing:.02em;text-transform:uppercase;text-align:center}
   .rcall svg{display:block;width:min(250px,62vw);height:auto;margin:0}
+  /* what they're told at the desk, and their number off the roll */
+  .nw .rc-who{width:max-content;margin:0 0 8px;padding:5px 9px 3px;background:var(--pap);color:#1b1b1b;font:400 1.05rem/1 var(--os);letter-spacing:.04em}
+  .nw .rc-says{max-width:25em;margin:0 0 20px;font-size:1.2rem}
+  .rc-no:focus{outline:0}   /* only the script puts them here, so a screen reader reads the number out */
+  .rc-tk{margin:0 0 26px}.rc-tk[hidden],.rc-no[hidden],.rc-tk button[hidden]{display:none}
+  .rc-tk button{position:relative;display:block;min-height:58px;padding:13px 26px 9px;border:0;background:var(--pap);color:#1b1b1b;font:400 1.4rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;cursor:pointer;box-shadow:0 0 0 1px #060607,4px 5px 0 #060607;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 5px),95% 100%,90% calc(100% - 5px),85% 100%,80% calc(100% - 5px),75% 100%,70% calc(100% - 5px),65% 100%,60% calc(100% - 5px),55% 100%,50% calc(100% - 5px),45% 100%,40% calc(100% - 5px),35% 100%,30% calc(100% - 5px),25% 100%,20% calc(100% - 5px),15% 100%,10% calc(100% - 5px),5% 100%,0 calc(100% - 5px))}
+  @media (hover:hover){.rc-tk button:hover{background:#fff}}
+  .rc-tk button:focus-visible{outline:3px dashed #000ff0;outline-offset:-7px}
+  .nw .rc-no{display:grid;justify-items:center;gap:4px;width:max-content;max-width:100%!important;margin:0;padding:14px 22px 12px;background:var(--pap);color:#1b1b1b;text-align:center;rotate:-1.6deg;box-shadow:0 0 0 1px #060607,5px 6px 0 #060607;transform-origin:50% 0}
+  .rc-no i{font:400 1.1rem/1 var(--os);letter-spacing:.04em}.rc-no b{padding:.06em .3em 0;background:#fffc04;color:#000;font:400 3.4rem/1.05 var(--display);letter-spacing:.03em}
+  .rc-no span{max-width:17em;margin-top:5px;font:400 .98rem/1.4 var(--type);text-wrap:balance}
+  .rc-no.out{animation:rcOut .7s cubic-bezier(.2,.8,.3,1)}
+  @keyframes rcOut{0%{clip-path:inset(0 -9px 100% -9px);translate:0 -14px}38%{clip-path:inset(0 -9px 62% -9px);translate:0 -8px}46%{clip-path:inset(0 -9px 62% -9px);translate:0 -8px}100%{clip-path:inset(0 -9px -9px -9px);translate:0 0}}
+  .calm .rc-no.out{animation:none}
+  @media (prefers-reduced-motion:reduce){.rc-no.out{animation:none}}
   .rcall .rc-k{display:flex;align-items:center;gap:10px;margin:0;font:400 1.2rem/1 var(--os);letter-spacing:.06em;color:#fff}
   .rcall .rc-k::before{content:"";width:11px;height:11px;border-radius:50%;background:#6b1a16}
   .rcall.live .rc-k::before{background:#ff3a2a}
@@ -1027,6 +1042,8 @@
   .nw-near{display:flex;flex-direction:column;justify-content:center;max-width:1240px;min-height:150vh;min-height:150svh;margin:0 auto;padding:0 max(20px,5vw)}
   .nw-near .strip{max-width:34em}
   .nw-in{padding:215vh max(20px,5vw) 0;padding-top:215svh}
+  .nw-near:has(+ .nw-room:not([hidden])){margin-bottom:75vh;margin-bottom:75svh}   /* time to walk in through the door */
+  .nw-room:not([hidden]) + .nw-in{padding-top:150vh;padding-top:150svh}
   .nw-wall{max-width:640px;margin:0 auto;text-align:center}
   .nw-wall h2 span{padding:0 .18em;background:#060607;-webkit-box-decoration-break:clone;box-decoration-break:clone}
   .nw-wall h2{line-height:1.12}
@@ -1046,13 +1063,10 @@
   .dz-tally path{fill:none;stroke:#1b1b1b;stroke-width:2;stroke-linecap:round}
   .dz-note{margin:12px 0 0;font:400 1rem/1.5 var(--type);color:#2c2922}
   .dz-note:empty{display:none}
-  /* 5. the glass */
-  .nw-last{margin-top:85vh;padding:7vh max(20px,5vw) calc(98px + env(safe-area-inset-bottom,0px));text-align:center}
-  .nw-ask{height:150vh;height:150svh}
-  .nw-last h2{position:sticky;top:7vh}
-  .nw-last p{margin:0 auto;max-width:18em!important;font:400 clamp(1.45rem,6.4vw,2.1rem)/1.3 var(--type);color:#fff;text-shadow:var(--halo);text-wrap:balance}
-  .nw-last .nw-end{display:grid;align-content:end;min-height:62vh;min-height:62svh;justify-items:center;gap:8px;width:100%}
-  .nw-last .replay-tape{color:#fff;text-shadow:var(--halo)}
+  /* 5. the last word */
+  .nw-end{display:grid;justify-items:center;gap:14px;padding:30vh max(20px,5vw) calc(112px + env(safe-area-inset-bottom,0px));text-align:center}
+  .nw .nw-end .strip{margin:0;max-width:22em;font-size:clamp(1.3rem,5.4vw,1.75rem);text-wrap:balance}
+  .nw-end .replay-tape{padding:0 12px!important;background:#060607!important;color:#fff}
   body.camper footer{margin-top:0;background:#060607;padding:22px 18px}
 
   /* somebody leans on the other side of the glass when you stop moving */
@@ -1308,7 +1322,7 @@
 
 <? var NW = BRAND.nightWatch; ?>
 <!-- the walk: the whole of Home for accepted people (ACCEPTED / CONFIRMED, results out). Everybody else never sees it.
-     The gate > the path (their five steps) > the waiting room (Room Call) > the cabin > the monitors, their file, the glass.
+     The gate > the path (their five steps) > the cabin > the night clerk's waiting room (Room Call) > the monitors, their file.
      Filled by renderCampFeed, renderSteps, renderDueStrip, renderRoomCall and renderDossier; the step cards (#mods) and the
      core team's note (#statusNote) move in here. The camera picture and every effect is Night, in the script. -->
 <section class="nw" id="nw" aria-labelledby="nwName" hidden>
@@ -1333,11 +1347,20 @@
     <button type="button" class="nw-long" id="nwLong"><?= NW.long ?></button>
   </div>
 
-  <!-- Room Call: accepted people with a game link (renderRoomCall; HomeApi.gs roomCall). It rings while the game is on. -->
+  <!-- the cabin: outside it, then in through the door -->
+  <div class="nw-near" id="nwNear"><h2><?= NW.near[0] ?></h2><p class="strip"><span><?= NW.near[1] ?></span></p></div>
+  <!-- in through its door: the waiting room. Whoever runs the place tells them to take a number (their subject number) and have a seat, and
+       the Room Call phone is on the desk (renderRoomCall; HomeApi.gs roomCall). It rings while the game is on. -->
   <div class="nw-room" id="nwRoom" hidden>
     <canvas aria-hidden="true"></canvas>
     <section class="rcall" id="rcall" aria-labelledby="rcH">
       <div>
+        <p class="rc-who"><?= BRAND.roomCall.clerk ?></p>
+        <p class="strip rc-says"><span id="rcSays"></span></p>
+        <div class="rc-tk" id="rcTk" hidden>
+          <button type="button" id="rcPull"><?= BRAND.roomCall.pull ?></button>
+          <p class="rc-no" id="rcNo" tabindex="-1" hidden><i><?= BRAND.roomCall.number ?></i><b id="rcNoN"></b><span><?= BRAND.roomCall.numberNote ?></span></p>
+        </div>
         <p class="rc-k"><?= BRAND.roomCall.k ?></p>
         <h3 id="rcH"></h3>
         <p class="rc-t" id="rcT"></p>
@@ -1354,8 +1377,7 @@
     </section>
   </div>
 
-  <!-- the cabin: outside it, then in through the door -->
-  <div class="nw-near" id="nwNear"><h2><?= NW.near[0] ?></h2><p class="strip"><span><?= NW.near[1] ?></span></p></div>
+  <!-- behind the desk: the monitors, and their file -->
   <div class="nw-in" id="nwIn">
     <div class="nw-wall"><h2><span><?= NW.wall ?></span></h2><p class="strip"><span id="nwTape"></span></p><p class="strip"><span id="nwLights"></span></p></div>
     <div class="dossier" id="dossier">
@@ -1375,11 +1397,7 @@
       <p class="dz-note" id="dzTallyNote"></p>
     </div>
   </div>
-  <!-- the big screen is off, and it's a mirror -->
-  <div class="nw-last" id="nwLast">
-    <div class="nw-ask"><h2><?= NW.glass ?></h2></div>
-    <div class="nw-end" id="nwEnd"><p><?= NW.end ?></p></div>
-  </div>
+  <div class="nw-end" id="nwEnd"><p class="strip"><span id="nwBye"></span></p></div>
 </section>
 
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
@@ -2126,12 +2144,21 @@
     $('rcGo').href = c.mine || open || over ? desk : c.link;
     $('rcHave').hidden = !!(c.mine || open || over) || !c.start || now < c.start;   // nobody has a code before the game starts
     $('rcS').hidden = !c.sample;
+    $('rcSays').textContent = T.says[c.mine ? 'mine' : open ? 'open' : over ? 'over' : live ? 'live' : 'soon'];
+    takeNumber(ctx, !(c.mine || open || over));
     if (isCamper(ctx)) renderGo(ctx);
     const next = [c.start && c.start - 864e5, c.start, c.ends, c.openAt].filter(t => t && t > now).sort((a, b) => a - b)[0];
     if (next && next - now < 864e5) renderRoomCall.timer = setTimeout(() => {
       if (followDesk(ctx) && isCamper(ctx)) { setModule('room', ctx.progress.room.state, BRAND.lockedWhy.roomOpen, BRAND.hub.open); renderCampFeed(ctx); }   // the desk opened while they were here
       renderRoomCall(ctx);
     }, next - now + 500);
+  }
+
+  /** The roll of numbers on the desk. Theirs is their subject number, so it means nothing for who picks a room first, and the ticket says so. Kept in this browser. */
+  function takeNumber(ctx, on) {
+    const id = String(ctx.applicant.id), KEY = 'leads-number', pull = $('rcPull'), no = $('rcNo'); let had = false; try { had = localStorage.getItem(KEY) === id; } catch (e) { /* they can take it again */ }
+    $('rcTk').hidden = !on; $('rcNoN').textContent = subjectNo(id); pull.hidden = had; no.hidden = !had;
+    pull.onclick = () => { try { localStorage.setItem(KEY, id); } catch (e) { /* storage blocked */ } pull.hidden = true; no.hidden = false; no.classList.add('out'); no.focus({ preventScroll: true }); if (window.Ambience && Ambience.sfx) try { Ambience.sfx('stamp'); } catch (e) { /* no sound */ } };
   }
 
   /** The five step cards as five sheets by the path, and a camera over each one: cleared (stamped, its lamp is lit), the next one (it
@@ -2195,6 +2222,8 @@
     $('dzWhen').textContent = ctx.event.dates || D.tba;
     $('dzWhere').textContent = ctx.event.venue || BRAND.faq.venueFallback || D.tba;
     drawTally(n);
+    const B = BRAND.nightWatch.bye, first = (ctx.deadlines || {}).camp || ctx.campStart;
+    $('nwBye').textContent = n === null ? B.tba : n < 0 ? B.over : n === 0 ? B.today : B.day.replace('{date}', new Date(first).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'Asia/Manila' }));
     $('dzTallyNote').textContent = $('dzTally').childElementCount ? D.tally : '';
   }
 
@@ -2206,10 +2235,10 @@
      feed: black, paper, a little red and blue, and one yellow that is always theirs. Everything stands at a distance in
      metres, so scrolling walks the camera down the path from the gate (z = 0), past five cameras on poles and more eyes
      than there should be, to a cabin that isn't on any map (z = CABIN). Past its door (z = DOOR) it's a room: a wall of
-     monitors, their own walk played back on the big one, and the glass when it switches off (z = END). The people and the eyes
+     monitors with their own walk played back on the big one. The people and the eyes
      are cut out of one small picture (NightArt.html); nobody's face can be made out, ever: it's blurred, and the tape slips. */
   const NightWorld = (function () {
-    const CABIN = 104, DOOR = CABIN - .9, END = DOOR + 30, POSTS = [7.5, 14, 25, 36.5, 48], POLES = [59, 70, 81, 92];
+    const CABIN = 104, DOOR = CABIN - .9, POSTS = [7.5, 14, 25, 36.5, 48], POLES = [59, 70, 81, 92];
     // black to paper in sixteen inks: enough of them for skin and cloth to look like a photograph, few enough to still see the dots
     const INK = (k => Array.from({ length: 16 }, (_, i) => { const a = k[Math.floor(i / 3)], b = k[Math.min(5, Math.floor(i / 3) + 1)], u = i % 3 / 3; return a.map((v, j) => Math.round(v + (b[j] - v) * u)); }))([[6, 6, 7], [27, 27, 27], [58, 58, 56], [104, 103, 98], [164, 161, 151], [230, 226, 214]]);
     // the halftone screen: a 6 by 6 tile with two dots at 45 degrees. Each pixel's place in the queue to turn from ink to paper
@@ -2256,7 +2285,7 @@
     /* ---- the people and the eyes (NightArt.html) ---- */
     const ART = window.NIGHT_ART || { at: {}, src: '' }, people = {}, lids = [], balls = [[], []], specks = []; let iris = null, ready = false;
     // where the face is on each of them: middle and half size, in the picture's own pixels
-    const FACE = { stand: [59, 36, 18, 20], hood: [62, 36, 17, 21], long: [55, 34, 16, 21], sit: [55, 24, 15, 18], bust: [143, 90, 46, 56], walkf: [20, 13, 7, 9] };
+    const FACE = { stand: [59, 36, 18, 20], hood: [62, 36, 17, 21], long: [55, 34, 16, 21], sit: [55, 24, 15, 18], walkf: [20, 13, 7, 9] };
     const copy = (c, w, h) => { const o = sheetOf(w || c.width, h || c.height); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); return o; };
     /** The same picture at half the size, again and again: a small one drawn from a big one in a single step goes jagged. */
     const halves = c => { const l = [c]; while (l[l.length - 1].width > 24) { const p = l[l.length - 1]; l.push(copy(p, p.width / 2, p.height / 2)); } return l; };
@@ -2288,15 +2317,9 @@
       const part = n => { const a = ART.at[n], c = sheetOf(a[2], a[3]); c.getContext('2d').drawImage(pic, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]); return c; };
       const over = (c, how, ink) => { const o = copy(c), g = o.getContext('2d'); g.globalCompositeOperation = how; g.fillStyle = ink; g.fillRect(0, 0, o.width, o.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(c, 0, 0); return o; };
       let h = 9; const r = () => { h = (h * 16807) % 2147483647; return h / 2147483647; };
-      // their light on one side of them is yellow, and it's part of the picture, so it slips with the rest
-      const me = part('bust'), rim = part('rim'), rg = rim.getContext('2d'), d = rg.getImageData(0, 0, rim.width, rim.height); for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = Math.min(255, d.data[i] * 1.5); d.data[i] = d.data[i + 1] = 255; d.data[i + 2] = 0; }
-      rg.putImageData(d, 0, 0); me.getContext('2d').drawImage(rim, 0, 0);
       const slips = [0, 0, .1, .1, .2, .2, .75, 1, .6, .9];
       ['stand', 'hood', 'long', 'sit'].forEach(n => { const c = part(n); people[n] = (n === 'sit' ? [0] : slips).map(a => halves(hide(c, FACE[n], a, r))); });
-      people.bust = slips.map(a => halves(hide(me, FACE.bust, a, r)));
       ['walkb', 'walkf'].forEach(n => { people[n] = [0, 1, 2, 3].map(k => halves(n === 'walkf' ? hide(part(n + k), FACE.walkf, 0, r) : part(n + k))); });
-      const dim = (n, a) => people[n].map(l => halves(over(l[1], 'source-over', grey(0, a))));   // further back in the glass, and a little out of focus
-      people.crowd = [.62, .46, .3].map(a => ['stand', 'long', 'hood'].map(n => dim(n, a)));
       people.found = ['hood', 'long', 'stand'].map(n => { const c = copy(people[n][0][0]), g = c.getContext('2d'); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) g.drawImage(copy(c), 0, 0); return halves(c); });   // under a flashlight
       iris = halves(part('iris'));
       for (let k = 0; k < 3; k++) { const b = part('ball' + k); balls[0].push(halves(b)); balls[1].push(halves(over(b, 'multiply', 'rgb(255,46,46)'))); lids.push([0, 1, 2].map(o => halves(part('lid' + k + o)))); }
@@ -2567,11 +2590,11 @@
         if (o.snow > 0) { g.globalAlpha = o.snow; snow(x, y, w, h, 260); g.globalAlpha = 1; }
         g.restore();
       }
-      /** Past the door: q metres in. The screens come on, you walk up to the big one, it switches off, and you're in the glass. */
+      /** Past the door: q metres in. The screens come on, one by one, with the big one last. */
       function inside(s) {
-        const q = s.z - DOOR, rm = room, cw = rm.tall ? W * .97 / rm.C : Math.min(W * .97 / rm.C, H * .84 / (rm.R * .75)), ch = cw * .75, full = Math.max(W * 1.12 / (cw * 6), H * 1.12 / (ch * 6)), in1 = smooth(0, 7, q), in2 = smooth(16, 22, q);
-        const zoom = (.66 + .34 * in1 + .04 * smooth(7, 16, q)) * Math.pow(full, in2), X0 = W / 2 - s.lean * W * .012 * (1 - in2), Y0 = H * (rm.tall ? .43 : .47) + (H * .5 - H * (rm.tall ? .43 : .47)) * in2, power = 1 - s.dark, bx = (rm.left + 3 - rm.C / 2) * cw, by = (rm.top + 3 - rm.R / 2) * ch;   // (bx, by) = the middle of the big screen, from the middle of the wall
-        const X = i => X0 + ((i - rm.C / 2) * cw - bx * in2) * zoom, Y = j => Y0 + ((j - rm.R / 2) * ch - by * in2) * zoom, w = cw * zoom, h = ch * zoom, gap = Math.max(1, w * .055);
+        const q = s.z - DOOR, rm = room, cw = rm.tall ? W * .97 / rm.C : Math.min(W * .97 / rm.C, H * .84 / (rm.R * .75)), ch = cw * .75, in1 = smooth(0, 7, q);
+        const zoom = (.66 + .34 * in1 + .04 * smooth(7, 16, q)), X0 = W / 2 - s.lean * W * .012, Y0 = H * (rm.tall ? .43 : .47), power = 1 - s.dark;
+        const X = i => X0 + (i - rm.C / 2) * cw * zoom, Y = j => Y0 + (j - rm.R / 2) * ch * zoom, w = cw * zoom, h = ch * zoom, gap = Math.max(1, w * .055);
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = grey(5, 1); g.fillRect(0, 0, W, H); s.big = null;
         if (q < 22.6) {
           g.fillStyle = grey(13, 1); g.fillRect(X(0) - w * .3, Y(0) - h * .3, w * (rm.C + .6), h * (rm.R + .6));
@@ -2586,36 +2609,21 @@
             else { g.fillStyle = grey(0, .3 - .16 * c.on); g.fillRect(x, yy, a, hh); }
           }
           // the big one
-          const x = X(rm.left) + gap * 1.6, y = Y(rm.top) + gap * 1.6, a = w * 6 - gap * 3.2, b = h * 6 - gap * 3.2, on = smooth(2.9, 3.5, q) * power, die = smooth(21, 22.2, q);
+          const x = X(rm.left) + gap * 1.6, y = Y(rm.top) + gap * 1.6, a = w * 6 - gap * 3.2, b = h * 6 - gap * 3.2, on = smooth(2.9, 3.5, q) * power;
           g.fillStyle = grey(92, 1); g.fillRect(x - gap * 1.4, y - gap * 1.4, a + gap * 2.8, b + gap * 2.8); g.fillStyle = grey(6, 1); g.fillRect(x, y, a, b);
           if (on > .02) {
-            const hh = Math.max(1.5, b * on * (1 - die) * (1 - die)); g.save(); g.beginPath(); g.rect(x, y + (b - hh) / 2, a, hh); g.clip(); above(x, y, a, b, s.tape || { z: 40, snow: 1 });
-            const roll = s.still ? .4 : (s.t * .21) % 1.25; g.fillStyle = grey(255, .1); g.fillRect(x, y + b * roll, a, b * .1); if (die > 0) { g.fillStyle = grey(255, die); g.fillRect(x, y, a, b); } g.restore();
+            const hh = Math.max(1.5, b * on); g.save(); g.beginPath(); g.rect(x, y + (b - hh) / 2, a, hh); g.clip(); above(x, y, a, b, s.tape || { z: 40, snow: 1 });
+            const roll = s.still ? .4 : (s.t * .21) % 1.25; g.fillStyle = grey(255, .1); g.fillRect(x, y + b * roll, a, b * .1); g.restore();
           }
-          s.big = [x * px, y * px, a * px, b * px, on * (1 - smooth(16.5, 18, q))];
+          s.big = [x * px, y * px, a * px, b * px, on];
           // somebody was sitting here a minute ago
           const seat = Math.min(W * .34, H * .3) * (.8 + .2 * in1), sx = W * (rm.tall ? .5 : .5) + s.lean * W * .03, sy = H * (1.02 + .5 * smooth(7, 13, q)); if (sy < H * 1.45) { g.fillStyle = '#000'; const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); }; g.globalAlpha = smooth(1.2, 3, q); rr(sx - seat * .42, sy - seat * .92, seat * .84, seat * .7, seat * .14); g.fillRect(sx - seat * .06, sy - seat * .3, seat * .12, seat * .5); rr(sx - seat * .62, sy - seat * .3, seat * .16, seat * .1, seat * .04); rr(sx + seat * .46, sy - seat * .3, seat * .16, seat * .1, seat * .04); g.globalAlpha = 1; }
         }
-        if (q > 21.6) glass(q, s, smooth(21.8, 23.2, q));
         if (s.shade > 0) { g.fillStyle = grey(0, s.shade); g.fillRect(0, 0, W, H); }
-      }
-      /** The screen is off, and it's a mirror. You first, close and at eye level; then everybody else who got in, standing behind you. */
-      function glass(q, s, a) {
-        const you = smooth(22.6, 25.5, q), all = smooth(25.5, 29.4, q), mx = s.lean, breathe = s.still ? 0 : Math.sin(s.t * 1.1), tall = H > W, R = Math.min(W * .2, H * .115), x = W / 2 + mx * W * .035, up = H * (s.up || 0), y = H * (tall ? .43 : .42) - up + breathe * R * .025;   // up: once the question scrolls away they go with it, so the closing line stays under the face
-        g.fillStyle = grey(6, a); g.fillRect(0, 0, W, H); blob(g, W * .5, H * .4, W * .85, H * .6, 74, .5 * you * a);
-        const q2 = seeded('behind');
-        for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {   // the people behind you come out of the dark, the nearest last
-          const u = (i + (row % 2 ? .5 : 0) + (q2() - .5) * .5) / 8.5, tallness = H * (tall ? .47 + row * .05 : .34 + row * .085) * (.93 + q2() * .12), X = W * (u * 1.24 - .12) - mx * W * (.012 + .01 * row), show = smooth(row * .22, .56 + row * .22, all); if (Math.abs(X - x) < R * (1.7 - row * .1) && row > 0 || show < .02) continue;
-          g.globalAlpha = show; put(g, ready && people.crowd[row][(i * 2 + row) % 3][s.still ? i % 6 : slip(s.t * .7, i * 1.9 + row * 3.1)], X, H * (.9 + row * .06) - up * .35, tallness, (i + row) % 2 === 1); g.globalAlpha = 1;
-        }
-        if (you < .02) return;
-        const k = R * 2.4 / 150, h = 470 * k, f = s.still ? 5 : slip(s.t, 0); g.globalAlpha = you;   // 150 = their head in the picture, hair to chin
-        put(g, ready && people.bust[f], x + (145 - FACE.bust[0]) * k + mx * R * .06, y - FACE.bust[1] * k + h, h); g.globalAlpha = 1;
-        const low = smooth(.02, .2, s.up || 0) * .78; if (low > 0) { const top = y + R * 1.3, v = g.createLinearGradient(0, top, 0, top + R * 1.5); v.addColorStop(0, grey(6, 0)); v.addColorStop(1, grey(6, low)); g.fillStyle = v; g.fillRect(0, top, W, H - top); }   // the closing line is read off the dark
       }
       return { size: size, draw: draw, wall: wall, coarser: (w, h) => { if (more < 1.7) { more *= 1.25; size(w, h); } } };
     }
-    return { CABIN: CABIN, DOOR: DOOR, END: END, make: make, still: still, blob: blob, grey: grey, smooth: smooth, pathX: pathX, sky: sky, art: art, put: put, person: person, found: i => ready && people.found[i % 3] };
+    return { CABIN: CABIN, DOOR: DOOR, make: make, still: still, blob: blob, grey: grey, smooth: smooth, pathX: pathX, sky: sky, art: art, put: put, person: person, found: i => ready && people.found[i % 3] };
   })();
 
   /* ---------- the walk: the camera and everything that moves in it (accepted people only) ----------
@@ -2634,7 +2642,7 @@
     const hour = () => ((Date.now() + 288e5) % 864e5) / 36e5;   // Manila, 0 to 24
     // where they stand on the camera: [side of the path, how much of the distance is left]. They move along this list.
     const SPOTS = [[.42, 1], [-.95, .74], [1.15, .86], [-.3, .62]];
-    let world = null, box = [0, 0], st = null, want = null, on = false, raf = 0, last = 0, z = 0, walkedIt = false, stops = [[0, 0]], roomAt = null, goAt = null, askAt = Infinity, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, late = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
+    let world = null, box = [0, 0], st = null, want = null, on = false, raf = 0, last = 0, z = 0, walkedIt = false, stops = [[0, 0]], roomAt = null, goAt = null, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, late = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
     const beam = { x: 0, y: 0, a: 0, to: 0, off: 0 }, found = new Set(); let onIt = null, onFor = 0;
 
     /* what the flashlight finds: z down the path, x beside it, y off the ground, r = size, all in metres. Drawn in grey light. */
@@ -2657,18 +2665,18 @@
       if (rows.length) { add(mid(rows[0]), 10); add(mid(rows[rows.length - 1]), 54); }
       const go = $('nwGo').getBoundingClientRect(); goAt = [go.left, go.right, go.top + scrollY];
       roomAt = room.hidden ? null : [y(room), y(room) + room.offsetHeight];
-      if (roomAt) add(mid(room), 64);
       add(mid($('nwNear')), S.CABIN - 25);
-      const door = y($('nwIn')), file = $('dossier');
-      add(door - vh * .15, S.DOOR); add(door + vh * .9, S.DOOR + 7); add(y(file) + file.offsetHeight - vh * .35, S.DOOR + 16);   // through the door, the screens come on, and past the file
-      add(y($('nwLast')), S.DOOR + 23); add(y($('nwEnd')) - vh * .55, S.END);
-      const ask = $('nwLast').querySelector('.nw-ask'), h2 = ask.querySelector('h2'); askAt = y(ask) + ask.offsetHeight - h2.offsetHeight - (parseFloat(getComputedStyle(h2).top) || 0);   // where the question lets go of the top of the screen
+      // in through the door. The waiting room is right behind it, the monitors are behind that, and past them there's only their file
+      const file = $('dossier'), wall = y($('nwIn'));
+      if (roomAt) { add(roomAt[0] - vh * .8, S.DOOR + .2); add(roomAt[1] - vh, S.DOOR + .3); add(wall - vh * .1, S.DOOR + 3.2); add(wall + vh * .55, S.DOOR + 7); }
+      else { add(wall - vh * .15, S.DOOR); add(wall + vh * .9, S.DOOR + 7); }
+      add(y(file) + file.offsetHeight - vh * .35, S.DOOR + 16);
       stops = out;
     }
     function goal() {
       const y = Math.max(0, scrollY); let i = 0; while (i < stops.length - 1 && stops[i + 1][0] <= y) i++;
       const a = stops[i], b = stops[i + 1], v = !b ? a[1] : calm() ? (y - a[0] < b[0] - y ? a[1] : b[1]) : lerp(a[1], b[1], (y - a[0]) / (b[0] - a[0]));   // calm: a still picture for each part
-      return calm() && Math.abs(v - S.DOOR) < 1 ? S.DOOR + 7 : v;   // and never the dark in the doorway
+      return calm() && v > S.DOOR - 1 && v < S.DOOR + 7 ? roomAt && v < S.DOOR + .5 ? S.CABIN - 9 : S.DOOR + 7 : v;   // the still version: outside the cabin until they've passed the waiting room, then the wall with its screens on   // and never the dark in the doorway
     }
 
     /** Past the last stop: from the next visit on it's the short walk (walkedBefore). Kept in this browser only. */
@@ -2691,7 +2699,7 @@
       });
       const n = Math.round(took), min = Math.floor(n / 60), sec = n % 60, many = (k, one, more) => k === 1 ? one : more.replace('{n}', k);
       if (cuts.length < 12 || took < 5) { $('nwTape').textContent = calm() ? W.still : W.fast; return { cuts: Array.from({ length: 105 }, (_, i) => [i * .14, i, Date.now() - (105 - i) * 400]), len: 14.7, rate: 1 }; }   // they jumped here: the tape is a tidy one
-      const step = Math.round((at - 10) / 11), place = at > 59 && at < 71 && roomAt ? W.phone : at > 72 ? W.cabin : at > 6 && at < 58 && Math.abs(at - 10 - 11 * step) < 4 ? W.stop.replace('{n}', step + 1) : W.trees;
+      const step = Math.round((at - 10) / 11), place = at > 72 ? W.cabin : at > 6 && at < 58 && Math.abs(at - 10 - 11 * step) < 4 ? W.stop.replace('{n}', step + 1) : W.trees;
       const time = [min ? many(min, W.minute, W.minutes) : '', sec || !min ? many(sec, W.second, W.seconds) : ''].filter(Boolean).join(W.and);
       $('nwTape').textContent = W.took.replace('{time}', time) + ' ' + (stop >= 6 ? W.stopped.replace('{time}', stop < 90 ? many(Math.round(stop), W.second, W.seconds) : many(Math.round(stop / 60), W.minute, W.minutes)).replace('{place}', place) : back ? many(back, W.once, W.back) : W.never);
       return { cuts: cuts, len: len, rate: Math.max(len / 17, .75) };
@@ -2713,14 +2721,14 @@
     function paint() {
       const wide = box[0] > box[1], h = hour(), gate = 1 - S.smooth(2, 13, z), still = calm(), day = S.sky(h).day, q = z - S.DOOR;
       const zz = z + lean * Math.max(0, Math.min(4.5, st.far - 3.4)), sp = SPOTS[spot % SPOTS.length], far = Math.max(3.3, st.far * sp[1]);
-      const s = { z: zz, hour: h, t: t, cx: lerp(wide ? .66 : .5, .5, S.smooth(2, 14, z)), dark: dark, still: still, lean: turn, up: Math.max(0, scrollY - askAt) / innerHeight, lamps: st.lamps, hidden: still ? null : HIDDEN, beam: still ? null : { x: beam.x, y: beam.y, a: beam.a },
+      const s = { z: zz, hour: h, t: t, cx: lerp(wide ? .66 : .5, .5, S.smooth(2, 14, z)), dark: dark, still: still, lean: turn, lamps: st.lamps, hidden: still ? null : HIDDEN, beam: still ? null : { x: beam.x, y: beam.y, a: beam.a },
         dim: lerp(.12, .3, day) * S.smooth(6, 14, z) * (1 - S.smooth(66, 74, z)), sky: gate * lerp(.8, .94, day), floor: gate * lerp(.7, .84, day), shade: 0 };   // darker behind the words at the gate, more so by day
       if (q > 0) {
         if (!reel || reel.for !== trail.length) { reel = develop(); reel.for = trail.length; reelAt = t; }   // they went back out and came in again: a longer tape
         if (q < 3) reelAt = t; s.tape = playback();
       }
       const who = st.away || gone ? 0 : 1, atGate = z < 50;
-      s.who = atGate ? { z: far, x: S.pathX(far) + sp[0], on: who * S.smooth(1.7, 3.2, far - zz) } : { z: S.CABIN - 3, x: spot % 2 ? 4.2 : -3.8, on: who * S.smooth(S.CABIN - 44, S.CABIN - 26, z) };
+      s.who = atGate ? { z: far, x: S.pathX(far) + sp[0], on: who * S.smooth(1.7, 3.2, far - zz) } : { z: S.CABIN - 3, x: (spot % 2 ? 4.2 : -3.8) * (box[0] < 700 ? .5 : 1), on: who * S.smooth(S.CABIN - 44, S.CABIN - 26, z) };
       const t0 = performance.now(); world.draw(s); slow = slow * .9 + (performance.now() - t0) * .1;
       late = slow > 17 ? late + 1 : 0;
       if (++frames > 60 && late > 50) { world.coarser(box[0], box[1]); frames = late = 0; world.wall(st.count, seeded(st.id)); }   // a slow phone gets bigger dots, but only if it stays slow: everybody's first seconds are busy
@@ -2767,9 +2775,9 @@
     }
     /** The song gets nearer with every step. Inside there's the hum of the screens, and a click when they come on or go off. */
     function sound() {
-      const A = window.Ambience, q = z - S.DOOR, zone = q < .4 ? 0 : q < 21.4 ? 1 : 2; if (!A || !A.walk) return;
-      A.walk(Math.min(1, z / S.DOOR)); if (A.hum) A.hum(S.smooth(0, 3, q) * (1 - S.smooth(20.8, 21.6, q)));
-      if (zone !== was) { $('cfCap').classList.remove('on'); if (!calm() && A.sfx) A.sfx(zone === 1 ? 'on' : zone > was ? 'off' : 'on'); was = zone; }
+      const A = window.Ambience, q = z - S.DOOR, zone = q < .4 ? 0 : 1; if (!A || !A.walk) return;
+      A.walk(Math.min(1, z / S.DOOR)); if (A.hum) A.hum(S.smooth(.3, 3, q));
+      if (zone !== was) { $('cfCap').classList.remove('on'); if (!calm() && A.sfx) A.sfx(zone ? 'on' : 'off'); was = zone; }
     }
     /** Something changed: carry on moving, or (still version) draw the one picture this part of the page needs. */
     function wake() {
@@ -2791,8 +2799,10 @@
       const f = g.createLinearGradient(0, fl, 0, tb + 20); f.addColorStop(0, S.grey(58, 1)); f.addColorStop(1, S.grey(18, 1)); g.save(); g.beginPath(); g.ellipse(cx, fl, lx * .98, wide ? 120 : 90, 0, 0, Math.PI); g.fillStyle = f; g.fill(); g.restore(); g.fillStyle = S.grey(14, 1); g.fillRect(cx - lx * .9, fl - 5, lx * 1.8, 5);
       const n = wide ? 5 : 5, gap = wide ? .62 : .58; for (let i = 0; i < n; i++) {
         const x = X((i - (n - 1) / 2) * gap), y = fl + 10; g.fillStyle = S.grey(18, 1); g.fillRect(x - .21 * m, y - .93 * m, .42 * m, .36 * m); g.fillStyle = S.grey(66, 1); g.fillRect(x - .19 * m, y - .91 * m, .38 * m, 2); g.fillStyle = S.grey(12, 1); g.fillRect(x - .24 * m, y - .48 * m, .48 * m, .06 * m); [-.21, .18].forEach(a => g.fillRect(x + a * m, y - .45 * m, .03 * m, .45 * m));
-        if (i === (wide ? 0 : 4)) { S.blob(g, x, y + 4, .34 * m, .06 * m, 0, .9); S.person(g, 'sit', x, y + .1 * m, 1.47 * m, !wide); }
+        if (i === 4) { S.blob(g, x, y + 4, .34 * m, .06 * m, 0, .9); S.person(g, 'sit', x, y + .1 * m, 1.47 * m, true); }
       }
+      // whoever runs the place, standing behind the desk
+      const ox = X(wide ? -.86 : -.92), oh = (wide ? 2.15 : 1.98) * m; S.blob(g, ox, fl - oh * .5, .5 * m, oh * .55, 225, .5); S.person(g, 'long', ox, tb + 26, oh, false);
       // up in the corner, of course
       const qx = X(wide ? -1.62 : -1.24), qy = top - (wide ? 24 : 40); g.save(); g.translate(qx, qy); g.rotate(.42); g.fillStyle = '#000'; g.fillRect(-26, -9, 50, 19); g.fillRect(-31, -13, 58, 6); g.fillStyle = S.grey(210, 1); g.beginPath(); g.arc(25, 1, 6, 0, 7); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(26, 1, 3.6, 0, 7); g.fill(); g.restore(); g.fillStyle = '#000'; g.fillRect(qx - 6, qy - 38, 6, 34);
       const tw = wide ? 430 : w * .8; g.fillStyle = S.grey(170, 1); g.fillRect(cx - tw / 2, tb, tw, 4); g.fillStyle = S.grey(4, 1); g.fillRect(cx - tw / 2 + 6, tb + 4, tw - 12, wide ? h : 26); if (!wide) { g.fillStyle = S.grey(5, 1); g.fillRect(0, tb + 30, w, h); }
@@ -2822,7 +2832,7 @@
     function ring() {   // the phone is heard through the trees, and louder the closer they get. It doesn't nag for the whole game.
       setTimeout(ring, 5000);
       if (!on || document.hidden || veiled() || !$('rcall').classList.contains('live') || !(window.HubSound && HubSound.wanted()) || !window.Ambience || !Ambience.playing()) return;
-      if (z < S.DOOR && (rings++ < 9 || rings % 9 === 0)) Ambience.ring(.25 + .75 * S.smooth(20, 60, z) * (1 - S.smooth(66, 86, z) * .6));
+      if (z < S.DOOR + 1 && (rings++ < 9 || rings % 9 === 0)) Ambience.ring(.25 + .75 * S.smooth(20, S.DOOR - 4, z));
     }
 
     function point(x, y, ms) { beam.x = x; beam.y = y; turnTo = clamp(x / innerWidth * 2 - 1, -1, 1); beam.off = performance.now() + ms; if (beam.a < .02) { beam.a = .02; } }

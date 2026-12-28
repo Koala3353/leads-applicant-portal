@@ -28,10 +28,10 @@
   <div id="door" class="door">
     <canvas id="doors" aria-hidden="true"></canvas>
     <div class="door-in">
-      <p id="door-s" class="vt" role="status">Walking you to your room</p>
+      <p id="door-s" class="vt" role="status">Taking you downstairs</p>
       <div id="door-t" hidden>
-        <h2>This one's yours.</h2>
-        <p id="door-p">There's a phone ringing in there. Turn your sound up before you go in.</p>
+        <h2>You can wait in here.</h2>
+        <p id="door-p">It isn't your room yet. There's a phone ringing in there, and it's for you. Turn your sound up before you go in.</p>
         <button id="enter" class="btn" type="button" aria-describedby="door-p">Open the door</button>
       </div>
     </div>
@@ -39,7 +39,7 @@
   <div class="gate-in" id="gate-in">
     <p class="vt"><span class="rec" aria-hidden="true"></span><span id="gate-tag">Incoming call</span></p>
     <h1 id="gate-h" tabindex="-1">Your room phone is ringing.</h1>
-    <p id="gate-p">A few people get into room signups before everybody else, and each of them gets in with a key. Whoever is calling knows how you can get one.</p>
+    <p id="gate-p">It's the night clerk, calling from the desk in the cabin. A few people get to pick their rooms before everybody else. Each of them needs a key, and this call is how you get one.</p>
     <button id="pick" class="btn" type="button">Pick up</button>
     <p class="small" id="gate-s">It's better with the sound on.</p>
   </div>
@@ -85,7 +85,7 @@
       <header><b>While you were out</b><span class="vt">Front desk</span></header>
       <dl>
         <div><dt>For</dt><dd class="file"></dd></div>
-        <div><dt>From</dt><dd>They wouldn't give a name</dd></div>
+        <div><dt>From</dt><dd>The night clerk</dd></div>
         <div class="ticks"><dt class="sr">Marked</dt><dd><span class="tick on">Telephoned</span><span class="tick">Came to see you</span><span class="tick on">Will call again</span></dd></div>
       </dl>
       <div class="msg">
@@ -105,7 +105,7 @@
     </div>
     <p class="dim">You can change your mind and take one key, but only while there are some left. If they run out before you finish the floor, you leave with nothing.</p>
     <h3>Oversight has this floor</h3>
-    <p class="dim">The hotel answers to Oversight. They keep the record of who's been called, and they change it when it suits them. I can't tell you when any of this will happen, but some of it helps you.</p>
+    <p class="dim">I run the desk, but I answer to Oversight. They keep the record of who's been called, and they change it when it suits them. I can't tell you when any of this will happen, but some of it helps you.</p>
     <ul class="happen">
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 5h26v30H7zM12 11h16M12 30h16"/><path d="M11 16h18v8H11z" fill="currentColor"/></svg><p><b>A redaction.</b> They black out a whole row on everybody's plans, and those rooms have to be called again. You'll hear their cart first, so call it in if you can.</p></li>
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 35V5h22v30M9 5l14 5v30L9 35M19 23v2M4 35h32"/></svg><p><b>An oversight.</b> Even they miss things. One of the shaded rooms gets left open, and it's yours without being called.</p></li>
