@@ -64,7 +64,7 @@ const BRAND = {
     kicker: 'Case file 26/27',            // yellow tape label above the headline
     headline: 'Eyes on LEADS',
     tagline: 'Someone is already watching. Apply anyway.',
-    hint: 'It takes about 10 minutes: a form, then a short assessment. You only get one application, and we\'ll know if you try twice.',   // under the main button, before applying
+    hint: 'It takes about 10 minutes: a form, then a short assessment. You only get one application. We\'ll know if you try twice.',   // under the main button, before applying
     redact: [],                            // words in the lede shown as black bars until hovered or tapped (empty = off)
     // the project description (RecSec, Oct 2026): also shown at the top of the Apply form as "What is LEADS?"
     lede: "LEADS is MEA's flagship offsite leadership formation camp. Three days. Two nights. Away from the city. " +
@@ -73,8 +73,8 @@ const BRAND = {
     // once Settings › ResultsReleased is ticked (Home.html swaps these in; nothing changes before)
     released: {
       tagline: 'The files are open.',
-      blurb: 'Results are out. You can read yours once you sign in with your Ateneo account.',                // guests
-      blurbNoFile: 'Results are out, but there\'s no file under this account. If you applied with a different one, switch to that.',   // signed in, no file
+      blurb: 'Results are out. Sign in with your Ateneo account to read yours.',                // guests
+      blurbNoFile: 'Results are out. There\'s no file under this account. If you applied with a different one, switch to that.',   // signed in, no file
       poster: 'Results are in. Check your file.',
       closedBtn: 'Applications are closed',   // in place of the main button for people without a file
       closedNote: 'See you next year.'
@@ -100,11 +100,11 @@ const BRAND = {
   countdown: {
     title: 'Time left to decide',
     closed: 'Applications are closed',
-    closedText: 'You can\'t send an application anymore.',
+    closedText: 'The application window has closed.',
     tba: 'The deadline hasn\'t been announced yet.',
     campLabel: 'Camp: ',                 // + the date. Camp start = Settings › CampStart, else the first date in EventDates
     campStarted: 'Camp is in session',
-    campStartedText: 'You\'re already here. Look up.',
+    campStartedText: 'You\'re on site. Look up.',
     // Home's deadline queue (Home.html): the nearest open step gets the big clock, the next one shows under it
     steps: {
       apply: { title: 'Time left to decide', kicker: '01 · APPLICATION' },
@@ -122,7 +122,7 @@ const BRAND = {
     acceptedPill: 'accepted',           // the camp countdown's pill for ACCEPTED (CONFIRMED keeps "confirmed camper")
     lockedPill: 'opens after payment',  // requirements deadline shown before their proof of payment is in
     waitlistTitle: 'On the waitlist',   // waitlisted, after the reply deadline
-    waitlistText: 'If a slot opens, the core team will email you, and you\'d need to pay by {date}.',
+    waitlistText: 'If a slot opens, the core team will email you. You\'d need to pay by {date}.',
     waitlistTextNoDate: 'If a slot opens, the core team will email you.',
     deadline: 'Deadline: ',
     due: 'Due ',
@@ -130,7 +130,7 @@ const BRAND = {
     passed: 'Passed',
     stepClosed: ': deadline passed',    // a payment/requirements deadline went by (uploads still work, so not "closed")
     allClear: 'All steps cleared',
-    allClearText: 'Your file is complete. All that\'s left is the camp briefing.',
+    allClearText: 'Your file is complete. The camp briefing is next.',
     confirmed: 'confirmed camper',
     reviewTitle: 'File under review',
     reviewText: "You don't have a deadline right now. We'll tell you when it's your move.",
@@ -175,7 +175,7 @@ const BRAND = {
   broadcast: {
     closingTop: 'This is a test of your timing',
     closingToday: 'Applications close today, ',   // + the time
-    ACCEPTED: { top: 'This is not a test', big: 'Access granted', sub: 'Subject {id}, your file is ready. Pay first, and then you can send us your requirements.', btn: 'Open my file' },
+    ACCEPTED: { top: 'This is not a test', big: 'Access granted', sub: 'Subject {id}, your file is ready. Pay first, then send us your requirements.', btn: 'Open my file' },
     CONFIRMED: { top: 'Broadcast', big: "You're in", sub: 'Your place at camp is confirmed. Please remain seated.', btn: 'Continue' }
   },
 
@@ -198,7 +198,7 @@ const BRAND = {
     show: false,   // the FAQ case files on Home (Nov 14 2026: hidden; applications are closed). true = show them again
     eyebrow: 'FAQ',
     title: 'Classified files',
-    note: 'Go ahead and open one. We\'ve already read them all.',
+    note: 'Open a file. We\'ve already read them all.',
     venueFallback: 'Kasile Hills Nature Resort',
     items: [   // RecSec doc, App Portal Comments (Oct 2026)
       { q: 'Who can join LEADS? Do I need prior leadership experience to apply?', a: 'LEADS is open to all MEAns, regardless of batch, course, or experience. No prior leadership experience is needed. As long as you want to grow and develop your leadership, you can apply!' },
@@ -253,16 +253,16 @@ const BRAND = {
     noteLabel: 'Note from the core team',   // above Applicants › MessageToApplicant on the status card
     title: 'What we have on you.',
     guestNote: 'Sign in with your Ateneo account to see your file.',
-    noFileNote: 'We don\'t have a file on you yet, but you can start one above.',
-    noFileReleased: 'There\'s no file under this account, and applications are closed for this year.',   // once results are out
+    noFileNote: 'We don\'t have a file on you yet. You can start one above.',
+    noFileReleased: 'There\'s no file under this account. Applications are closed for this year.',   // once results are out
     checking: 'Checking who you are…',
     signedIn: 'Signed in as ',
     signedOut: 'Not signed in',
     signOutTitle: 'This signs you out of Google in this browser, then brings you back here to sign in with your Ateneo account.',
     applyOpen: 'Open now.',
     adminPreview: 'Core team view. This is still locked for applicants.',   // a card only an Admins-tab account can open (progressFor_ in Utils.gs)
-    applyDone: 'We have your application on file.',
-    closedNote: 'This file is closed, and there\'s nothing else you need to do.',   // REJECTED / WITHDRAWN, once results are out
+    applyDone: 'Your application is on file.',
+    closedNote: 'This file is closed. There\'s nothing left to do here.',   // REJECTED / WITHDRAWN, once results are out
     previewBar: 'Core team preview // {id} // after results // read-only',    // ?viewas=… (home_viewAs)
     previewSample: ' // sample {status} {n} of {of}',                          // ?viewas=ACCEPTED (.2, .3 …): a sample person with that result
     // the core team's VIEW AS panel on Home (bottom left): look at Home as one person, or as a sample of each result
@@ -275,8 +275,8 @@ const BRAND = {
   modules: {
     apply:   { n: '01', title: 'Apply',            fix: 'Fill in a form and take a short assessment. It takes about 10 minutes.' },
     pay:     { n: '02', title: 'Confirm slot',     fix: "Once you're accepted, pay the fee and upload your proof. That's how you confirm your slot for the Offsite." },
-    req:     { n: '03', title: 'Requirements',     fix: "Get your documents ready and hand them in onsite, then tell us here once you've done it." },
-    ga:      { n: '04', title: '1st General Assembly', fix: 'This is your first LEADS gathering, and attendance is required. See if you can count how many of them are watching.' },
+    req:     { n: '03', title: 'Requirements',     fix: 'Get your documents ready and hand them in onsite. Tell us here once you\'ve done it.' },
+    ga:      { n: '04', title: '1st General Assembly', fix: 'This is your first LEADS gathering. Attendance is required. Count how many of them are watching.' },
     room:    { n: '05', title: 'Room booking',     fix: 'Choose where you sleep, and choose your roommates wisely.' },
     sheet:   { n: '00', title: 'Core team',        fix: 'Decide, verify payments and tick PNF / DNU in the Participant Application Tracker: the portal follows it within a minute. Notes to applicants still go in the Sheet (LEADS → Open review panel).' }
   },
@@ -317,26 +317,26 @@ const BRAND = {
                        tag: "After all, all eyes aren't just on you. They're on them, too.",
                        label: 'Upperclassmen (first and last names)', placeholder: 'e.g. Juan Dela Cruz, Maria Santos',
                        summary: 'Last day with', error: 'Name at least one upperclassman (first and last name).' },
-            states: { NONE: 'We don\'t have your proof yet.', SUBMITTED: 'We have your proof, and your requirements are open now. You only need to upload again if you sent the wrong file.',
+            states: { NONE: 'We don\'t have your proof yet.', SUBMITTED: 'We have your proof. Your requirements are open now. You only need to upload again if you sent the wrong file.',
                       VERIFIED: 'Your payment is verified. Your requirements are next.', REJECTED: 'We couldn\'t accept your proof. Check the details and upload a new one.' },
-            sent: 'We have your proof, and it\'s in your file now.',
+            sent: 'We have your proof. It\'s in your file now.',
             // the amount slip on top of "How to pay" (numbers from fee_ in Utils.gs; {later} = pesos, no ₱)
             dueK: 'Amount due',
             track: ['Pay the fee', 'Send your proof', 'Verified'],   // the three tags above the cards
             // after a proof goes in: the receipt drops into the case folder, RECEIVED is stamped, then what happens next
             filed: { title: 'Evidence filed.', stamp: 'Received', exhibit: 'Exhibit 02 // proof of payment', tab: 'Case file',
                      log: 'Proof logged to {id} at {time}',
-                     next: 'Your requirements are open now, and you can start on your PNF and D&U. If anything\'s off with your payment, the core team will text you.',
+                     next: 'Your requirements are open now. You can start on your PNF and D&U. If anything\'s off with your payment, the core team will text you.',
                      button: 'Back to my file' } },
     reqs: { n: '03', file: 'REQUIREMENTS.EXE', title: 'Requirements',
-            lead: 'Fill in every form below. Each one tells you what it needs, and your file will say APPROVED once the core team has checked everything.',
-            empty: 'The forms aren\'t up yet, but this is where they\'ll be.',
+            lead: 'Fill in every form below. Each one tells you what it needs. Your file will say APPROVED once the core team has checked everything.',
+            empty: 'The forms aren\'t up yet. They\'ll be posted here.',
             // Requirements tab rows with Link = onsite: handed in on paper; the applicant ticks the box once dropped off
             onsite: { box: 'I dropped this off onsite', saved: 'Saved. The core team will check the paper copy.', unsaved: 'That didn\'t save. Try again.' },
-            states: { NONE: 'We haven\'t received anything yet.', PARTIAL: 'Some of your forms are in, and we still need the rest.', SUBMITTED: 'Everything\'s in, and the core team is checking it.',
+            states: { NONE: 'We haven\'t received anything yet.', PARTIAL: 'Some of your forms are in. We still need the rest.', SUBMITTED: 'Everything\'s in. The core team is checking it.',
                       RETURNED: 'Something needs fixing. Check your email to see what it is, then send it again.', APPROVED: 'Your requirements are complete and approved.' } },
     ga:   { n: '04', file: 'ASSEMBLY.EXE', title: '1st GA',
-            lead: 'This is your first general assembly with the other campers, and we\'ll be noting who comes.',
+            lead: 'This is your first general assembly with the other campers. We\'ll be noting who comes.',
             button: 'Add to Google Calendar', noLink: 'Calendar link coming soon' },
     room: { n: '05', file: 'ROOMS.EXE', title: 'Room booking',
             lead: 'This is where you\'ll pick your room for camp.',
@@ -355,8 +355,8 @@ const BRAND = {
     closed: 'This isn\'t open yet.',
     pay: 'Opens once you send your proof of payment.',
     req: 'Opens once your requirements are approved.',
-    link: 'The date isn\'t set yet, but it\'ll show up here.',
-    gaOpen: 'The date\'s set, so add it to your calendar.',
+    link: 'The date isn\'t set yet. It\'ll show up here.',
+    gaOpen: 'The date\'s set. Add it to your calendar.',
     roomOpen: 'Open now.',
     // results phase: locked cards say when they open ({date} from Settings)
     ga_tba: 'The date hasn\'t been announced yet.',
@@ -448,7 +448,7 @@ const BRAND = {
     noteligible: 'Room signups are for participants, once results are out. If you\'ve been accepted and you still see this, message the core team.',
     closed: 'The front desk isn\'t set up yet. Come back in a few days.',
     peek: 'Core team: you\'re seeing what somebody without a key sees.', peekRehearsal: 'Rehearsal: this is the practice desk, with practice codes and times. Participants can\'t see it.', peekBoard: 'Look at the board anyway', peekIn: 'Core team: you\'re only looking, so nothing you do here is saved.',
-    iris: { code: ['nervous', 'If you have a key, I\'d use it soon.'], cheat: ['wink', 'I saw that. I\'m not angry, I\'m only taking notes.'], in: ['happy', 'You\'re in. I\'ve already checked under the beds.'], unknown: ['thinking', 'I looked twice, and that key isn\'t in the book.'] }
+    iris: { code: ['nervous', 'If you have a key, I\'d use it soon.'], cheat: ['wink', 'I saw that. I\'ve made a small note in your file.'], in: ['happy', 'You\'re in. I\'ve already checked under the beds.'], unknown: ['thinking', 'I looked twice. That key isn\'t in the book.'] }
   },
   // Home's Room Call card: the bingo game that wins a key (renderRoomCall in Home.html). {when} = Manila date and time
   roomCall: {
@@ -503,12 +503,12 @@ const BRAND = {
 
   statusCopy: {
     'SUBMITTED':    'We got your application. Someone from the core team will read it soon.',
-    'UNDER REVIEW': 'The core team is reading your file. There\'s nothing for you to do yet, and we\'ll tell you when it\'s your move.',
+    'UNDER REVIEW': 'The core team is reading your file. There\'s nothing to do yet. We\'ll tell you when it\'s your move.',
     'WAITLISTED':   "You're on the waitlist. That doesn't guarantee you a slot, but they do open up.",
-    'ACCEPTED':     "You're accepted. We read your whole file, and we'd like to meet whoever wrote it.",   // the steps are on the cards and the countdown; don't repeat them here
+    'ACCEPTED':     'You\'re accepted. We read your whole file. Now we\'d like to meet the person who wrote it.',   // the steps are on the cards and the countdown; don't repeat them here
     'REJECTED':     "We're sorry. After a full assessment of this cycle's applicants, we cannot offer you a slot for LEADS 2627. Capacity is limited, and we could not accommodate everyone. Thank you for trusting us with your reflection.",   // the clock already says File closed / Observation concluded
     'CONFIRMED':    "You're in. See you at camp.",
-    'WITHDRAWN':    'You withdrew, and your file is closed. Message the core team if you have any questions.'
+    'WITHDRAWN':    'You withdrew. Your file is closed. Message the core team if you have questions.'
   },
   // themed pop-up for people stuck on the wrong Google account (Home + Apply). {url} = the portal link pinned to the school account
   signInHelp: {
@@ -572,7 +572,7 @@ const BRAND = {
     send: 'Send report',
     cancel: 'Cancel',
     sending: 'Sending…',
-    sent: "We got your report. It's case {id}, and we'll reply to {email} if we need anything else.",
+    sent: 'We have your report. It\'s case {id}. We\'ll reply to {email} if we need anything else.',
     failed: "That didn't send. Try again, or contact {to} directly.",
     tooMany: "You've sent a few reports already. Give it a few minutes, or contact {to} directly.",
     // pop-up when the page hits an error (once per page load): asks before opening the report form
@@ -587,7 +587,7 @@ const BRAND = {
   ask: {
     button: 'Ask the core team',
     title: 'Ask the core team',
-    lead: 'Type your question and it\'ll go straight to the core team. We\'ll reply to your email.',
+    lead: 'Type your question. It goes straight to the core team, and we\'ll reply to your email.',
     question: 'Your question',
     questionHint: 'The more detail you give us, the faster we can answer.',
     contact: 'Where can we reply?',
@@ -595,10 +595,10 @@ const BRAND = {
     send: 'Send question',
     cancel: 'Cancel',
     sending: 'Sending…',
-    sent: 'The core team has your question, and we\'ll reply to {email}.',
+    sent: 'The core team has your question. We\'ll reply to {email}.',
     doneStamp: 'Received',
     doneTitle: 'Question sent',
-    doneText: 'The core team has it, and we\'ll reply to {email}.',
+    doneText: 'The core team has it. We\'ll reply to {email}.',
     doneRef: 'Ref no. {id}',
     another: 'Ask another',
     close: 'Close',
@@ -620,7 +620,7 @@ const BRAND = {
     placeholder: 'Type 3+ letters, e.g. BEA',
     minLetters: 3,                          // suggestions only after this many letters (Referrals.gs REF_MIN_LETTERS)
     none: 'N/A: nobody referred me',
-    noneChosen: 'No referral, and that\'s fine.',
+    noneChosen: 'No referral. That\'s fine.',
     found: 'Code {code} is on file.',
     notFound: "That code isn't on file. Pick one from the list, or choose N/A.",
     pick: 'Pick the code from the list, or choose N/A.',
@@ -633,14 +633,14 @@ const BRAND = {
     self: "That's your own code. Leave it blank, or use the code of whoever told you to apply.",
     inactive: "That referral code isn't active anymore. Leave it blank, or use someone else's.",
     cardTitle: 'REFERRALS.EXE',
-    cardLead: 'If you know somebody else who should be watched, send them your link, or tell them to type your code in the referral field of the form.',
+    cardLead: 'If you know somebody else who should be watched, send them your link. They can also type your code in the referral field of the form.',
     pointsLabel: 'Referral points',
     perks: [   // the benefits, for both sides of a referral
       'You get 1 point for each person who applies with your code, as soon as they apply. They don\'t need to be accepted.',
-      'You also get 1 point for applying with someone else\'s code, and they get theirs too.',
+      'You also get 1 point for applying with someone else\'s code. They get theirs too.',
       'More points get you an earlier pick at room booking, and other advantages at camp.'
     ],
-    usedTheirs: 'You applied with {code}\'s code, and that\'s 1 point.',
+    usedTheirs: 'You applied with {code}\'s code. That\'s 1 point.',
     namesLabel: 'Used your code',
     noNames: 'Nobody has used your code yet. Send the link to whoever should be watched next.',
     copy: 'Copy my link',
@@ -666,7 +666,7 @@ const BRAND = {
     name: 'I.R.I.S.',
     fullName: 'Inspection, Reconnaissance & Identification System',
     // I.R.I.S. is a pocket CRT television with an eye on its screen (Mascot.html). Voice = the brand book: deadpan, clinical, observant, intimate.
-    // Second person, and it talks like a person: whole sentences with contractions. No clipped readouts ("Preference recorded. Noted.").
+    // The brand book's voice: deadpan, clinical, observant, intimate. Short declarative sentences to "you", each one whole, with contractions. No clipped readouts ("Preference recorded. Noted.").
     // Quiet and specific; every line ends on an invitation, never a threat. No exclamation marks, no emoji.
     // Errors and instructions stay plain: what happened, what to do.
     // Every line is [face, text]. Faces: 'nervous' 'happy' 'excited' 'sad' 'scared' 'wink' 'love' 'thinking'.
@@ -687,12 +687,12 @@ const BRAND = {
       pay: 'thinking', reqs: 'thinking', ga: 'happy', room: 'nervous', rooms: 'nervous'
     },
     hello: {                               // first line on each page
-      home:  ['nervous', 'Camera 01 is on and you\'re being observed. Please carry on as normal.'],
-      apply: ['thinking', 'This is your intake file. Answer honestly, I\'m only here to take notes.'],
-      game:  ['nervous', 'There are three feeds, and something\'s in one of them. Pick a camera when you\'re ready.'],
+      home:  ['nervous', 'Camera 01 is on. You\'re being observed. Please continue as normal.'],
+      apply: ['thinking', 'This is your intake file. Answer honestly. I\'m only taking notes.'],
+      game:  ['nervous', 'There are three feeds. Something is in one of them. Choose a camera when you\'re ready.'],
       pay:   ['thinking', 'Scan the code, pay, and upload your proof. I\'ll keep a copy in your file.'],
-      reqs:  ['thinking', 'These are the forms we need from you. Take your time with them, I\'ll wait.'],
-      ga:    ['happy', 'This is your first assembly. Put it on your calendar, because we\'ll be counting heads.'],
+      reqs:  ['thinking', 'These are the forms we need from you. Take your time. I\'ll wait.'],
+      ga:    ['happy', 'This is your first assembly. Put it on your calendar. We\'ll be counting heads.'],
       room:  ['nervous', 'We\'re still arranging the rooms. You won\'t be alone in yours.'],
       rooms: ['nervous', 'This is the front desk. Every key that crosses it goes in my book.']
     },
@@ -700,41 +700,41 @@ const BRAND = {
     guest: ['thinking', "I can't see who you are. Sign in with your Ateneo account and I can find your file."],
     admin: ['wink', 'Core team detected. The Sheet is in the top bar.'],
     status: {                              // shown on Home once the applicant's status loads; the face stays after
-      'SUBMITTED':    ['happy',    'I have your file, and you\'re on record now. Please remain seated.'],
-      'UNDER REVIEW': ['thinking', "Your file's open on someone's desk. There's nothing to do yet, so breathe."],
-      'WAITLISTED':   ['thinking', 'You\'re on the waitlist. I\'m keeping your file on the desk in case a slot opens.'],
-      'ACCEPTED':     ['excited',  'You\'ve been cleared, and your file is ready.'],
+      'SUBMITTED':    ['happy',    'I have your file. You\'re on record now. Please remain seated.'],
+      'UNDER REVIEW': ['thinking', 'Your file is open on someone\'s desk. There\'s nothing to do yet. Breathe.'],
+      'WAITLISTED':   ['thinking', 'You\'re on the waitlist. I\'m keeping your file open on the desk.'],
+      'ACCEPTED':     ['excited',  'You\'ve been cleared. Your file is ready.'],
       'REJECTED':     ['sad',      'I\'m sorry it wasn\'t a yes this time. Thank you for letting us read your file.'],   // no promise to keep the file (the rejection email)
-      'CONFIRMED':    ['love',     'You\'re confirmed. We\'ve been watching, and we\'ll see you at camp.'],
-      'WITHDRAWN':    ['sad',      'You withdrew, and your file is closed. Message the core team if you have any questions.']
+      'CONFIRMED':    ['love',     'You\'re confirmed. We\'ve been watching. We\'ll see you at camp.'],
+      'WITHDRAWN':    ['sad',      'You withdrew. Your file is closed. Message the core team if you have questions.']
     },
     tips: [                                // a random one each time someone taps I.R.I.S.
       ['nervous',  'When something breaks, my light turns red. Then I go back to watching.'],
-      ['thinking', 'Write the fear essay as if nobody\'s going to read it, even though somebody will.'],
-      ['nervous',  'The countdown is real, but I\'m watching it. You can stop.'],
+      ['thinking', 'Write the fear essay as if nobody will read it. Somebody will.'],
+      ['nervous',  'The countdown is real. I\'m watching it for you. You can stop.'],
       ['thinking', "Use your Ateneo account. I can't find your file with any other one."],
-      ['happy',    'Your essays don\'t have to impress anybody. I\'d just like them to sound like you.'],
+      ['happy',    'Your essays don\'t have to impress anybody. They only have to sound like you.'],
       ['wink',     'Everyone who applies is nervous. I have the footage.'],
       ['thinking', "Who are you when you're not performing? Take your time with that one."]
     ],
-    back: ['nervous', 'You were gone for a while, so I kept your file open. Carry on when you\'re ready.'],   // after leaving the tab
+    back: ['nervous', 'You were gone for a while. I kept your file open. Continue when you\'re ready.'],   // after leaving the tab
     error: ['scared', 'SIGNAL LOST. Something broke on our side. Try reloading the page, and message the core team if it happens again.'],
     // Apply page: I.R.I.S. records what you write and comments (also in red pen in the margin). One line at a time,
     // at most every ~7s, only after you pause or leave a field. Never blocks anything. {v} = what they typed.
     judge: {
-      FullName:       [['thinking', 'So that\'s who you are.'], ['happy', 'Your name\'s on the file, which makes it officially yours.']],
+      FullName:       [['thinking', 'So that\'s who you are.'], ['happy', 'Your name\'s on the file. It\'s officially yours now.']],
       Nickname:       [['wink', '{v}. We\'ll call you that at camp.'], ['thinking', 'I\'ll put {v} on the name tag.']],
-      IDNumber:       [['thinking', 'I have your ID number, and I\'m checking it against the list.']],
+      IDNumber:       [['thinking', 'I have your ID number. I\'m checking it against the list.']],
       IDNumberBad:    ['scared', "That ID doesn't look right. It should be exactly six digits."],
       Course:         [['thinking', '{v}. We\'ve had a few of those through here.']],
-      YearLevel:      { '1': ['excited', 'You\'re a first year and you\'re already applying. I\'m writing that down.'], '4': ['thinking', 'You\'re in fourth year. This would be your last one.'], other: ['thinking', 'Year {v}, got it.'] },
+      YearLevel:      { '1': ['excited', 'You\'re a first year. You got here early.'], '4': ['thinking', 'You\'re in fourth year. This would be your last one.'], other: ['thinking', 'Year {v}. That\'s in your file.'] },
       Mobile:         [['thinking', 'I have your number. We\'ll only use it for camp.']],
       MobileBad:      ['scared', 'That number looks off. It should be 11 digits starting with 09.'],
       Block:          [['thinking', 'Block {v}. I know where that is.']],
-      MBTI:           { I: ['thinking', '{v}. You notice more than you say, and so do I.'],
-                        E: ['happy', '{v}. You\'re good at filling a room, and we have a few at camp.'],
+      MBTI:           { I: ['thinking', '{v}. You notice more than you say. So do I.'],
+                        E: ['happy', '{v}. You\'re good at filling a room. We have a few at camp.'],
                         other: ['thinking', '{v}. Filed under personality.'] },
-      PastOrgs:       [['thinking', 'You didn\'t need any of these to apply, by the way.'], ['happy', 'I\'ve copied that out exactly as you typed it.']],
+      PastOrgs:       [['thinking', 'You didn\'t need experience to apply. I\'ll file it anyway.'], ['happy', 'I\'ve copied that out exactly as you typed it.']],
       OffsiteAvailability: { Yes: ['happy', 'You\'re free on the camp dates. I\'ll let them know.'], No: ['thinking', 'Noted. If you\'re accepted, we\'ll work something out with you.'] },
       DataConsent:    { Y: ['happy', 'Thank you. We\'ll only use your file for LEADS.'], N: ['scared', 'I can\'t open a file without your consent. You need to say yes to apply.'] },
       // essays: said once each, when the answer reaches a decent length
@@ -742,17 +742,17 @@ const BRAND = {
       Environment:     [['thinking', 'We\'ll set the room up with that in mind.'], ['happy', 'Noted. We\'ll make space for that.']],
       TakesLeadership: [['thinking', 'Thank you. The core team will want to read that one.'], ['happy', 'I read that one twice. Carry on.']],
       FearLeadership:  [['sad', 'Thank you for writing that down. Only the core team will read it.'], ['thinking', 'That isn\'t an easy one to answer. Thank you for leaving it in.']],
-      essayShort:     ['thinking', "I need at least 50 characters for this one. Take your time, I'll wait."],
+      essayShort:     ['thinking', 'I need at least 50 characters for this one. Take your time. I\'ll wait.'],
       essayOk:        [['thinking', 'I\'m still listening. Go on.'], ['happy', 'That one\'s going in your file.']],
-      essayLong:      ['thinking', 'You\'re giving us a lot, and we\'ll read all of it.'],
+      essayLong:      ['thinking', 'You\'re giving us a lot. We\'ll read all of it.'],
       cliche:         ['wink', 'Everyone writes "leadership" here. Tell me something only you would say.'],
-      deleted:        ['thinking', 'You deleted that, and it was a good start. Try it again.'],
-      idle:           ['nervous', 'I\'m still here. Take your time, the file stays open.'],
+      deleted:        ['thinking', 'You deleted that. It was a start. Try again.'],
+      idle:           ['nervous', 'I\'m still here. Take your time. Your file stays open.'],
       errors:         ['scared', 'A few of these need another look. I\'ve marked them in red.'],
       // progress check every ~40s. {name} = their nickname/first name (or "you"), {done} = what they've filled in so far
-      slow:           [['thinking', '{name}, {done} so far. There\'s no rush, I\'m still here.'], ['nervous', '{name}, {done}, and the camera\'s still running. Take the time you need.']],
-      halfway:        ['happy', 'You\'re halfway, {name}, and this is starting to look like a file.'],
-      allDone:        ['excited', 'That\'s everything filled in. Read it once more before you go on.'],
+      slow:           [['thinking', '{name}, {done} so far. There\'s no rush. I\'m still here.'], ['nervous', '{name}, {done}, and the camera\'s still running. Take the time you need.']],
+      halfway:        ['happy', 'You\'re halfway, {name}. This is starting to look like a file.'],
+      allDone:        ['excited', 'That\'s every field. Read it once more. Then we observe.'],
       prefilled:      ['thinking', 'I pulled your details from the member list. Check them before you continue.']
     },
     afterError: 'sad',                     // resting face after an error (so I.R.I.S. doesn't stay red forever)

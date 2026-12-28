@@ -567,7 +567,7 @@
   <section class="page-head">
     <p class="eyebrow">FILE 01 // APPLY</p>
     <h1 class="rgb">Apply to LEADS</h1>
-    <p>This is your application. You only get one, and it has to be under your Ateneo account.</p>
+    <p>This is your intake file. You only get one. It has to be under your Ateneo account.</p>
   </section>
 
   <!-- State 1: Loading -->
@@ -660,7 +660,7 @@
       <div class="tape-progress" id="tapeProgressBar" data-label="00 / 15">
         <span id="tapeBarFill" style="--p: 0%"></span>
       </div>
-      <p class="tape-note">[PROCESS] There are two steps. You answer this form first, and then the assessment.</p>
+      <p class="tape-note">[PROCESS] There are two steps. You answer this form first. The assessment comes after it.</p>
     </div>
 
     <div class="error-summary" id="errorSummaryBox" role="alert" hidden>
@@ -685,7 +685,7 @@
     <form id="applyForm" novalidate autocomplete="on">
       <!-- SECTION 1: Primary Subject Identification & Data Consent -->
       <div class="form-section-head">
-        <h2>Section 1 // Who you are</h2>
+        <h2>Section 1 // Subject identification</h2>
       </div>
       <div class="about-leads">
         <p class="about-k">What is LEADS?</p>
@@ -747,7 +747,7 @@
         <!-- Q.06 YearLevel -->
         <div class="field" id="wrap-YearLevel">
           <span class="q-num">Q.06 / 15</span>
-          <label for="f-YearLevel">Year Level <span style="color:var(--muted)">[TIME SERVED]</span></label>
+          <label for="f-YearLevel">Year Level <span style="color:var(--muted)">[YEARS OBSERVED]</span></label>
           <p class="field-hint">The year you're in right now.</p>
           <select id="f-YearLevel" name="YearLevel" required>
             <option value="">-- Select Year Level --</option>
@@ -763,7 +763,7 @@
         <!-- Q.07 Block -->
         <div class="field" id="wrap-Block">
           <span class="q-num">Q.07 / 15</span>
-          <label for="f-Block">Block Section <span style="color:var(--muted)">[WHO YOU SIT WITH]</span></label>
+          <label for="f-Block">Block Section <span style="color:var(--muted)">[COHORT]</span></label>
           <p class="field-hint">You need this if you're a first year or your ID starts with 26. It's optional for everyone else.<br><span class="ex-tag">Example: 21A</span></p>
           <input type="text" id="f-Block" name="Block" placeholder="e.g. 21A" maxlength="30">
           <div class="field-error" id="err-Block" role="alert" aria-live="polite"></div>
@@ -772,7 +772,7 @@
         <!-- Q.08 Mobile -->
         <div class="field" id="wrap-Mobile">
           <span class="q-num">Q.08 / 15</span>
-          <label for="f-Mobile">Mobile Number <span style="color:var(--muted)">[HOW WE REACH YOU]</span></label>
+          <label for="f-Mobile">Mobile Number <span style="color:var(--muted)">[CONTACT]</span></label>
           <p class="field-hint">11 digits, starting with 09.<br><span class="ex-tag">Example: 09171234567</span></p>
           <input type="tel" id="f-Mobile" name="Mobile" inputmode="tel" autocomplete="tel" maxlength="16" required>
           <div class="field-error" id="err-Mobile" role="alert" aria-live="polite"></div>
@@ -831,7 +831,7 @@
         <div class="field" id="wrap-FinAidScholar">
           <span class="q-num">OPTIONAL</span>
           <p class="consent-title">FinAid Scholar <span style="color:var(--muted)">[SCHOLARSHIP STATUS]</span></p>
-          <p class="field-hint">[CONFIDENTIAL] FinAid scholars get &#8369;400 off the participant fee. Only tick this if you're one, because the core team will verify it.</p>
+          <p class="field-hint">[CONFIDENTIAL] FinAid scholars get &#8369;400 off the participant fee. Only tick this if you're one. The core team will verify it.</p>
           <input type="hidden" id="f-FinAidScholar" name="FinAidScholar" value="">
           <label class="consent-box" for="c-FinAidScholar">
             <input type="checkbox" id="c-FinAidScholar" aria-describedby="err-FinAidScholar">
@@ -850,7 +850,7 @@
       <div class="form-grid">
         <!-- SUB-SECTION: LEADS SPECIFIC INFO -->
         <div class="full" style="margin-top: 8px; margin-bottom: 12px;">
-          <p class="mono" style="color: var(--glow); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;">[ ABOUT LEADS ]</p>
+          <p class="mono" style="color: var(--glow); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;">[ SUBJECT STATEMENT ]</p>
         </div>
 
         <!-- Q.12 WhyParticipant -->
@@ -865,7 +865,7 @@
 
         <!-- SUB-SECTION: LEADERSHIP -->
         <div class="full" style="margin-top: 16px; margin-bottom: 12px;">
-          <p class="mono" style="color: var(--glow); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;">[ ABOUT LEADING ]</p>
+          <p class="mono" style="color: var(--glow); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;">[ SELF-REPORT ]</p>
         </div>
 
         <!-- Q.13 TakesLeadership -->
@@ -933,7 +933,7 @@
   <div class="card state" id="state-success">
     <p class="eyebrow">TRANSMISSION CONFIRMED</p>
     <h2>You Are on Record</h2>
-    <p>We have your application, and it's in the LEADS files now.</p>
+    <p>We have your application. Your file is open now.</p>
     <div><span class="id-stamp" id="newApplicantId">APP-0000</span></div>
     <p>Status: <span class="pill ok">SUBMITTED</span></p>
     <p id="successCopyText" style="margin: 14px 0; max-width: 38em; color: var(--text);"></p>
@@ -1422,7 +1422,7 @@
         if (!v) {
           e = 'Required.';
         } else if (v.length < 50) {
-          e = 'This needs at least 50 characters, and you have ' + v.length + '.';
+          e = 'This needs at least 50 characters. You have ' + v.length + '.';
         } else if (v.length > 1000) {
           e = 'Keep it to 1000 characters or fewer.';
         }
@@ -1484,7 +1484,7 @@
       clearTimeout(draftSaveTimer); draftSaveTimer = null;   // no autosave racing this save
       let res = await call('apply_saveDraft', data);
       if (res && res.busy) { await new Promise(r => setTimeout(r, 1500)); res = await call('apply_saveDraft', data); }   // an autosave held their lock: once more
-      if (res && res.applied) { go(BASE, 'Go to the hub', 'You\'ve already applied, and your file is on record.'); return; }
+      if (res && res.applied) { go(BASE, 'Go to the hub', 'You\'ve already applied. Your file is on record.'); return; }
       if (!res || res.ok === false) throw new Error('save failed');    // #7: don't send them on without a saved draft
 
       // Leave the Apps Script frame properly (location.href inside it just shows a blank page)
@@ -1513,7 +1513,7 @@
       $('wrongDomainEmail').textContent = data.email;
       $('switchAccountBtn').href = ACCOUNT.out;
       showState('wrong-domain');
-      kuya('thinking', "Use your Ateneo account. The portal can't see you without it, and neither can I.");
+      kuya('thinking', "Use your Ateneo account. The portal can't see you without it. Neither can I.");
       if (window.SignInHelp) {
         SignInHelp.show(BRAND.signInHelp, BASE, { auto: true });
         const near = $('guestSignInBtn').offsetParent ? $('guestSignInBtn') : $('switchAccountBtn');
@@ -1548,7 +1548,7 @@
         contactEl.hidden = false;
       }
       showState('closed');
-      kuya('sad', "Applications are closed for this year, but you can open a file next year.");
+      kuya('sad', "Applications are closed for this year. Your file can open next year.");
       return;
     }
 
@@ -1734,7 +1734,7 @@
         setTimeout(() => { wakeStage.hidden = true; }, 600);
       }
 
-      kuya('thinking', "I'm back on. You can carry on with your file.");
+      kuya('thinking', "I'm back on. Please continue with your file.");
 
       setTimeout(() => {
         kuyaEl.classList.remove('iris-centered');
@@ -1981,7 +1981,7 @@
     document.querySelectorAll('.prefilled').forEach(el => el.classList.remove('prefilled'));
     $('draftBanner').hidden = true;
     lastSentJson = ''; lastSavedShort = '';
-    setDraftState('We threw out that draft. Anything new you type still saves by itself.', 'idle', 'Draft discarded · autosave on');
+    setDraftState('That draft is gone. Anything new you type still saves by itself.', 'idle', 'Draft discarded · autosave on');
     updateCounters();
     updateProgress();
     clearErrors();

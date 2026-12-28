@@ -140,7 +140,7 @@ function game_uploadEye(file) {
 function game_uploadEye_(file) {
   const email = currentEmail_();
   if (!email || !isAllowedDomain_(email)) throw new Error('Sign in with your Ateneo account first.');
-  if (getApplicantByEmail_(email)) return { ok: false, error: 'You\'ve already applied, and your file is on record.' };
+  if (getApplicantByEmail_(email)) return { ok: false, error: 'You\'ve already applied. Your file is on record.' };
   const draft = apply_getDraft_(email);
   if (!draft || !draft.data) return { ok: false, error: 'Fill in the application form first.' };
 

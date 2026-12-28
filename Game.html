@@ -286,7 +286,7 @@
     <div class="winbar red"><span>WARNING.EXE</span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
     <p class="eyebrow">&#9888; SYSTEM ALERT</p>
     <h2>&#9888; WARNING</h2>
-    <p>Each question has its own timer, and tapping an answer files it right away. For the open question, type your answer and press Submit. You can't pause or restart, so do it all in one sitting.</p>
+    <p>Each question has its own timer, and tapping an answer files it right away. For the open question, type your answer and press Submit. You can't pause or restart. Finish it in one sitting.</p>
     <div class="actions"><button class="btn" type="button" id="btnBegin">BEGIN</button></div>
   </div>
 
@@ -445,7 +445,7 @@
     <h2>You're on record now.</h2>
     <p>Your applicant ID:</p>
     <p class="case-id" id="doneId" style="font-family:var(--mono);font-size:1.8rem;color:var(--glow)"></p>
-    <p>Keep this ID, and check the hub for your status and requirements.</p>
+    <p>Keep this ID. Check the hub for your status and requirements.</p>
     <p class="mono" id="doneRank"></p>
     <p class="mono" id="doneRef" hidden></p>
     <div class="actions"><a class="btn" id="hubLink" target="_top">Back to the hub</a></div>
@@ -596,11 +596,11 @@
   /* Randomize: Kerish 60%, Chums 30%, Aly 10% */
   const MONSTERS = [
     { upTo: 0.60, key: 'kerish', name: 'Sir Kerish', threat: 'COMMON SIGHTING', rare: false,
-      line: 'He\'s been watching you type this whole time, and you only noticed just now.' },
+      line: 'He\'s been watching you type this whole time. You only noticed just now.' },
     { upTo: 0.90, key: 'chums', name: 'Sir Chums', threat: 'MEDIUM THREAT', rare: false,
       line: 'He waved at the corridor camera twice. He knew you were watching.' },
     { upTo: 1.00, key: 'aly', name: 'Sir Aly', threat: 'RARE SIGHTING', rare: true,
-      line: 'Almost nobody runs into him, which means somebody picked you.' }
+      line: 'Almost nobody runs into him. Somebody picked you.' }
   ];
 
   /* Web Audio: the real knock + scream files (GameApi.gs game_getSounds reads them from Drive), else synthesized ones.
@@ -858,7 +858,7 @@
     say('');
     roomTimedOut = false;
     renderQuestion();   // starts the question's own timer
-    kuya('nervous', 'Camera ' + r.n + '. ' + r.secs + ' seconds per question' + (openSecs(r) ? ', ' + openSecs(r) + ' for the open one' : '') + ', and the clock\'s already running.');
+    kuya('nervous', 'Camera ' + r.n + '. ' + r.secs + ' seconds per question' + (openSecs(r) ? ', ' + openSecs(r) + ' for the open one' : '') + '. The clock\'s already running.');
     $('state-room').scrollIntoView({ block: 'start' });
   }
 
@@ -905,7 +905,7 @@
       keepLocal();
     }
     nextQuestion();
-    if (state() === 'room') say('Time ran out on that last question, so it\'s filed as no answer.', 'bad');
+    if (state() === 'room') say('Time ran out on that last question. It\'s filed as no answer.', 'bad');
   }
 
   /** after a question is filed: the next one, or the end of the room */
@@ -1004,7 +1004,7 @@
     if (roomsClearedOrder.length === 1) {
       $('clearedEyebrow').textContent = 'DECISION RECORDED';
       $('clearedTitle').textContent = 'NO PRESENCE FOUND';
-      $('clearedText').textContent = 'You picked this room first, and there\'s nobody in it. Check another camera.';
+      $('clearedText').textContent = 'You picked this room first. There\'s nobody in it. Check another camera.';
     } else if (roomsClearedOrder.length === 2) {
       $('clearedEyebrow').textContent = 'THE OBSERVER IS STILL CONNECTED';
       $('clearedTitle').textContent = 'NO PRESENCE FOUND';
@@ -1016,7 +1016,7 @@
     }
 
     show('cleared');
-    if (hadTimeout) kuya('scared', 'The feed cut out, so the ones you missed are filed as "no answer". Keep going.');
+    if (hadTimeout) kuya('scared', 'The feed cut out. The ones you missed are filed as "no answer". Keep going.');
     $('btnReturnCameras').focus();
   }
 
@@ -1128,7 +1128,7 @@
     await typeInto($('dbStatus'), 'OBSERVED & CATALOGED', 30);
 
     const findingsDiv = $('findings');
-    const p1 = document.createElement('p'); p1.innerHTML = '<b>FINDING 01:</b> You checked all three cameras, and we watched you do it.';
+    const p1 = document.createElement('p'); p1.innerHTML = '<b>FINDING 01:</b> You checked all three cameras. We watched you do it.';
     const p2 = document.createElement('p'); p2.innerHTML = '<b>FINDING 02:</b> We found it again. You\'re both still in the building.';
     findingsDiv.append(p1, p2);
 
@@ -1224,9 +1224,9 @@
       window.__email = data.email || '';
       if (data.alreadyApplied) {
         try { localStorage.removeItem('leads-game:' + String(data.email || '').toLowerCase()); } catch (e) { /* ignore */ }
-        go(BASE, 'Go to the hub', 'You\'ve already applied, and your file is on record.'); return;
+        go(BASE, 'Go to the hub', 'You\'ve already applied. Your file is on record.'); return;
       }
-      if (data.isOpen === false) { go(BASE, 'Go to the hub', 'Applications are closed, and you can\'t send a file anymore.'); return; }
+      if (data.isOpen === false) { go(BASE, 'Go to the hub', 'Applications are closed. You can\'t send a file anymore.'); return; }
       if (!data.signedIn || !data.allowedDomain || !data.hasDraft) {
         go(BASE + '?page=apply', 'Open the application', 'Fill in the application form first, then come back for the assessment.'); return;
       }
@@ -1347,7 +1347,7 @@
         if (window.Loader) Loader.hide();
         if (!r || !r.ok) { $('eyeBtn').disabled = false; return eyeMsg((r && r.error) || 'That didn\'t go through. Try again.', true); }
         hasEye = true; eyePicked = null;
-        kuya('thinking', 'Your eye scan\'s on file, and it\'s definitely you.');
+        kuya('thinking', 'Your eye scan is on file. It\'s definitely you.');
         playDebrief(chosenMonster);
       }).catch(err => { if (window.Loader) Loader.hide(); $('eyeBtn').disabled = false; eyeMsg((err && err.message) || 'That didn\'t go through. Try again.', true); });
     };

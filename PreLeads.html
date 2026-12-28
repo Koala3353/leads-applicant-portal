@@ -426,7 +426,7 @@
   <div class="card state show" id="state-loading">
     <p class="eyebrow">TRANSMISSION DOSSIER</p>
     <h2>Opening THE LEADS UP file…</h2>
-    <p>We're just checking who you are.</p>
+    <p>We're checking who you are.</p>
   </div>
 
   <!-- State 2: Error -->
@@ -488,7 +488,7 @@
   <div class="card state" id="state-success">
     <p class="eyebrow">FILE ARCHIVED</p>
     <h2>You're in for THE LEADS UP</h2>
-    <p>We have your answers, and we've written down that you're coming.</p>
+    <p>We have your answers. We've noted that you're coming.</p>
     <div><span class="confirm-stamp">CONFIRMED</span></div>
     <div class="overview-card" style="margin-top: 14px;">
       <p><strong>Date & Time:</strong> November 5, 2026 · 5:00 PM – 7:30 PM</p>
@@ -524,7 +524,7 @@
       <section class="ov-step" id="ovStep1">
       <!-- SECTION 1: WHAT IS THE LEADS UP & CONSENT -->
       <div class="form-section-head" style="margin-top: 12px;">
-        <h2>Section 1 // What this is</h2>
+        <h2>Section 1 // Briefing</h2>
         <p>Read what THE LEADS UP is about, then give us your consent.</p>
       </div>
 
@@ -552,7 +552,7 @@
       <section class="ov-step" id="ovStep2" hidden>
       <!-- SECTION 2: GENERAL INFORMATION -->
       <div class="form-section-head">
-        <h2>Section 2 // Who you are</h2>
+        <h2>Section 2 // Subject identification</h2>
         <p>Tell us who's coming.</p>
       </div>
 
@@ -612,7 +612,7 @@
       <section class="ov-step" id="ovStep3" hidden>
       <!-- SECTION 3: INQUIRIES & LEADERSHIP INTROSPECTION -->
       <div class="form-section-head">
-        <h2>Section 3 // A few questions</h2>
+        <h2>Section 3 // Self-report</h2>
         <p>Answer honestly. The facilitators use what you say here to plan the activities.</p>
       </div>
 
@@ -1000,7 +1000,7 @@
       }, err => {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Transmit File // Register for THE LEADS UP';
-        displayErrors({ form: err && err.message ? err.message : 'Something broke on our side, and that didn\'t go through.' });
+        displayErrors({ form: err && err.message ? err.message : 'Something broke on our side. That didn\'t go through.' });
       });
   });
 
@@ -1103,7 +1103,7 @@ function terminal(n,done){busy=true;const ov=q('ovTerminal'),bar=q('ovTerminalBa
  // Capture submit before the existing handler; preserve original Apps Script submission API.
  form.addEventListener('submit',e=>{if(stage!==4){e.preventDefault();e.stopImmediatePropagation();return;}for(let n=1;n<=3;n++)if(!validate(n)){e.preventDefault();e.stopImmediatePropagation();page(n);return;}},true);
  const success=q('state-success');new MutationObserver(()=>{if(success.classList.contains('show'))iris('happy','You\'re registered. I\'ve put your file away.');}).observe(success,{attributes:true,attributeFilter:['class']});
- const active=q('state-form');new MutationObserver(()=>{if(active.classList.contains('show')){page(1);iris('neutral','I haven\'t seen you here before. Let\'s get you registered.');}}).observe(active,{attributes:true,attributeFilter:['class']});
+ const active=q('state-form');new MutationObserver(()=>{if(active.classList.contains('show')){page(1);iris('neutral','I haven\'t seen you here before. I\'ll need a few details.');}}).observe(active,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 

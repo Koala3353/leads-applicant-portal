@@ -503,11 +503,11 @@ PageTop always has **Sign out**. "Not signed in" state → **Sign in** button (`
 **Personality.** Deadpan, clinical, observant, intimate. LEADS speaks in the second person, like a study that knows you a little too well, and it **always ends on an invitation, never a threat**.
 
 **Do**
-- Speak to "you" directly, the way a person talks: whole sentences with contractions. **No strings of clipped readouts** ("Preference recorded. Noted.") and no made-up system jargon as filler: Keene reads both as AI (Dec 2026, the whole site was reworded for this). Labels, stamps, buttons and one-second cards stay short.
+- Speak to "you" directly, in short declarative sentences ("I have your file. You're on record now. Please remain seated."). Each one is a whole sentence with contractions: a subject and a verb. **No strings of clipped readouts** ("Preference recorded. Noted.") and no made-up system jargon as filler: Keene reads both as AI (Dec 2026, the whole site was reworded for this). Don't fix a clipped line by joining it with "and" or "so" either; that loses the deadpan. Labels, stamps, buttons and one-second cards stay short.
 - Don't fall into one sentence shape either: "[fact], so [instruction]" and "I've written it down" were both overused.
 - I.R.I.S. picks some replies at random without reading the answer (`judge` in Brand.gs), so a line there can't assume what the person wrote.
 - **Leave as supplied:** RecSec's project description, consent text, questions and FAQ; LeProg's last-day question; the Game's quiz; the REJECTED message; the brand book's own lines.
-- Borrow study and case-file vocabulary: subject, file, finding, protocol, observation, debrief, intake, clearance.
+- Borrow study and case-file vocabulary: subject, file, finding, protocol, observation, debrief, intake, clearance, self-report, cohort. Real study words, not invented ones ("chronology tier").
 - Save the reveal for the last line. Keep it quiet and specific (a time, a number, a detail they just did).
 - Let the scare be visual and timed (jump scares are allowed, §7.1); let the words stay calm.
 
