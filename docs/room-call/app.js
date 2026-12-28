@@ -519,9 +519,9 @@ $('redo').onclick = () => { if (!asking) beat(); };
 let real = null, realFile = '', realCards = [], realScore = null;
 function drillStart() {
   if (!drill) { real = S; realFile = file; realCards = cards; realScore = score; } if (!sound.muted && !sound.on) { sound.set(true); chip(); }
-  run++; drill = true; ask = practice(); S = null; cards = []; game = ''; miss = 0; bell = 0; left = -1; going = 0; done = ''; hall.cut = false; $('game').classList.remove('cut'); cut = gap = null; gone = ''; close = -1; note(''); clearTimeout(timer); asking = false; beat().then(() => note('This is practice. It\'s a lot shorter than the real thing, and nothing here counts.'));
+  run++; drill = true; ask = practice(); slips = 0; holdTo = 0; S = null; cards = []; game = ''; miss = 0; bell = 0; left = -1; going = 0; done = ''; hall.cut = false; $('game').classList.remove('cut'); cut = gap = null; gone = ''; close = -1; note(''); clearTimeout(timer); asking = false; beat().then(() => note('This is practice. It\'s a lot shorter than the real thing, and nothing here counts.'));
 }
-function drillStop() { run++; drill = false; ask = net; S = real; file = realFile; cards = realCards; score = realScore; game = ''; miss = 0; bell = 0; left = -1; going = 0; done = ''; choose(null); hall.cut = false; $('game').classList.remove('cut'); cut = gap = null; close = -1; asking = false; clearTimeout(timer); if (S) { const s = S; S = null; take(s); beat(); } else if (TOKEN) beat(); else dead('token'); }
+function drillStop() { run++; drill = false; ask = net; slips = 0; holdTo = 0; S = real; file = realFile; cards = realCards; score = realScore; game = ''; miss = 0; bell = 0; left = -1; going = 0; done = ''; choose(null); hall.cut = false; $('game').classList.remove('cut'); cut = gap = null; close = -1; asking = false; clearTimeout(timer); if (S) { const s = S; S = null; take(s); beat(); } else if (TOKEN) beat(); else dead('token'); }
 $('try').onclick = $('again').onclick = () => { picked = true; drillStart(); }; $('try2').onclick = () => { picked = true; if (gone === 'lost' || hasRead()) drillStart(); else intro('drill'); }; $('leave').onclick = $('back').onclick = drillStop;
 
 /* ---------- the phone itself ---------- */
