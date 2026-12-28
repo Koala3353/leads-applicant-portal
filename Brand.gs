@@ -448,7 +448,7 @@ const BRAND = {
     noteligible: 'Room signups are for participants, once results are out. If you\'ve been accepted and you still see this, message the core team.',
     closed: 'The front desk isn\'t set up yet. Come back in a few days.',
     peek: 'Core team: you\'re seeing what somebody without a key sees.', peekRehearsal: 'Rehearsal: this is the practice desk, with practice codes and times. Participants can\'t see it.', peekBoard: 'Look at the board anyway', peekIn: 'Core team: you\'re only looking, so nothing you do here is saved.',
-    iris: { code: ['nervous', 'If you have a key, I\'d use it soon.'], cheat: ['wink', 'I saw that. I\'ve made a small note in your file.'], in: ['happy', 'You\'re in. I\'ve already checked under the beds.'], unknown: ['thinking', 'I looked twice. That key isn\'t in the book.'] }
+    iris: { code: ['nervous', 'You\'re back. If you won a key, hand it over and I\'ll get the book. If you didn\'t, have a seat until the desk opens.'], cheat: ['wink', 'I saw that. I\'ve made a small note in your file.'], in: ['happy', 'The book\'s open and the locks are working again. I\'ve already checked under the beds.'], unknown: ['thinking', 'I looked twice. That key isn\'t in the book.'] }
   },
   // Home's Room Call card: the bingo game that wins a key (renderRoomCall in Home.html). {when} = Manila date and time
   roomCall: {

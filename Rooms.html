@@ -21,7 +21,7 @@
 
   /* ---------- the desk: a hotel lobby at night, printed in dots ---------- */
   .desk{--red:#c01212;position:relative;isolation:isolate;overflow:hidden;padding-bottom:0}
-  .lobby{position:relative;margin:-14px calc(3px - var(--px)) 0;padding:18px 16px 26px;background:
+  .lobby{position:relative;margin:-14px calc(3px - var(--px)) 0;padding:18px 16px 0;background:
       radial-gradient(70% 90% at 50% 0,rgba(233,230,220,.2),transparent 70%),#0b0a09}
   .lobby::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.62) 0 .9px,transparent 1.35px) 0 0/4px 4px}
   /* the sign over the desk */
@@ -40,7 +40,20 @@
   .rack li:nth-child(5n+2) b{rotate:5deg}.rack li:nth-child(7n+3) b{rotate:-6deg}
   .rack .gone b{display:none}
   @media (min-width:720px){.rack{grid-template-columns:repeat(12,1fr)}.rack .wide{display:block}}
-  @media (max-width:719px){.rack .wide,.rack .second{display:none}.lobby{padding-bottom:18px}}
+  @media (max-width:719px){.rack .wide,.rack .second{display:none}}
+  /* I.R.I.S., on the counter, with whatever there is to say */
+  .clerk{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,3vw,26px);max-width:760px;margin:20px auto 0}
+  .fd-tv{flex:none;display:block;width:clamp(104px,31vw,220px);height:auto;filter:drop-shadow(0 0 26px rgba(233,230,220,.22))}
+  .talk{flex:0 1 25em;min-width:0;align-self:center;padding-bottom:12px}
+  .talk .who{display:inline-block;margin:0 0 7px;padding:5px 9px 3px;background:var(--paper);color:var(--paper-ink);font:400 1rem/1 var(--os);letter-spacing:0;white-space:nowrap}
+  .talk p{margin:0;color:#f0ede2;font:400 clamp(1rem,4.2vw,1.2rem)/1.45 var(--type);text-wrap:pretty}
+  .fd-iris{transition:transform .35s cubic-bezier(.2,.8,.3,1)}.fd-lid{transform:scaleY(0);transform-origin:50% 58px;animation:fdBlink 6.4s linear infinite}.fd-rec{animation:fdRec 1.4s steps(1) infinite}
+  @keyframes fdBlink{0%,95%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+  @keyframes fdRec{50%{opacity:.15}}
+  html.calm .fd-lid,html.calm .fd-rec{animation:none}
+  @media (prefers-reduced-motion:reduce){.fd-lid,.fd-rec{animation:none}.fd-iris{transition:none}}
+  html.at-desk .kuya,html.at-desk .kuya-recall{opacity:0;visibility:hidden}   /* there's only one I.R.I.S.: on the desk means not in the corner */
+  .inside .clerk{justify-content:flex-start;max-width:none;margin:0 0 20px;border-bottom:3px solid #5b4632}.inside .fd-tv{width:clamp(104px,28vw,150px)}
 
   /* ---------- the counter ---------- */
   .counter{position:relative;margin:0 calc(3px - var(--px));padding:0 var(--px) 30px;background:linear-gradient(#5b4632 0 3px,#32261a 3px 15px,#0a0807 15px 17px,#15110d 17px);color:var(--text)}
@@ -120,6 +133,19 @@
     <path d="M130 62c5 0 8 3 11 8l94 146c5 8 5 16 0 24l-94 138c-3 5-6 8-11 8s-8-3-11-8L25 240c-5-8-5-16 0-24L119 70c3-5 6-8 11-8z" fill="none" stroke="#e9e6dc" stroke-width="2.5"/>
     <circle cx="130" cy="80" r="9" fill="#070707" stroke="#c9c5b6" stroke-width="3"/>
   </g>
+  <!-- I.R.I.S. on the front desk: the same television as in the lobby on Home (#rcTv) -->
+  <clipPath id="fdEye"><path d="M30 108Q82 60 134 108Q82 156 30 108Z"/></clipPath><clipPath id="fdScreen"><rect x="20" y="58" width="124" height="100" rx="17"/></clipPath>
+  <radialGradient id="fdIris"><stop offset="0" stop-color="#1c2021"/><stop offset=".5" stop-color="#8d9c9d"/><stop offset=".82" stop-color="#4b5a5c"/><stop offset="1" stop-color="#070808"/></radialGradient>
+  <radialGradient id="fdGlass"><stop offset="0" stop-color="#39433f"/><stop offset="1" stop-color="#0b0f0d"/></radialGradient><pattern id="fdLines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4v1.6H0z" fill="#000"/></pattern>
+  <g id="fdTv">
+    <path d="M92 44L46 5M100 44l44-36" stroke="#8b887d" stroke-width="3.4"/><circle cx="46" cy="5" r="4.5" fill="#d8d4c6"/><circle cx="144" cy="8" r="4.5" fill="#d8d4c6"/><path d="M78 46q18-17 36 0z" fill="#3b3934"/>
+    <path d="M26 174h20v11H26zM154 174h20v11h-20z" fill="#2a2824"/><rect x="5" y="44" width="190" height="134" rx="13" fill="#a9a598"/><path d="M18 44h164c7 0 13 6 13 13v5H5v-5c0-7 6-13 13-13z" fill="#e9e6dc"/>
+    <rect x="13" y="51" width="138" height="114" rx="21" fill="#1d1b18"/><g clip-path="url(#fdScreen)"><rect x="20" y="58" width="124" height="100" fill="url(#fdGlass)"/>
+      <g clip-path="url(#fdEye)"><rect x="28" y="60" width="110" height="96" fill="#e9e6dc"/><path d="M28 106l17-4 6 5M30 112l13 4 7-3M136 104l-15-4-6 5M134 111l-12 5" stroke="#b3261e" stroke-width="1.5" fill="none"/>
+        <g class="fd-iris"><circle cx="82" cy="108" r="23" fill="url(#fdIris)"/><circle cx="82" cy="108" r="10" fill="#000"/><circle cx="90" cy="99" r="4.2" fill="#fff"/></g><rect class="fd-lid" x="28" y="58" width="110" height="100" fill="#151a18"/></g>
+      <path d="M30 108Q82 60 134 108Q82 156 30 108Z" fill="none" stroke="#000" stroke-width="3"/><rect x="20" y="58" width="124" height="100" fill="url(#fdLines)" opacity=".3"/><circle class="fd-rec" cx="32" cy="70" r="4" fill="#ff2a2a"/></g>
+    <circle cx="173" cy="74" r="9.5" fill="#2a2824"/><path d="M173 66v8" stroke="#e9e6dc" stroke-width="3"/><circle cx="173" cy="99" r="7.5" fill="#2a2824"/><path d="M162 118h22M162 125h22M162 132h22M162 139h22" stroke="#5a564c" stroke-width="2.6"/><text x="82" y="175" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" letter-spacing="2" fill="#1d1b18">I.R.I.S.</text>
+  </g>
 </defs></svg>
 <div class="wrap">
   <?!= includeTemplate_('PageTop', { BRAND: BRAND, baseUrl: baseUrl }) ?>
@@ -149,11 +175,12 @@
 
   <div class="card s-card state desk is-code" id="state-desk">
     <div class="winbar"><span><?= R.file ?></span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
-    <div class="lobby" aria-hidden="true">
-      <p class="sign"><span class="no on">No</span><span class="yes on">vacancy</span></p>
-      <ul class="rack" id="rack">
-        <? for (var k = 0; k < 24; k++) { var L = 'LEADS'.charAt(k % 5), gone = [2, 5, 6, 11, 13, 17, 20, 21].indexOf(k) >= 0; ?><li class="<?= (gone ? 'gone' : '') + (k > 15 ? ' wide' : k > 7 ? ' second' : '') ?>"><b><?= L + (k % 5 * 15 + 1 + (k * 4 + (k > 14 ? 7 : 0)) % 15) ?></b></li><? } ?>
+    <div class="lobby">
+      <p class="sign" aria-hidden="true"><span class="no on">No</span><span class="yes on">vacancy</span></p>
+      <ul class="rack" id="rack" aria-hidden="true">
+        <? for (var k = 0; k < 24; k++) { var L = 'LEADS'.charAt(k % 5), gone = [2, 5, 6, 11, 13, 17, 20, 21].indexOf(k) >= 0; ?><li class="<?= (gone ? 'gone' : '') + (k > 15 ? ' wide' : k > 7 ? ' second' : '') ?>"><b><?= L + (k % 5 * 20 + 1 + (k * 7 + 3) % 20) ?></b></li><? } ?>
       </ul>
+      <div class="clerk"><svg class="fd-tv" viewBox="0 0 200 186" aria-hidden="true"><use href="#fdTv"/></svg><div class="talk"><span class="who"><?= BRAND.roomCall.who ?></span><p></p></div></div>
     </div>
 
     <div class="counter" id="part-code">
@@ -191,6 +218,7 @@
     <div class="winbar"><span>ROOMS.EXE</span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
     <div class="inside">
       <div class="doors" id="doors" aria-hidden="true"><i></i><i></i></div>
+      <div class="clerk"><svg class="fd-tv" viewBox="0 0 200 186" aria-hidden="true"><use href="#fdTv"/></svg><div class="talk"><span class="who"><?= BRAND.roomCall.who ?></span><p></p></div></div>
       <h2 id="inH" tabindex="-1"></h2>
       <div id="boardError" role="alert" hidden><p><?= R.boardError ?></p><div class="s-actions"><button class="btn ghost" type="button" id="boardRetry">Try again</button></div></div>
       <div id="board"></div>
@@ -203,7 +231,7 @@
   const T = BRAND.rooms, SIZE = 8;
   const DESK = <?!= JSON.stringify(baseUrl + '?page=rooms') ?>, HELP = Object.assign({}, BRAND.signInHelp, T.help);
   const $ = id => document.getElementById(id);
-  const kuya = say => { try { window.Iris && window.Iris.say(say); } catch (e) { /* no mascot, no problem */ } };
+  const kuya = say => { if (say) document.querySelectorAll('.talk p').forEach(p => { p.textContent = say[1]; }); try { window.Iris && window.Iris.say(say); } catch (e) { /* no mascot, no problem */ } };
   const when = ms => new Date(ms).toLocaleString('en-US', { timeZone: 'Asia/Manila', weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   let S = null, skew = 0, asked = 0, busy = false, due = 0, again = 0;   // S = the last answer; due = when to ask again
@@ -316,6 +344,14 @@
       old.replaceWith(s);
     });
   }
+
+  /* ---------- the television on the desk: it looks where you point, and it's never in two places ---------- */
+  addEventListener('pointermove', e => {
+    const tv = Array.from(document.querySelectorAll('.fd-tv')).find(x => x.getBoundingClientRect().width), b = tv && tv.getBoundingClientRect(); if (!b || b.bottom < 0) return;
+    const x = e.clientX - b.left - b.width * .41, y = e.clientY - b.top - b.height * .58, l = Math.max(120, Math.hypot(x, y));
+    document.querySelector('.fd-iris').style.transform = 'translate(' + (x / l * 19).toFixed(1) + 'px,' + (y / l * 9).toFixed(1) + 'px)';
+  }, { passive: true });
+  if (window.IntersectionObserver) { const seen = new Set(), io = new IntersectionObserver(l => { l.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); document.documentElement.classList.toggle('at-desk', seen.size > 0); }, { threshold: .35 }); document.querySelectorAll('.fd-tv').forEach(x => io.observe(x)); }
 
   /* ---------- the clock ---------- */
   function flip(box, ms) {

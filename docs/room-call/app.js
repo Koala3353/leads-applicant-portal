@@ -10,7 +10,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const API = LOCAL ? '/mock' : 'https://script.google.com/macros/s/AKfycbynnrNPgAdya7UDd3buB9DA10A-O0k-EkqYZuSHdcouthlxz5ZJElH7gNGCqPE__b2m/exec';   // room-call-api's one deployment (its /exec link): update it, never make a new one
 /* The fonts come in behind the page, so a slow font server never leaves anybody looking at nothing */
 const type = new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = l.onerror = ok; l.href = 'https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=Reenie+Beanie&family=Special+Elite&family=VT323&display=swap'; document.head.append(l); }).then(() => document.fonts && document.fonts.load('40px Anton', '2627')).catch(() => {});
-const Q = new URLSearchParams(location.search), TOKEN = (Q.get('t') || '').trim(), LETTERS = 'LEADS', TIMEOUT = 20000, HOLD = 3000, PAST = 4, SPARE = 8500, KEEP = 'leads-room-';
+const Q = new URLSearchParams(location.search), TOKEN = (Q.get('t') || '').trim(), LETTERS = 'LEADS', TIMEOUT = 20000, HOLD = 3000, slip = () => Math.round((S ? S.every : 8) * 1500), PAST = 4, SPARE = 8500, KEEP = 'leads-room-';
 const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const svg = (tag, at, ...kids) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) n.setAttribute(k, at[k]); n.append(...kids); return n; };
@@ -61,7 +61,7 @@ function keep() { if (drill || !game) return; try { localStorage.setItem(key(), 
 function recall() {
   marks = cards.map(() => new Set()); saved = []; stand = []; skel = null; armed = false; holdTo = 0; if (drill) return;
   try {
-    const s = JSON.parse(localStorage.getItem(key())); if (s) { marks = cards.map((c, i) => new Set((s.marks[i] || []).filter(n => c.includes(n)))); holdTo = Math.min(Number(s.hold) || 0, Date.now() + HOLD); const k = s.skel; if (k && cards[k.i] && cards[k.i].includes(k.n) && k.n) skel = { i: k.i, n: k.n }; if (cut == null && s.cut > 0) cut = s.cut; if (!gap && Array.isArray(s.gap)) gap = s.gap.filter(n => n && cards.some(c => c.includes(n))); if (gap && !gap.length) gap = null; }
+    const s = JSON.parse(localStorage.getItem(key())); if (s) { marks = cards.map((c, i) => new Set((s.marks[i] || []).filter(n => c.includes(n)))); holdTo = Math.min(Number(s.hold) || 0, Date.now() + slip()); const k = s.skel; if (k && cards[k.i] && cards[k.i].includes(k.n) && k.n) skel = { i: k.i, n: k.n }; if (cut == null && s.cut > 0) cut = s.cut; if (!gap && Array.isArray(s.gap)) gap = s.gap.filter(n => n && cards.some(c => c.includes(n))); if (gap && !gap.length) gap = null; }
     Object.keys(localStorage).filter(k => k.startsWith(KEEP + TOKEN.slice(0, 9) + '-') && k !== key()).forEach(k => localStorage.removeItem(k));   // an older game's marks
   } catch (e) { /* nothing kept */ }
 }
@@ -184,7 +184,7 @@ $('told').onclick = () => { told = true; sound.pencil(); stage(); }; $('why').on
 function lobby() {
   if (!S) { $('when').textContent = 'Connecting you now.'; $('clock').hidden = true; return; }
   $('when').textContent = S.phase === 'live' ? 'The game has started, but your floor plans aren\'t here yet. Stay on the line.' : S.start ? 'I\'ll read out the first room on ' + when(S.start) + '. Leave this open, and it starts by itself.' : 'There\'s no time for the call yet. You\'ll get it by email, and it will show up here too.';
-  const mins = Math.max(5, Math.round(S.every * S.max / 300) * 5); $('r-every').textContent = many(S.every, 'second'); $('r-of').textContent = many(S.of, 'key'); $('r-mins').textContent = mins === 60 ? 'an hour' : mins + ' minutes'; document.querySelectorAll('.shape').forEach(n => { n.textContent = shape().name; }); if (S.rehearsal) $('lobby-h').textContent = 'This is a rehearsal.';
+  const mins = Math.max(5, Math.round(S.every * S.max / 300) * 5); $('r-every').textContent = many(S.every, 'second'); $('r-slip').textContent = many(Math.round(slip() / 1000), 'second'); $('r-of').textContent = many(S.of, 'key'); $('r-mins').textContent = mins === 60 ? 'an hour' : mins + ' minutes'; document.querySelectorAll('.shape').forEach(n => { n.textContent = shape().name; }); if (S.rehearsal) $('lobby-h').textContent = 'This is a rehearsal.';
   $('plans-p').textContent = cards.length ? 'You get ' + many(cards.length, 'floor plan') + ' for this game. ' + (cards.length > 1 ? 'You only have to finish one of them.' : 'You only need the one.') : 'They\'re still being drawn up. They\'ll be here before the game starts.';
   clocks();
 }
@@ -294,7 +294,7 @@ $('plans').addEventListener('click', e => {
   const n = +b.dataset.n, k = +b.dataset.k, on = stand[i].on[k] || live[i].on[live[i].card.indexOf(n)], mine = skel && skel.i === i && skel.n === n; if (marks[i].has(n) || stand[i].doors.has(k)) return;
   if (mine) { skel = null; if (!on) { sound.latch(); note('You took your clearance pass back. You can still use it on another room.'); keep(); return paintMarks(true); } }   // it's been called by now: connect it, and the pass is free again
   if (!on && armed) { skel = { i, n }; armed = false; keep(); sound.happen('O'); buzz([15, 40, 15]); say(name(n) + ' is open.'); return paintMarks(true); }
-  if (!on) return hold(HOLD, name(n) + why(n) + ' Hold still for a second' + (roomsOf(S.calls).includes(n) ? '.' : ', they heard that.'));
+  if (!on) return hold(slip(), name(n) + why(n) + (roomsOf(S.calls).includes(n) ? ' Hold still.' : ' Hold still, they heard that.'));
   marks[i].add(n); keep(); sound.plug(); buzz(12); paintMarks(true);
 });
 /** why a room that isn't out can't be connected */
@@ -305,14 +305,15 @@ $('plans').addEventListener('keydown', e => {   // arrow keys walk the floor pla
   const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[e.key], b = e.target.closest('.room'); if (!d || !b) return; e.preventDefault();
   let k = +b.dataset.k + d; if (k === FREE) k += d; if (k < 0 || k > 24 || (Math.abs(d) === 1 && Math.floor(k / 5) !== Math.floor(b.dataset.k / 5))) return; b.parentNode.children[k].focus();
 });
-/** a guess costs three seconds on every floor plan */
+/** A guess, or calling in too early, costs a turn and a half on every floor plan (slip), so the next room is always called while they're still holding still. HOLD is the short one,
+    for when the page thought it was fine and the service didn't: that's a slow line, not a guess */
 function hold(ms, text) {
   if (!(ms > 0)) return; holdTo = Date.now() + ms; keep(); sound.still(); buzz([30, 40, 30]); held(text); say(text);
 }
 let holdT = 0;
 function held(text) {
   const total = Math.max(1, holdTo - Date.now()); clearInterval(holdT); $('hold-t').textContent = text; $('hold').hidden = false; $('game').classList.add('held');
-  const step = () => { const left = holdTo - Date.now(); $('hold-b').style.transform = `scaleX(${Math.max(0, left / total)})`; if (left <= 0) { clearInterval(holdT); $('hold').hidden = true; $('game').classList.remove('held'); } }; step(); holdT = setInterval(step, 60);
+  const step = () => { const left = holdTo - Date.now(); $('hold-b').style.transform = `scaleX(${Math.max(0, left / total)})`; $('hold-n').textContent = Math.max(1, Math.ceil(left / 1000)); if (left <= 0) { clearInterval(holdT); $('hold').hidden = true; $('game').classList.remove('held'); } }; step(); holdT = setInterval(step, 60);
 }
 
 /* ---------- the next turn ---------- */
@@ -400,7 +401,7 @@ function note(t) { const n = $('note'); clearTimeout(noteT); n.textContent = t |
 /* ---------- calling it in ---------- */
 function callIn(i) {
   const lack = missing(i); if (lack.length === 1 && inHand()) { skel = { i, n: stand[i].card[lack[0]] }; armed = false; keep(); sound.latch(); paintMarks(true); note('You were one room short, so I used your clearance pass on ' + name(skel.n) + '.'); }
-  if (!full(i)) return hold(HOLD, 'You\'re not there yet. That plan still needs ' + many(togo(i), 'room') + ', so hold still for a second.');
+  if (!full(i)) return hold(slip(), 'You\'re not there yet. That plan still needs ' + many(togo(i), 'room') + ', so hold still.');
   if (!missing(i, stand[i], WHOLE).length) return claim(i, true);   // every room on it: that's the three
   if (S.sign) return choose('one', i);
   if (S.left <= FLOOR_KEYS) return claim(i); choose('pick', i);     // with the last few going, there's no time for the long way round

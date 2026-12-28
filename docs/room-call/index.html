@@ -91,7 +91,7 @@
       <div class="msg">
         <p>The network is down in all hundred rooms, and every lock in the hotel runs on it. The lines come back one room at a time. When it starts, I'll read out a room every <span id="r-every">8 seconds</span>, for <span id="r-mins">an hour</span> at most. If it's on one of your floor plans, tap it to connect it.</p>
         <p>The shaded rooms on each plan make up a <span class="shape">key</span>. Once you've connected every shaded room on one of them, press <b>Call it in</b> and you get a key. There are <span id="r-of">80 keys</span>, and I hang up when the last one's gone.</p>
-        <p>Only connect rooms I've actually called. If you guess, or call in too early, you'll be holding still for three seconds.</p>
+        <p>Only connect rooms I've actually called. If you guess, or call in too early, your plans lock for <span id="r-slip">12 seconds</span>. I don't stop calling while you wait.</p>
         <p>I only repeat the last four rooms, but they do come up again later on. If you close this page, open your link again and everything you connected will still be there.</p>
         <p>If your line goes down, stay where you are. I'll keep dialling, and I'll list the rooms you missed. If it goes down for everybody, the clock stops until we're back.</p>
       </div>
@@ -163,7 +163,7 @@
       <button id="not" type="button">Not yet</button>
     </div>
   </div>
-  <div id="hold" class="hold" hidden><p id="hold-t"></p><div aria-hidden="true"><i id="hold-b"></i></div></div>
+  <div id="hold" class="hold" hidden><b id="hold-n" aria-hidden="true"></b><p id="hold-t"></p><div aria-hidden="true"><i id="hold-b"></i></div></div>
 </section>
 
 <section id="end" class="dark end" hidden aria-labelledby="end-h">
