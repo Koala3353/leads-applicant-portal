@@ -290,7 +290,7 @@ ok('invites: one each, nobody twice, a failure is tried again, and nothing goes 
 }));
 
 ok('the invite follows EMAIL_DARK_MODE.md', () => {
-  const w = world(3), v = w.app.ctx.invite_({ Token: 'k' + 'a'.repeat(27), ApplicantID: 'APP-0001' }, '<b>Bea</b>', { start: T0, every: 8, max: 450, winners: 80, shape: 'KEY' }), h = v.html; a(/An hour at most/.test(h) && /shape of a key/.test(h) && /shape of a key/.test(v.text) && /There are 80 keys/.test(v.text) && /three keys/.test(v.text) && /three keys/.test(h) && !/five in a row|full line/i.test(h + v.text));
+  const w = world(3), v = w.app.ctx.invite_({ Token: 'k' + 'a'.repeat(27), ApplicantID: 'APP-0001' }, '<b>Bea</b>', { start: T0, every: 8, max: 450, winners: 80, shape: 'KEY' }), h = v.html; a(/An hour at most/.test(h) && /Connect the whole key\./.test(h) && /Connect the whole key\./.test(v.text) && /plan-key\.png/.test(h) && !/hotel|circle/i.test(h + v.text) && /There are 80 keys/.test(v.text) && /three keys/.test(v.text) && /three keys/.test(h) && !/five in a row|full line/i.test(h + v.text));
   a.deepEqual([...new Set(h.match(/background-color:[^;}"]+/g))].sort(), ['background-color:#a32620', 'background-color:#b83029 !important']); a(!/bgcolor/i.test(h)); a(/light only/.test(h)); a(h.trim().endsWith('</html>') && /gmail-fix[^]*<\/div>\s*<\/body>/.test(h));
   for (const c of new Set([...h.matchAll(/class="[^"]*\b(t-[a-z]+)/g)].map(x => x[1]))) { a(h.includes('[data-ogsc] .' + c + ' {'), c); a(new RegExp('prefers-color-scheme: dark\\) \\{[^@]*\\.' + c + ' \\{').test(h), c); }
   a(!h.includes('<b>Bea')); a(!v.text.includes('!')); a(!/officer/i.test(h + v.text)); a(Buffer.byteLength(h) < 100000);   // Gmail cuts emails off at 102 KB

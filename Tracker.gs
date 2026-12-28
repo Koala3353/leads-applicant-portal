@@ -309,11 +309,13 @@ function trackerOnsiteDone_(a, titles, own) {
 function tracker_sync_() {
   const t = trackerRead_(true);
   if (!t) return { ok: false, changed: 0 };
-  const changes = [];   // [ApplicantID, column, from, to], logged after the lock
-  let changed = 0;
+  let changes = [], changed = 0;   // changes: [ApplicantID, column, from, to], logged after the lock
   // Load: everything is worked out in memory and each changed column is written in ONE call, so even 90 people
   // accepted at once hold the script lock (which submits and uploads wait on) for about a second.
-  withScriptLock_(30000, () => {
+  // Nearly every run finds nothing to change, so it looks first without the lock (room codes and submits wait on that one).
+  // Only when something differs does it take the lock, read again, and write.
+  const pass = write_ => {
+    changes = []; changed = 0;
     const sh = sheet_(SHEET.APPLICANTS), last = sh.getLastRow();
     if (last < 2) return;
     const head = cols_(), ci = name => head.indexOf(name);
@@ -339,9 +341,13 @@ function tracker_sync_() {
       forget.push(d.Email);
       changed++;
     });
+    if (!write_) return;
     write.filter(k => dirty[k]).forEach(k => sh.getRange(2, ci(k) + 1, values.length, 1).setValues(col[k]));
+    if (changed) SpreadsheetApp.flush();   // on the Sheet before the lock opens
     forget.forEach(forgetApplicant_);
-  });
+  };
+  pass(false);
+  if (changed) withScriptLock_(30000, () => { SpreadsheetApp.flush(); pass(true); });   // the flush: read it fresh, not the copy from before the lock
   changes.forEach(c => logChange_(c[0], c[1].toLowerCase() + ' (tracker)', c[2], c[3], 'tracker'));
   return { ok: true, changed: changed };
 }
@@ -356,7 +362,11 @@ function tracker_syncTrigger() {
   } catch (e) {
     activity_('tracker_sync', 'Sync from the tracker failed: ' + (e && e.message), { level: 'WARN' });
   }
-  try { const n = trackerFill_(); if (n) activity_('tracker_fill', n + ' blank tracker cell(s) filled'); }
+  // a crowd is coming (Room Call, or signups opening): get their pages ready, and leave the tidying for later
+  let rush = false;
+  try { rush = rooms_rush_(); if (rush) console.log('ready for a rush: ' + rooms_warm_() + ' people'); }
+  catch (e) { activity_('rooms_warm', 'Getting ready for the rush failed: ' + (e && e.message), { level: 'WARN' }); }
+  if (!rush) try { const n = trackerFill_(); if (n) activity_('tracker_fill', n + ' blank tracker cell(s) filled'); }
   catch (e) { activity_('tracker_fill', 'Filling tracker blanks failed: ' + (e && e.message), { level: 'WARN' }); }
   // payment closes by itself once Settings › PaymentDeadline passes (StepsApi.gs); runs even with the tracker off
   try { steps_autoClosePayment_(); } catch (e) { activity_('payment_autoclose', 'Auto-close failed: ' + (e && e.message), { level: 'WARN' }); }

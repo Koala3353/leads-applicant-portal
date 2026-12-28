@@ -93,15 +93,30 @@ function take(r, asleep) {
   if (view === 'dead') { view = 'gate'; }
   if (picked) stage(); else gateNote();
 }
+/* The info page and the how-to normally come while people wait for the game. Two kinds of people never wait: whoever opens the practice line, and whoever
+   picks up after the game has begun. first = which of the two is reading now ('drill' or 'late'). It's remembered on the phone, so a reload in the middle of a game goes straight back in. */
+let first = '', read = false;
+const READ = 'leads-room-read'; function hasRead() { if (!read) try { read = localStorage.getItem(READ) === '1'; } catch (e) { /* private window: as long as the page */ } return read; }
+function gotIt() { if (read) return; read = true; try { localStorage.setItem(READ, '1'); } catch (e) { /* the same */ } }
+function intro(kind) {
+  if (first === kind) return; first = kind; if (kind === 'drill') { document.querySelectorAll('.file').forEach(n => { n.textContent = 'Practice'; }); go('bill'); return bill(); }
+  howto();
+}
+function howto() {
+  const late = first === 'late'; go('lobby'); lobby(); $('lobby-h').textContent = 'Here\'s how it works.';
+  $('when').textContent = late ? 'The game has already started, but you can still get a key. Read this quickly, then come and help me.' : 'This is how the real game goes. The practice round is shorter, and nothing in it counts.';
+  $('start').textContent = $('start2').textContent = late ? 'Take me to the game' : 'Start the practice round';
+}
 /** the right screen for what we know */
 function stage() {
   if (!S) return go('lobby'), lobby();
   if (S.code) return finish(true);
   if (S.phase === 'over') return finish(false);
+  if (S.phase === 'live' && cards.length && !drill && view !== 'game' && !hasRead()) return intro('late');   // they came late: nobody plays without having seen how it works
   if (S.phase === 'live' && cards.length) { if (view !== 'game') { go('game'); if (!drill) awake(); } return rooms(); }
   if (drill) { if (view !== 'game') go('game'); return rooms(); }
   if (S.phase === 'soon' && !told) return go('bill'), bill();
-  go('lobby'); lobby();
+  go('lobby'); lobby(); gotIt();
 }
 function go(v) {
   if (view === v) return; view = v; halted = ''; $('halt').hidden = true; $('game').classList.remove('halted'); choose(null); for (const id of ['gate', 'bill', 'lobby', 'game', 'end', 'dead']) $(id).hidden = id !== v;
@@ -143,7 +158,7 @@ $('pick').onclick = async () => {
   }
   if (picked) return; picked = true; if (!sound.muted) sound.set(true); chip(); sound.hang(); buzz(0); sound.lift(); buzz(20);
   $('gate').classList.add('up'); bedside.answer(); await wait(calm.matches ? 0 : 900);
-  if (Q.has('practice') && !TOKEN) return drillStart();
+  if (Q.has('practice') && !TOKEN) return intro('drill');
   if (view === 'gate') { stage(); if (miss > 3) dead('lost'); }
 };
 
@@ -163,7 +178,7 @@ function placed(top) {
 }
 let billed = '';
 function bill() {
-  const n = cards.length, s = n ? score : null, as = JSON.stringify([game, n, s]); if (billed === as) return; billed = as;
+  const n = cards.length, s = n ? score : null, as = JSON.stringify([game, n, s, first]); if (billed === as) return; billed = as;
   const lost = s && !s.found, points = s ? Math.max(0, s.points) : 0, refs = s ? Math.max(0, s.referrals) : 0, W = ['', 'one floor plan', 'two floor plans', 'three floor plans'];
   $('bill-h').textContent = n ? 'You get ' + W[n] + '.' : 'Your floor plans aren\'t ready yet.';
   $('bill-p').textContent = !n ? 'Everybody gets at least one. You can get up to three, depending on your add reqs and referrals, and I haven\'t counted those yet.' : n > 1 ? 'Everybody gets one. The rest came from what you\'ve done so far. I went through your file and added it up.' : 'Everybody gets at least one, and you only need one to win. The extra ones come from add reqs and referrals.';
@@ -176,14 +191,20 @@ function bill() {
   $('sum-n').textContent = n || '?'; $('bill-pen').textContent = ['there\'s still time', 'one is enough', 'not bad at all', 'you\'ve been busy'][n];
   $('lift').querySelectorAll('li').forEach(li => { const on = +li.dataset.n === n; li.classList.toggle('on', on); const tag = li.querySelector('em'); if (tag) tag.remove(); if (on) li.append(el('em', '', 'You\'re here')); });
   $('bill-l').textContent = !n ? 'I\'ll count once, right before the floor plans are handed out. Anything you finish before then still goes in.' : (S.rehearsal && s ? 'The numbers on your bill are made up, because this is a rehearsal. ' : '') + 'I only count once, when the floor plans are handed out, so yours won\'t change now.' + (n > 1 ? ' Finishing any one of them is enough, so each extra one is another chance.' : '');
+  if (first === 'drill') {   // the practice line doesn't know who's calling, so it only explains
+    $('bill-h').textContent = 'First, your floor plans.'; $('bill-p').textContent = 'You play on them. Everybody gets at least one, and you can get up to three, depending on your add reqs and referrals. For practice, you get two.';
+    $('add-n').textContent = $('ref-n').textContent = ''; $('bill-pen').textContent = 'yours is on your own line'; $('bill-l').textContent = 'This is the practice line, so I don\'t have your file here. Your own link shows how many you got and why.'; $('told').textContent = 'Show me how to play'; return;
+  }
   $('told').textContent = n ? (n > 1 ? 'Show me my floor plans' : 'Show me my floor plan') : 'Wait on the line';
 }
-$('told').onclick = () => { told = true; sound.pencil(); stage(); }; $('why').onclick = () => { told = false; stage(); };
+$('told').onclick = () => { sound.pencil(); if (first === 'drill') return howto(); told = true; stage(); };
+$('start').onclick = $('start2').onclick = () => { const drilling = first === 'drill'; first = ''; gotIt(); sound.pencil(); if (drilling) drillStart(); else stage(); }; $('why').onclick = () => { told = false; stage(); };
 
 /* ---------- waiting on the line ---------- */
 function lobby() {
+  for (const id of ['start-p', 'start2-p']) $(id).hidden = !first; $('try-p').hidden = !!first; $('mine').hidden = first === 'drill'; if (first === 'drill') { $('clock').hidden = true; return; } if (!first) $('lobby-h').textContent = 'Stay close to the phone.';
   if (!S) { $('when').textContent = 'Connecting you now.'; $('clock').hidden = true; return; }
-  $('when').textContent = S.phase === 'live' ? 'The game has started, but your floor plans aren\'t here yet. Stay on the line.' : S.start ? 'I\'ll read out the first room on ' + when(S.start) + '. Leave this open, and it starts by itself.' : 'There\'s no time for the call yet. You\'ll get it by email, and it will show up here too.';
+  if (!first) $('when').textContent = S.phase === 'live' ? 'The game has started, but your floor plans aren\'t here yet. Stay on the line.' : S.start ? 'I\'ll read out the first room on ' + when(S.start) + '. Leave this open, and it starts by itself.' : 'There\'s no time for the call yet. You\'ll get it by email, and it will show up here too.';
   const mins = Math.max(5, Math.round(S.every * S.max / 300) * 5); $('r-every').textContent = many(S.every, 'second'); $('r-of').textContent = many(S.of, 'key'); $('r-mins').textContent = mins === 60 ? 'an hour' : mins + ' minutes'; document.querySelectorAll('.shape').forEach(n => { n.textContent = shape().name; }); if (S.rehearsal) $('lobby-h').textContent = 'This is a rehearsal.';
   $('plans-p').textContent = cards.length ? 'You get ' + many(cards.length, 'floor plan') + ' for this game. ' + (cards.length > 1 ? 'You only have to finish one of them.' : 'You only need the one.') : 'They\'re still being drawn up. They\'ll be here before the game starts.';
   clocks();
@@ -485,7 +506,7 @@ function drillStart() {
   run++; drill = true; ask = practice(); S = null; cards = []; game = ''; miss = 0; bell = 0; left = -1; going = 0; done = ''; hall.cut = false; $('game').classList.remove('cut'); cut = gap = null; gone = ''; close = -1; note(''); clearTimeout(timer); asking = false; beat().then(() => note('This is practice. It\'s a lot shorter than the real thing, and nothing here counts.'));
 }
 function drillStop() { run++; drill = false; ask = net; S = real; file = realFile; cards = realCards; score = realScore; game = ''; miss = 0; bell = 0; left = -1; going = 0; done = ''; choose(null); hall.cut = false; $('game').classList.remove('cut'); cut = gap = null; close = -1; asking = false; clearTimeout(timer); if (S) { const s = S; S = null; take(s); beat(); } else if (TOKEN) beat(); else dead('token'); }
-$('try').onclick = $('try2').onclick = $('again').onclick = () => { picked = true; drillStart(); }; $('leave').onclick = $('back').onclick = drillStop;
+$('try').onclick = $('again').onclick = () => { picked = true; drillStart(); }; $('try2').onclick = () => { picked = true; if (gone === 'lost' || hasRead()) drillStart(); else intro('drill'); }; $('leave').onclick = $('back').onclick = drillStop;
 
 /* ---------- the phone itself ---------- */
 let lock = null;

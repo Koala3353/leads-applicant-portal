@@ -120,19 +120,17 @@ function home_roster_() {
     .map(d => trackerApply_(d, t));
 }
 
-/** The accepted batch in numbers for the dossier: { accepted, paid, reqs }. Cached 5 minutes; null if it can't be read. */
+/** The accepted batch in numbers for the dossier: { accepted, paid, reqs }. One copy for everybody (shared_), counted again every 5 minutes; null if it can't be read. */
 function home_cohort_() {
-  const cache = CacheService.getScriptCache();
-  try { const hit = cache.get('home:cohort'); if (hit) return JSON.parse(hit); } catch (e) { /* count it */ }
   try {
-    const acc = home_roster_().filter(d => d.Status === 'ACCEPTED' || d.Status === 'CONFIRMED');
-    const out = {
-      accepted: acc.length,
-      paid: acc.filter(d => d.Payment === 'SUBMITTED' || d.Payment === 'VERIFIED').length,
-      reqs: acc.filter(d => d.Requirements === 'SUBMITTED' || d.Requirements === 'APPROVED').length
-    };
-    try { cache.put('home:cohort', JSON.stringify(out), 300); } catch (e) { /* fine */ }
-    return out;
+    return shared_('home:cohort2', 300, 3600, () => {
+      const acc = home_roster_().filter(d => d.Status === 'ACCEPTED' || d.Status === 'CONFIRMED');
+      return {
+        accepted: acc.length,
+        paid: acc.filter(d => d.Payment === 'SUBMITTED' || d.Payment === 'VERIFIED').length,
+        reqs: acc.filter(d => d.Requirements === 'SUBMITTED' || d.Requirements === 'APPROVED').length
+      };
+    });
   } catch (e) {
     activity_('home_cohort', String(e && e.message), { level: 'WARN', page: 'home' });
     return null;

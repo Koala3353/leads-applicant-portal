@@ -493,13 +493,14 @@
     const boot = window.__BOOT;
     if (boot && boot.fn === fn && JSON.stringify(boot.args || []) === JSON.stringify(args)) { window.__BOOT = null; return Promise.resolve(boot.data); }
     const TRANSIENT = /too many|simultaneous|service invoked|timed out|timeout|try again|unavailable|internal error|server error|network|failed to fetch|lock/i;
-    const waits = [900, 2200, 4800];
+    const waits = [900, 2200, 4800, 6000, 7000, 8000];
     return new Promise(function (resolve, reject) {
       let attempt = 0;
       (function go() {
         google.script.run.withSuccessHandler(resolve).withFailureHandler(function (err) {
           const msg = String((err && err.message) || err || '');
-          if (attempt < waits.length && TRANSIENT.test(msg)) {
+          // "too many at once" means Google never started it, so asking more often is safe (a crowd can take half a minute to get through)
+          if (attempt < (/too many|simultaneous/i.test(msg) ? waits.length : 3) && TRANSIENT.test(msg)) {
             const wait = waits[attempt++] * (0.7 + Math.random() * 0.6);
             const ld = document.getElementById('ld'), m = document.getElementById('ldMsg');
             if (ld && m && ld.classList.contains('on')) m.textContent = 'Line busy. Trying again…';

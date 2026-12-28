@@ -16,6 +16,8 @@
 <meta property="og:description" content="Pick up, reconnect the rooms, and get a key before everybody else.">
 <meta name="theme-color" content="#070707">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="modulepreload" href="app.js"><link rel="modulepreload" href="corridor.js"><link rel="modulepreload" href="sound.js"><link rel="modulepreload" href="practice.js"><link rel="modulepreload" href="rules.js"><link rel="modulepreload" href="bell.js">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -80,6 +82,7 @@
     <p class="vt"><span class="rec" aria-hidden="true"></span>On the line // <span class="file"></span></p>
     <h2 id="lobby-h" tabindex="-1">Stay close to the phone.</h2>
     <p id="when" class="said"></p>
+    <p id="start-p" class="acts" hidden><button id="start" class="btn" type="button"></button></p>
     <div id="clock" class="flip" role="timer" aria-live="off" hidden></div>
     <article class="slip" aria-label="Message slip">
       <header><b>While you were out</b><span class="vt">Front desk</span></header>
@@ -97,7 +100,7 @@
       </div>
       <p class="pen">don't be late</p>
     </article>
-    <p class="acts"><button id="try" class="btn" type="button">Try a practice round</button></p>
+    <p id="try-p" class="acts"><button id="try" class="btn" type="button">Try a practice round</button></p>
     <h3>One key or three</h3>
     <div class="offer">
       <article><svg class="mini" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5 5h18v18h-18z"/><path d="M23 5h18v18h-18z" class="w"/><path d="M41 5h18v18h-18z" class="w"/><path d="M59 5h18v18h-18z" class="w"/><path d="M77 5h18v18h-18z"/><path d="M5 23h18v18h-18z"/><path d="M23 23h18v18h-18z" class="w"/><path d="M41 23h18v18h-18z"/><path d="M59 23h18v18h-18z" class="w"/><path d="M77 23h18v18h-18z"/><path d="M5 41h18v18h-18z"/><path d="M23 41h18v18h-18z" class="w"/><path d="M41 41h18v18h-18z" class="f"/><path d="M59 41h18v18h-18z" class="w"/><path d="M77 41h18v18h-18z"/><path d="M5 59h18v18h-18z"/><path d="M23 59h18v18h-18z"/><path d="M41 59h18v18h-18z" class="w"/><path d="M59 59h18v18h-18z"/><path d="M77 59h18v18h-18z"/><path d="M5 77h18v18h-18z"/><path d="M23 77h18v18h-18z"/><path d="M41 77h18v18h-18z" class="w"/><path d="M59 77h18v18h-18z" class="w"/><path d="M77 77h18v18h-18z"/><path class="o" d="M5 5h90v90H5z"/></svg><div><h4>Take one</h4><p>Connect every shaded room on one of your floor plans, call it in and take your key. It gets you into room signups early, and that's your game finished.</p></div></article>
@@ -117,10 +120,13 @@
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h30v20H5zM20 28v6M13 34h14M6 33L34 4"/></svg><p><b>A lost signal.</b> The picture goes, and you can't see the last four rooms until it's back. I'll still be reading them out, so listen closely.</p></li>
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M29 25A13 13 0 1 1 17 6a10 10 0 0 0 12 19zM29 7v6M26 10h6"/></svg><p><b>Curfew.</b> It's two rooms at a time until the end, and nothing gets taken away from you any more.</p></li>
     </ul>
+    <p id="start2-p" class="acts" hidden><button id="start2" class="btn" type="button"></button></p>
+    <div id="mine">
     <h3 id="plans-h">Your floor plans</h3>
     <p id="plans-p" class="dim"></p>
     <p class="acts"><button id="why" class="btn ghost" type="button">See how they're counted</button></p>
     <div id="preview" class="plans" aria-describedby="plans-p"></div>
+    </div>
   </div>
 </section>
 

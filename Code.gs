@@ -31,7 +31,7 @@ const PAGES = {
 
 function doGet(e) {
   const asked = String((e && e.parameter && e.parameter.page) || 'home').toLowerCase(), key = asked === 'room' ? 'rooms' : asked;
-  const file = PAGES[key] || 'Home';
+  const file = PAGES[key] || 'Home', t0 = Date.now();
   let notice = '';
 
   let template;
@@ -52,11 +52,14 @@ function doGet(e) {
   template.revealAs = String((e && e.parameter && e.parameter.as) || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12);   // ...&as=APP-2447: core team only (checked on the server)
   template.viewAs = String((e && e.parameter && e.parameter.viewas) || '').replace(/[^A-Za-z0-9.@_-]/g, '').slice(0, 80);   // ...?viewas=APP-2447, an email, NOFILE or GUEST: Home after results, as that applicant; core team only (home_viewAs)
   activity_('page_view', notice ? 'unknown page, showed Home' : '', { page: key, anon: true });   // no email on page views
+  const t1 = Date.now();
   PAGE_BOOT_ = notice ? null : pageBoot_(key);   // printed into the page by brand_css_() (Brand.gs)
-  return template.evaluate()
+  const t2 = Date.now(), out = template.evaluate()
     .setTitle(BRAND.portalName)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
+  console.log('built ' + key + ': template ' + (t1 - t0) + ' ms, data ' + (t2 - t1) + ' ms, page ' + (Date.now() - t2) + ' ms');   // Executions: where a slow page spent its time
+  return out;
 }
 
 /**

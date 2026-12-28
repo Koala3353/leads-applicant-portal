@@ -218,22 +218,33 @@ function writeSetting_(key, value) {
  * and cleared by onEdit (AdminMenu.gs) the moment someone edits one of them. Dates come back as ISO text, which
  * parseDate_() reads fine. */
 const CONFIG_TTL_ = 120;
+
+/**
+ * One copy of something slow to read, for everybody: { at, v } in CacheService. Younger than `fresh` seconds = used as it is.
+ * Older = the first request reads it again while the rest keep the old copy, so a crowd never re-reads a Sheet together.
+ * `keep` = how many seconds an old copy may still be used for. If the read fails, the old copy stays.
+ */
+function shared_(key, fresh, keep, build) {
+  const cache = CacheService.getScriptCache(); let old = null;
+  try { old = JSON.parse(cache.get(key)); } catch (e) { old = null; }
+  if (!old || !old.at) old = null;
+  if (old && Date.now() - old.at < fresh * 1000) return old.v;
+  if (old) {
+    try { if (cache.get(key + ':busy')) return old.v; cache.put(key + ':busy', '1', 30); } catch (e) { return old.v; }
+  }
+  let v;
+  try { v = build(); } catch (e) { if (!old) throw e; console.error('kept the old copy of ' + key + ': ' + e); return old.v; }
+  try { const json = JSON.stringify({ at: Date.now(), v: v }); if (json.length < 90000) cache.put(key, json, keep); cache.remove(key + ':busy'); } catch (e) { /* too big or cache down: read again next time */ }
+  return v;
+}
 const CONFIG_TABS = [SHEET.SETTINGS, SHEET.ADMINS, SHEET.REQUIREMENTS];   // an edit in one of these clears the cache (onEdit)
 function cachedTab_(name) {
   cachedTab_.memo = cachedTab_.memo || {};
   if (cachedTab_.memo[name]) return cachedTab_.memo[name];
-  const cache = CacheService.getScriptCache(), key = 'tab:' + name;
-  let rows = null;
-  try { const hit = cache.get(key); if (hit) rows = JSON.parse(hit); } catch (e) { rows = null; }
-  if (!rows) {
-    rows = sheet_(name).getDataRange().getValues();
-    try { const json = JSON.stringify(rows); if (json.length < 90000) cache.put(key, json, CONFIG_TTL_); } catch (e) { /* too big or cache down: just don't cache */ }
-  }
-  cachedTab_.memo[name] = rows;
-  return rows;
+  return (cachedTab_.memo[name] = shared_('tab2:' + name, CONFIG_TTL_, 900, () => sheet_(name).getDataRange().getValues()));
 }
 function clearConfigCache_() {
-  try { CacheService.getScriptCache().removeAll(CONFIG_TABS.map(n => 'tab:' + n)); } catch (e) { /* fine */ }
+  try { CacheService.getScriptCache().removeAll(CONFIG_TABS.map(n => 'tab2:' + n).concat(CONFIG_TABS.map(n => 'tab:' + n))); } catch (e) { /* fine */ }
 }
 
 function getSettings_() {
@@ -462,7 +473,26 @@ function getApplicantByEmail_(email) {
 /** Drops one person's cached lookup (after anything changes their row). */
 function forgetApplicant_(email) {
   email = String(email || '').trim().toLowerCase();
-  if (email) try { CacheService.getScriptCache().remove('appl:' + email); } catch (e) { /* fine */ }
+  if (email) try { const c = CacheService.getScriptCache(); c.put('applnew:' + email, '1', 60); c.remove('appl:' + email); } catch (e) { /* fine */ }   // applnew: warmApplicants_ leaves this person alone for a minute
+}
+/**
+ * Before a rush (rooms_rush_, RoomsApi.gs): one read of the tab puts every accepted person's row in the cache, so 120 people
+ * arriving together need no Sheet read at all. Anybody whose row changed in the last minute is left out: this read may have
+ * missed the change. Returns how many.
+ */
+function warmApplicants_() {
+  const sh = sheet_(SHEET.APPLICANTS), last = sh.getLastRow(); if (last < 2) return 0;
+  const head = cols_(), all = {};
+  sh.getRange(2, 1, last - 1, head.length).getValues().forEach((r, i) => {
+    const d = toObject_(r, head), email = String(d.Email || '').trim().toLowerCase();
+    if (email && !all['appl:' + email] && String(d.ApplicantID || '').trim() && ['ACCEPTED', 'CONFIRMED'].indexOf(String(d.Status)) >= 0) all['appl:' + email] = JSON.stringify({ row: i + 2, data: d });
+  });
+  const cache = CacheService.getScriptCache(), keys = Object.keys(all), changed = cache.getAll(keys.map(k => k.replace('appl:', 'applnew:')));
+  Object.keys(changed).forEach(k => { delete all[k.replace('applnew:', 'appl:')]; });
+  Object.keys(all).forEach(k => { if (all[k].length > 90000) delete all[k]; });
+  const left = Object.keys(all);   // 25 at a time: people's rows can be long
+  for (let i = 0; i < left.length; i += 25) { const part = {}; left.slice(i, i + 25).forEach(k => { part[k] = all[k]; }); cache.putAll(part, 600); }
+  return left.length;
 }
 function readApplicantByEmail_(email) {
   // Search just the Email column (Sheets does it server-side), then read only that row. Much cheaper than reading

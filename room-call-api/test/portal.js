@@ -1,5 +1,5 @@
 /** The portal's own .gs files on top of the same made-up Sheets, for the gate's tests and for looking at its pages. */
-const fs = require('fs'), path = require('path'), { load } = require('./google'), ROOT = path.join(__dirname, '../..');
+const fs = require('fs'), path = require('path'), { load } = require('./google'), ROOT = process.env.PORTAL_DIR || path.join(__dirname, '../..');   // PORTAL_DIR = another copy of the portal, to compare
 const FILES = fs.readdirSync(ROOT).filter(f => f.endsWith('.gs')).sort().map(f => path.join(ROOT, f));
 
 /** B = a world's Backend. as(email, fn, ...args) is one request from that person, the way google.script.run would make it. */

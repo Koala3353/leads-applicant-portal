@@ -258,12 +258,22 @@ function rooms_mine_(applicantId, d) {
     return null;
   }
 }
-/** Everybody's game link token by email (Players tab, leaving out Cards = 0: no longer accepted). Kept for five minutes. */
+/** Everybody's game link token by email (Players tab, leaving out Cards = 0: no longer accepted). One copy for everybody, read again every five minutes. */
 function rooms_links_() {
-  const cache = CacheService.getScriptCache(), key = 'rooms:links';
-  try { const hit = cache.get(key); if (hit) return JSON.parse(hit); } catch (e) { /* read it */ }
-  const t = rooms_tab_('Players', 'L'), h = t.head, out = {};
-  rooms_rows_(t).forEach(r => { const e = rooms_mail_(r[h.Email]), k = String(r[h.Token]).trim(); if (e && /^k[a-z0-9]{27}$/.test(k) && r[h.Cards] !== 0) out[e] = k; });
-  try { cache.put(key, JSON.stringify(out), 300); } catch (e) { /* too big or cache down: read it again next time */ }
-  return out;
+  return shared_('rooms:links2', 300, 1800, () => {
+    const t = rooms_tab_('Players', 'L'), h = t.head, out = {};
+    rooms_rows_(t).forEach(r => { const e = rooms_mail_(r[h.Email]), k = String(r[h.Token]).trim(); if (e && /^k[a-z0-9]{27}$/.test(k) && r[h.Cards] !== 0) out[e] = k; });
+    return out;
+  });
 }
+
+/* ---------------- when everybody comes at once ---------------- */
+
+/** Is a crowd on its way or already here? From 45 minutes before the game to 30 after it, and the same before signups open to 2 hours after. */
+function rooms_rush_() {
+  if (!PropertiesService.getScriptProperties().getProperty('ROOM_CALL_SHEET_ID')) return false;
+  const d = rooms_data_('L'), now = Date.now(), M = 60000;
+  return !!(d.start && now > d.start - 45 * M && now < d.ends + 30 * M) || !!(d.openAt && now > d.openAt - 45 * M && now < d.openAt + 120 * M);
+}
+/** Called by the 5-minute trigger during a rush: has everything Home and the front desk need waiting in the cache, so page loads don't read a Sheet. */
+function rooms_warm_() { rooms_links_(); home_cohort_(); return warmApplicants_(); }
