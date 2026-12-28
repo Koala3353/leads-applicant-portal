@@ -402,7 +402,7 @@ const BRAND = {
     more: 'What is this?', less: 'Put it away',
     // once they've walked it: every stop but the next one is a single line, and the path is shorter
     fold: { stop: 'Stop {n}', opens: 'Opens {date}', on: '{date}', later: 'Not open yet' }, long: 'Take the long way again',
-    near: ['You\'re almost there', 'We know, we said that already. This is the hotel. You won\'t find it on a map. It has a hundred rooms, and one of them is yours.'],
+    near: ['You\'re almost there', 'We know, we said that already. This time we mean it. You won\'t find this building on a map. It has a hundred rooms, and one of them is yours.'],
     wall: 'We saw you coming',
     // what the big monitor noticed about their walk. Worked out on their own screen and never saved. {place} = one of hotel, stop, trees
     tape: {
@@ -410,7 +410,7 @@ const BRAND = {
       took: 'It took you {time} to get here.', stopped: 'You stopped {place} for {time}, and we\'d love to know what you were looking at.',
       once: 'You turned back once, and then you kept going.', back: 'You turned back {n} times, and you still kept going.', never: 'You didn\'t turn around once.',
       still: 'We have the whole walk on tape.', fast: 'You came through so quickly that the tape is mostly a blur.',
-      hotel: 'outside the hotel', stop: 'at stop {n}', trees: 'between the trees',
+      hotel: 'outside the front doors', stop: 'at stop {n}', trees: 'between the trees',
       second: 'one second', seconds: '{n} seconds', minute: 'one minute', minutes: '{n} minutes', and: ' and '
     },
     lights: 'There\'s one screen in here for each of the {n} people who got in, and the yellow one is yours.', counts: 'So far {paid} of you have paid, and {reqs} have sent the PNF and D&U.',
@@ -427,7 +427,7 @@ const BRAND = {
   /* ---------- the front desk, ?page=rooms (Rooms.html, RoomsApi.gs). {when} = Manila date and time ---------- */
   rooms: {
     file: 'FRONT_DESK.EXE', eyebrow: 'Room signups', title: 'The front desk',
-    lead: 'You\'re back in the lobby. This is where you pick your room for the Offsite. If you helped me reconnect the hotel and won a key, you get in early. The desk opens to everybody after that.',
+    lead: 'You\'re back in the lobby. This is where you pick your room for the Offsite. If you helped me reconnect the rooms and won a key, you get in early. The desk opens to everybody after that.',
     codeTitle: 'Got a key?', codeText: 'Type the code from your key tag and hand it over. It only works once, for whoever uses it first.',
     codeLabel: 'The 8 characters on your key tag', hand: 'Hand it over', handing: 'Checking the book',
     waitTitle: 'No key?', waitText: 'You don\'t need one if you can wait. The desk opens to everybody on {when}.', waitTba: 'You don\'t need one if you can wait. The core team hasn\'t set the opening time yet, and it will show up here when they do.',
@@ -455,7 +455,7 @@ const BRAND = {
     sign: 'Please remain seated',   // on the wall above the phone
     // what I.R.I.S. says from the front desk, and the roll of numbers
     who: 'I.R.I.S., front desk',
-    says: { soon: 'There you are. I have a room for you, but the hotel\'s network is down and every lock runs on it. I need your help to get it back up. Take a number and have a seat.', live: 'That\'s me calling. The lines are coming back up. Pick up the phone.', over: 'The network\'s back up, and I\'ve hung up for the night. If you won a key, bring it to the front desk.', open: 'You don\'t need a number anymore. The front desk is open, so go and pick your room.', mine: 'You\'re already in my book. You can still have a seat.' },
+    says: { soon: 'There you are. I have a room for you, but the network is down and every lock in the building runs on it. I need your help to get it back up. Take a number and have a seat.', live: 'That\'s me calling. The lines are coming back up. Pick up the phone.', over: 'The network\'s back up, and I\'ve hung up for the night. If you won a key, bring it to the front desk.', open: 'You don\'t need a number anymore. The front desk is open, so go and pick your room.', mine: 'You\'re already in my book. You can still have a seat.' },
     pull: 'Take a number', number: 'YOUR NUMBER', numberNote: 'It\'s your subject number. Every phone rings at the same time, so nobody\'s ahead of you.',
     k: 'Room Call', soon: 'Your room phone rings on {when}.', tba: 'Your room phone is going to ring.', live: 'Your room phone is ringing.', over: 'The calls are over.', open: 'Room signups are open.',
     text: 'It\'s a live game of bingo. I read out each room as its line comes back, and you connect the ones on your floor plan. Connect a whole key and I\'ll give you one. You pick your room before everybody else. The link is yours alone.',
