@@ -96,7 +96,7 @@ Somebody who stayed for three keys has three rows in `Codes` with the same `Earn
 
 Each of the first five also has a `(rehearsal)` twin. Treat them all as read-only, and keep bookings in a tab of your own, with a rehearsal twin.
 
-Settings you can use: `GAME_START`, `OPEN_ALL_AT`, `CHEAT_DELAY`, `ELIGIBLE_STATUSES`, `REHEARSAL`, `REHEARSAL_OPEN_ALL_AT`. `rooms_data_('L').openAt` gives you `OPEN_ALL_AT` in milliseconds from the cache (`'R'` for the rehearsal).
+Settings you can use: `GAME_START`, `OPEN_ALL_AT`, `CHEAT_DELAY`, `ELIGIBLE_STATUSES`, `REHEARSAL`, `REHEARSAL_OPEN_ALL_AT`. Leave the rest to the game (`CALL_INTERVAL`, `WINNER_COUNT`, `MAX_CALLS`, `PATTERN`, `PAUSED`, `REHEARSAL_START`). `rooms_data_('L').openAt` gives you `OPEN_ALL_AT` in milliseconds from the cache (`'R'` for the rehearsal).
 
 `Token` is a person's private game link and `Code` is a key, so neither should ever reach a page. Don't show anybody another person's email, score or code. Decide with the core team whether roommates' names may show.
 
