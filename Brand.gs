@@ -587,23 +587,41 @@ const BRAND = {
   ask: {
     button: 'Ask the core team',
     title: 'Ask the core team',
-    lead: 'Type your question. It goes straight to the core team, and we\'ll reply to your email.',
+    memoTo: 'To', memoToVal: 'The core team',
+    topic: 'It\'s about',
+    topics: ['My status', 'Payment', 'Requirements', 'The Offsite', 'Rooms', 'Something else'],   // optional; ask_question only accepts these
     question: 'Your question',
-    questionHint: 'The more detail you give us, the faster we can answer.',
-    contact: 'Where can we reply?',
-    contactHint: 'Your Ateneo email is fine.',
+    placeholder: 'Type it here. A person will read it.',
+    replyTo: 'We\'ll reply to',
+    change: 'Change',
+    contact: 'Reply to this email',
+    left: '{n} characters left',
+    draft: 'We kept what you were typing.',
     send: 'Send question',
     cancel: 'Cancel',
     sending: 'Sending…',
-    sent: 'The core team has your question. We\'ll reply to {email}.',
+    needQuestion: 'Type your question first.',
+    needEmail: 'Add an email we can reply to.',
     doneStamp: 'Received',
-    doneTitle: 'Question sent',
-    doneText: 'The core team has it. We\'ll reply to {email}.',
+    doneTitle: 'We have your question',
+    doneText: 'It\'s with the core team now. We\'ll reply to {email}.',
+    doneCopy: 'There\'s a copy in your inbox at {email}.',
     doneRef: 'Ref no. {id}',
     another: 'Ask another',
     close: 'Close',
-    failed: "That didn't send. Try again, or message the core team directly.",
-    tooMany: "You've sent a few questions already. Give it a few minutes, or message the core team directly."
+    failed: "That didn't send. Your question is still here. Try again, or message the core team directly.",
+    tooMany: "You've sent a few questions already. Give it a few minutes, or message the core team directly.",
+    // the receipt that goes to the person who asked (ask_receipt_, ReportApi.gs)
+    mail: {
+      subject: 'We have your question · {id}',
+      preheader: 'It\'s with the core team now. Here\'s your copy.',
+      tagline: 'YOUR QUESTION IS ON FILE.',
+      hello: 'We have your question, {nick}.', helloNoName: 'We have your question.',
+      lead: 'It\'s with the core team now. We\'ll reply to {email}.',
+      asked: 'What you asked',
+      more: 'If you think of something else, reply to this email. It goes to the core team too.',
+      closing: 'Please remain seated.'
+    }
   },
 
   messages: {
@@ -858,12 +876,16 @@ function brand_css_() {
     '--os': f.os || f.mono, '--type': f.type || f.mono, '--hand': f.hand || f.type || f.mono
   };
   const body = Object.keys(vars).map(k => k + ':' + clean(vars[k])).join(';');
+  // the signed-in address, so the question and report forms can fill it in on every page (in a ?viewas= preview the page's
+  // own data is the applicant's, and a reply must never go there)
+  let me = ''; try { me = currentEmail_() || ''; } catch (e) { /* not signed in */ }
+  const mine = '<script>window.__ME=' + JSON.stringify(me).replace(/</g, '\\u003c') + '</' + 'script>';
   const boot = typeof PAGE_BOOT_ !== 'undefined' && PAGE_BOOT_ ?   // the page's first data, fetched in doGet (Code.gs pageBoot_)
     '<script>window.__BOOT=' + JSON.stringify(PAGE_BOOT_).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
       .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') + ';</script>' : '';
   return '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
          '<link rel="stylesheet" href="' + encodeURI(f.googleFontsUrl).replace(/"/g, '') + '">' +
-         '<style>:root{' + body + '}</style>' + boot;
+         '<style>:root{' + body + '}</style>' + mine + boot;
 }
 
 /** BRAND.mascot as JSON for Mascot.html (safe inside a <script> tag). Private: only scriptlets call it. */

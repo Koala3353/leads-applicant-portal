@@ -122,7 +122,8 @@ function report_issue_(r) {
 
 /* ---------------- "Ask the core team" (Styles.html opens the form on every page) ----------------
  * Emails the question at once to Settings › ContactEmail (every address in it), with who asked (account, applicant ID,
- * status) and the page. Reply-to is the asker, so a plain Reply answers them. 5 per 10 minutes per person.
+ * status), the topic and the page. Reply-to is the asker, so a plain Reply answers them. 5 per 10 minutes per person.
+ * The asker gets a receipt with their question in it (ask_receipt_). Both emails are drawn by payMail_html_.
  */
 function ask_question(q) {
   return traced_('ask_question', String((q && q.page) || '').slice(0, 30), () => ask_question_(q || {}), x => x.ok ? 'sent ' + x.id : 'not sent: ' + x.reason);
@@ -137,30 +138,68 @@ function ask_question_(q) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) return { ok: false, reason: 'contact' };
   const day = Utilities.formatDate(new Date(), 'Asia/Manila', 'yyyyMMdd');
   if (!bump_(email ? 'ask:' + email : 'ask:anon', email ? 5 : 10, 600)) return { ok: false, reason: 'rate' };
-  if (!bump_('ask:day:' + day, 300, 90000)) return { ok: false, reason: 'rate' };
+  if (!bump_('ask:day:' + day, 300, 21600)) return { ok: false, reason: 'rate' };
 
   const id = 'Q-' + Utilities.formatDate(new Date(), 'Asia/Manila', 'MMdd-HHmm') + '-' + Math.floor(Math.random() * 900 + 100);
   const found = email ? getApplicantForPortal_(email) : null;
   const a = found ? found.data : null;
   const who = a ? (String(a.Nickname || a.FullName || '').trim() || a.ApplicantID) : (contact || 'someone not signed in');
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const row = (k, v) => '<tr><td style="padding:4px 12px 4px 0;color:#666;font:12px/1.5 Menlo,Consolas,monospace;text-transform:uppercase;white-space:nowrap;vertical-align:top">' + esc(k) +
-    '</td><td style="padding:4px 0;color:#111;font:14px/1.5 Arial,sans-serif">' + (v ? esc(v) : '<span style="color:#999">—</span>') + '</td></tr>';
-  const html = '<div style="font:15px/1.6 Arial,sans-serif;color:#111;max-width:620px">' +
-    '<p style="margin:0 0 6px;font:700 12px/1 Menlo,Consolas,monospace;letter-spacing:.14em;color:#b00000">EYES ON LEADS // QUESTION ' + esc(id) + '</p>' +
-    '<div style="margin:10px 0 16px;padding:12px 14px;border-left:4px solid #e0b000;background:#fffbe6;white-space:pre-wrap">' + esc(text) + '</div>' +
-    '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse">' +
-      row('Reply to', contact + (email && contact.toLowerCase() !== email ? ' (typed in; signed in as ' + email + ')' : '')) +
-      row('Name', a ? (a.FullName || a.Nickname) : '') + row('Applicant ID', a ? a.ApplicantID : 'No file') +
-      row('Status', a ? a.Status + ' / Pay ' + (a.Payment || 'NONE') + ' / Req ' + (a.Requirements || 'NONE') : '') +
-      row('Page', String(q.page || '').slice(0, 40)) +
-      row('Sent', Utilities.formatDate(new Date(), 'Asia/Manila', "EEE, MMM d 'at' h:mm a")) +
-    '</table><p style="margin:16px 0 0;color:#666;font-size:13px">Hit Reply to answer them. Reply-all keeps the other core team members in the loop.</p></div>';
-  const plain = ['Question ' + id + ' from ' + who, '', text, '', 'Reply to: ' + contact, 'Applicant: ' + (a ? a.ApplicantID + ' ' + a.Status : 'no file'), 'Page: ' + String(q.page || '')].join('\n');
-  MailApp.sendEmail({ to: to.join(','), subject: '[Eyes on LEADS] Question from ' + who + ': ' + text.replace(/\s+/g, ' ').slice(0, 60),
-    htmlBody: html, body: plain, name: 'Eyes on LEADS portal', replyTo: contact });
+  const topic = (BRAND.ask.topics || []).indexOf(q.topic) >= 0 ? q.topic : '', page = String(q.page || '').slice(0, 40);
+  const status = a ? a.Status + ' / Pay ' + (a.Payment || 'NONE') + ' / Req ' + (a.Requirements || 'NONE') : '';
+  const sent = Utilities.formatDate(new Date(), 'Asia/Manila', "EEE, MMM d 'at' h:mm a");
+  const typed = contact.toLowerCase() !== email.toLowerCase();   // not the signed-in account: anyone could have typed it
+  const subject = '[Eyes on LEADS] Question from ' + who + ': ' + text.replace(/\s+/g, ' ').slice(0, 60);
+  const v = {
+    id: id, nickUpper: a ? who.toUpperCase() : 'UNKNOWN', subject: subject, preheader: text.replace(/\s+/g, ' ').slice(0, 140),
+    windowName: 'Question', tab: 'QUESTION // ' + pm_esc_(id), closing: 'They\'re waiting for an answer.', question: text, topic: topic, from: who,
+    warn: typed ? (email ? 'They typed this reply address in. They\'re signed in as ' + email + '.' : 'They weren\'t signed in, so this reply address isn\'t verified.') : '',
+    details: [['Reply to', contact], ['Name', a ? (a.FullName || a.Nickname || '—') : '—'], ['Applicant ID', a ? a.ApplicantID : 'No file'], ['Status', status || '—'], ['Page', page || '—'], ['Sent', sent]],
+    button: ['Reply to ' + (a ? who : 'them'), 'mailto:' + contact.split('@').map(encodeURIComponent).join('@') + '?subject=' + encodeURIComponent('Re: Your question to LEADS (' + id + ')')],
+    foot: 'Hit Reply and it goes to the person who asked.'
+  };
+  const plain = ['Question ' + id + ' from ' + who, topic ? 'About: ' + topic : '', '', text, '', 'Reply to: ' + contact + (v.warn ? ' (' + v.warn + ')' : ''), 'Applicant: ' + (a ? a.ApplicantID + ' ' + status : 'no file'), 'Page: ' + page].join('\n');
+  MailApp.sendEmail({ to: to.join(','), subject: subject, htmlBody: payMail_html_('question', v), body: plain, name: 'Eyes on LEADS portal', replyTo: contact });
+  const copy = ask_receipt_({ id: id, email: email, contact: contact, nick: a ? who : '', text: text, topic: topic, sent: sent }, to);
   activity_('ask_question', id, { page: String(q.page || '').slice(0, 30) });
-  return { ok: true, id: id, email: contact };
+  return { ok: true, id: id, email: contact, copy: copy };
+}
+
+/**
+ * The asker's receipt. Goes ONLY to the signed-in account, never to an address typed into the form: otherwise the portal
+ * could be used to email strangers. The question is already with the core team, so a failure here is a WARN and nothing more.
+ * Returns the address it went to, or ''.
+ */
+function ask_receipt_(q, inbox) {
+  if (!q.email) return '';
+  try {
+    if (MailApp.getRemainingDailyQuota() < 100) return '';   // keep what's left of the day for the emails that matter more
+    const M = BRAND.ask.mail, hello = (q.nick ? M.hello : M.helloNoName).replace('{nick}', () => q.nick);
+    const subject = M.subject.replace('{id}', q.id);
+    const html = payMail_html_('asked', {
+      id: q.id, nickUpper: (q.nick || 'you').toUpperCase(), subject: subject, preheader: M.preheader, windowName: 'Question received', tab: 'YOUR QUESTION // COPY',
+      closing: M.closing, copy: M, hello: hello, contact: q.contact, question: q.text, topic: q.topic, sent: q.sent,
+      button: ['Back to the portal', PAYMAIL_DOOR_], contacts: contactsInline_(portalContacts_())
+    });
+    const plain = [hello, '', M.lead.replace('{email}', () => q.contact), '', M.asked + (q.topic ? ' (' + q.topic + ')' : '') + ':', q.text, '', M.more, '', 'Ref no. ' + q.id, PAYMAIL_DOOR_].join('\n');
+    const send = replyTo => MailApp.sendEmail({ to: q.email, subject: subject, htmlBody: html, body: plain, name: 'I.R.I.S. // LEADS 2627', replyTo: replyTo });
+    try { send(inbox.join(',')); } catch (err) { if (inbox.length < 2) throw err; send(inbox[0]); }   // a Reply-To list the mail service won't take
+    return q.email;
+  } catch (e) {
+    activity_('ask_receipt', q.id + ' not sent: ' + ((e && e.message) || e), { level: 'WARN' });
+    return '';
+  }
+}
+
+/** Run from the editor (owner only): both "Ask the core team" emails, to you alone, with a sample question. */
+function ask_testEmails() {
+  ownerOnly_();
+  const me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
+  const q = { id: 'Q-0000-TEST', email: me, contact: me, nick: 'Sample', text: 'Can I still change my emergency contact?\nI put the wrong number.', topic: 'Payment', sent: 'just now' };
+  MailApp.sendEmail({ to: me, subject: '[TEST] Question from Sample', body: q.text, name: 'Eyes on LEADS portal', htmlBody: payMail_html_('question', {
+    id: q.id, nickUpper: 'SAMPLE', subject: 'Question from Sample', preheader: q.text, windowName: 'Question', tab: 'QUESTION // ' + q.id, closing: 'They\'re waiting for an answer.',
+    question: q.text, topic: q.topic, from: 'Sample', warn: '', details: [['Reply to', me], ['Name', 'Applicant, Sample'], ['Applicant ID', 'APP-0000'], ['Status', 'ACCEPTED / Pay NONE / Req NONE'], ['Page', 'home'], ['Sent', q.sent]],
+    button: ['Reply to Sample', 'mailto:' + me], foot: 'Hit Reply and it goes to the person who asked.' }) });
+  return 'Core team copy sent to ' + me + '. Receipt: ' + (ask_receipt_(q, [me]) || 'NOT sent, see Activity');
 }
 
 /** Run once from the editor (as the owner) so Google asks for the "send email" permission. Sends a test to the report inbox. */

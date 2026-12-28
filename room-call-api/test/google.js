@@ -105,7 +105,7 @@ function services(call, env) {
     CacheService: { getScriptCache: () => cache }, LockService: { getScriptLock: () => lock('script'), getUserLock: () => lock('user'), getDocumentLock: () => lock('doc') },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => call('propGet', [k]), setProperty: (k, v) => call('propSet', [k, v]), deleteProperty: k => call('propDel', [k]) }) },
     Session: { getActiveUser: () => ({ getEmail: () => env.email }), getEffectiveUser: () => ({ getEmail: () => env.owner || env.email }), getTemporaryActiveUserKey: () => env.email },
-    MailApp: { getRemainingDailyQuota: () => env.quota ?? 1500, sendEmail: (to, subject, text, o) => call('mail', [{ to, subject, text, html: o && o.htmlBody, name: o && o.name, replyTo: o && o.replyTo }]) },
+    MailApp: { getRemainingDailyQuota: () => env.quota ?? 1500, sendEmail: (to, subject, text, o) => typeof to === 'object' ? call('mail', [{ to: to.to, subject: to.subject, text: to.body, html: to.htmlBody, name: to.name, replyTo: to.replyTo }]) : call('mail', [{ to, subject, text, html: o && o.htmlBody, name: o && o.name, replyTo: o && o.replyTo }]) },
     HtmlService: html, ScriptApp: { getService: () => ({ getUrl: () => 'https://script.google.com/macros/s/LOCAL/dev' }), getProjectTriggers: () => [] },
     ContentService: { MimeType: {}, createTextOutput: s => ({ setMimeType: () => s }) },
     Utilities: { DigestAlgorithm: { SHA_256: 1 }, getUuid: () => crypto.randomUUID(), computeDigest: (_, s) => [...crypto.createHash('sha256').update(s).digest()].map(b => b > 127 ? b - 256 : b), formatDate: fmt, sleep: () => {}, base64Encode: s => Buffer.from(s).toString('base64'), base64EncodeWebSafe: s => Buffer.from(s).toString('base64url') } };

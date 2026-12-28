@@ -6,6 +6,7 @@
  * Why it holds up in dark mode: every surface is a hosted image tile (background-image, never background-color),
  * text colours are classes re-declared in a dark-mode media query and for Outlook, color-scheme "light only", the
  * Gmail iOS fix div at the end. The message sits on cream paper in a manila folder, so the copy is dark ink on paper.
+ * Also draws both "Ask the core team" emails ('asked' | 'question'), whose v comes from ReportApi.gs.
  * v = payMail_vars_(a, kind) (PaymentMail.gs). Reminders in v are trusted HTML (they use pm_hl_()).
  */
 const PM_IMG_ = {
@@ -67,7 +68,7 @@ function payMail_html_(kind, v) {
   const spacer = h => '<div style="height:' + h + 'px;font-size:0;line-height:0;">&nbsp;</div>';
   const kv = rows => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;border-top:1px dashed #a8925a;">' + rows.map(r =>
     '<tr><td class="t-paper" valign="top" style="padding:8px 8px 6px 0;width:38%;font-family:' + MONO + ';font-size:11px;line-height:18px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:' + C.paperText + ';border-bottom:1px dashed #a8925a;">' + pm_esc_(r[0]) + '</td>' +
-    '<td class="t-paper" valign="top" style="padding:6px 0;font-family:' + TYPE + ';font-size:16px;line-height:22px;color:' + C.paperText + ';border-bottom:1px dashed #a8925a;">' + pm_esc_(r[1]) + '</td></tr>').join('') + '</table>';
+    '<td class="t-paper" valign="top" style="padding:6px 0;font-family:' + TYPE + ';font-size:16px;line-height:22px;color:' + C.paperText + ';border-bottom:1px dashed #a8925a;word-break:break-word;overflow-wrap:anywhere;">' + pm_esc_(r[1]) + '</td></tr>').join('') + '</table>';
   const btnLabel = () => pm_esc_(String(v.button[0]).replace(/\s*↗$/, ''));
   // the PNF + D&U list and the reminders (both emails: the requirements open once proof is in)
   const reqsBlock = intro => p(intro, false, 10) +
@@ -80,7 +81,21 @@ function payMail_html_(kind, v) {
 
   // ---------- the memo ----------
   let memo, tagline, data;
-  if (verified) {
+  // someone's own words: escaped, line breaks kept, on the paper with a red margin
+  const quote = t => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px 0;"><tr><td class="t-paper" style="border-left:4px solid #a32620;padding:4px 0 4px 14px;font-family:' + TYPE + ';font-size:17px;line-height:26px;color:' + C.paperText + ';word-break:break-word;overflow-wrap:anywhere;">' + pm_esc_(t).replace(/\r?\n/g, '<br>') + '</td></tr></table>';
+  if (kind === 'asked') {   // the receipt for "Ask the core team" (ask_receipt_, ReportApi.gs)
+    const M = v.copy;
+    tagline = pm_esc_(M.tagline);
+    data = meta('REF NO', ID) + meta('STATUS', '<strong class="t-red" style="color:' + C.red + ';">RECEIVED</strong>') + meta('SENT', pm_esc_(v.sent));
+    memo = p(strong(pm_esc_(v.hello))) + p(pm_esc_(M.lead).replace('{email}', '<span style="word-break:break-word;overflow-wrap:anywhere;">' + strong(pm_esc_(v.contact)) + '</span>')) +
+      p(strong(pm_esc_(M.asked)), false, 8) + quote(v.question) + (v.topic ? kv([['About', v.topic]]) : '') +
+      p(pm_esc_(M.more), false, 4) + button(v.button[1], btnLabel());
+  } else if (kind === 'question') {   // the same question, as the core team gets it
+    tagline = 'SOMEBODY HAS A QUESTION.';
+    data = meta('REF NO', ID) + meta('FROM', pm_esc_(v.from)) + meta('ABOUT', pm_esc_(v.topic || 'Not given'));
+    memo = quote(v.question) + (v.warn ? p(pm_hl_(pm_esc_(v.warn))) : '') + kv(v.details) +
+      button(v.button[1], btnLabel()) + spacer(8) + p('Reply-all keeps the rest of the core team in the loop.', true);
+  } else if (verified) {
     tagline = 'PAYMENT VERIFIED. YOUR FILE IS NOT COMPLETE YET.';
     data = meta('ID NO', ID) + meta('STATUS', '<strong class="t-red" style="color:' + C.red + ';">PAYMENT VERIFIED</strong>') + meta('NEXT', 'PNF + D&amp;U, DROPPED OFF IN PERSON');
     memo = p(strong('All eyes on you, ' + name + '.')) +
@@ -165,15 +180,15 @@ function payMail_html_(kind, v) {
 '<div class="tagline t-red" style="padding-top:16px;font-family:' + MONO + ';font-size:14px;line-height:20px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:' + C.red + ';">' + tagline + '</div></td></tr>\n' +
     // data block + the memo in its folder
     row('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-left:3px solid ' + C.red + ';padding:1px 0 1px 12px;">' + data + '</td></tr></table>', 24) +
-    row(folder(verified ? 'FILE 03 // REQUIREMENTS' : 'FILE 02 // PROOF OF PAYMENT', paper(memo)), 16) +
+    row(folder(v.tab || (verified ? 'FILE 03 // REQUIREMENTS' : 'FILE 02 // PROOF OF PAYMENT'), paper(memo)), 16) +
     // closing line + the eye
 '    <tr><td class="pad" style="padding:30px 30px 14px 30px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' +
 '<td class="stack" valign="middle" style="vertical-align:middle;"><div class="h2 t-head" style="font-family:' + CLOSE + ';font-size:22px;line-height:29px;font-weight:bold;text-transform:uppercase;color:' + C.headline + ';border-left:5px solid ' + C.red + ';padding-left:15px;">We have been watching.<br><span class="t-red" style="color:' + C.red + ';">' + pm_esc_(v.closing) + '</span></div>' +
 '<div class="t-muted" style="padding:10px 0 0 20px;font-family:' + MONO + ';font-size:12px;line-height:18px;font-weight:bold;letter-spacing:2px;color:' + C.muted + ';text-transform:uppercase;">Observation continues,<br>I.R.I.S.</div></td>' +
 '<td class="stack peek-cell" width="100" align="right" valign="middle" style="width:100px;vertical-align:middle;padding-left:12px;font-size:0;line-height:0;">' + gif('peek', 90, 48, 'One last eye', 'display:block;margin:0 0 0 auto;') + '</td></tr></table></td></tr>\n' +
     // footer
-'    <tr><td class="pad bg-panel" style="padding:12px 30px;' + sw(C.panel) + 'border-top:1px solid ' + C.line + ';font-family:' + MONO + ';font-size:10px;line-height:16px;letter-spacing:1px;color:' + C.muted + ';"><span class="t-muted" style="color:' + C.muted + ';">' +
-'Questions? Reply to this email, or message ' + v.contacts + '.<br><br>EYES ON LEADS &middot; A LEADERSHIP DEVELOPMENT PROJECT OF MEA &middot; CASE FILE 26/27 &middot; I.R.I.S. IS WATCHING</span></td></tr>\n' +
+'    <tr><td class="pad bg-panel" style="padding:12px 30px;' + sw(C.panel) + 'border-top:1px solid ' + C.line + ';font-family:' + MONO + ';font-size:10px;line-height:16px;letter-spacing:1px;color:' + C.muted + ';"><span class="t-muted" style="word-break:break-word;overflow-wrap:anywhere;color:' + C.muted + ';">' +
+(v.foot || 'Questions? Reply to this email, or message ' + v.contacts + '.') + '<br><br>EYES ON LEADS &middot; A LEADERSHIP DEVELOPMENT PROJECT OF MEA &middot; CASE FILE 26/27 &middot; I.R.I.S. IS WATCHING</span></td></tr>\n' +
 '  </table>\n' +
 '  <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;"><tr><td align="center" class="t-muted" style="padding:10px 10px 0 10px;font-family:' + MONO + ';font-size:9px;line-height:13px;letter-spacing:1px;color:' + C.muted + ';text-transform:uppercase;">CAM 01 // RECORDING ACTIVE // ' + nowClock + ' // ' + ID + '</td></tr></table>\n' +
 '  </td></tr></table>\n' +
