@@ -81,6 +81,7 @@ export const sound = {
     this.beat = v; if (v < .05 || this.beating) return; this.beating = true;
     const go = () => { const h = this.beat; if (!(h >= .05)) { this.beating = false; return; } if (this.live && !document.hidden) { const a = .1 + .2 * h; this.tone(105, 0, .19, a, 'triangle', 48); this.hiss(110, 1.2, 0, .1, a * 1.3); this.tone(88, .23, .16, a * .66, 'triangle', 44); } setTimeout(go, 60000 / (54 + 62 * h)); }; go();
   },
+  plug() { this.hiss(900, .7, 0, .03, .16, 1); this.hiss(3400, 1.2, .05, .02, .12, 1); this.hiss(1500, .8, .09, .035, .12, 1); },   // a jack going in
   pencil() { for (let i = 0; i < 5; i++) this.hiss(2600 + Math.random() * 1400, .9, i * .055, .07, .11, 1); },
   line() { [69, 74, 78].forEach((m, i) => this.tone(hz(m + 12), i * .09, .9, .07)); },
   still() { this.hiss(1900, .4, 0, .5, .16, 1); this.tone(150, 0, .32, .16, 'sawtooth', 92); }

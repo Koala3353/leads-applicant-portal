@@ -74,6 +74,16 @@ function phone(g, shake, lift) {
   g.fillStyle = down(g, -.12, .11, [0, 1], [.22, .82], [.6, .46], [1, .12]); g.fill(); g.fillStyle = across(g, -.53, .53, [0, 0, .5], [.2, 0, 0], [.75, 0, 0], [1, 0, .65]); g.fill();
   g.strokeStyle = grey(1, .8); g.lineWidth = .008; g.beginPath(); g.moveTo(-.4, -.07); g.quadraticCurveTo(0, -.116, .36, -.076); g.stroke(); g.restore();
 }
+/* I.R.I.S.: the television from the front desk, on a bracket in the corner. Middle of its foot at 0,0; one unit = its width. look = -1 to 1, wide = how open the eye is */
+function telly(g, look, wide) {
+  g.fillStyle = grey(.05); g.fillRect(-.05, -.04, .1, .3); g.fillStyle = grey(.3); g.fillRect(-.4, -.02, .8, .03);
+  g.strokeStyle = grey(.5); g.lineWidth = .014; g.beginPath(); g.moveTo(-.03, -.7); g.lineTo(-.24, -.9); g.moveTo(.03, -.7); g.lineTo(.25, -.88); g.stroke();
+  box(g, -.5, -.72, 1, .7, .06); g.fillStyle = down(g, -.72, -.02, [0, .85], [.1, .55], [1, .22]); g.fill(); box(g, -.45, -.67, .72, .59, .1); g.fillStyle = grey(.02); g.fill();
+  g.save(); box(g, -.42, -.64, .66, .53, .08); g.clip(); glow(g, -.09, -.375, .46, .62, .9);
+  g.beginPath(); g.moveTo(-.37, -.375); g.quadraticCurveTo(-.09, -.375 - .5 * wide, .19, -.375); g.quadraticCurveTo(-.09, -.375 + .5 * wide, -.37, -.375); g.closePath(); g.fillStyle = grey(1); g.fill(); g.strokeStyle = grey(0); g.lineWidth = .016; g.stroke(); g.clip();
+  const x = -.09 + look * .09; g.fillStyle = grey(.08); g.beginPath(); g.arc(x, -.375, .115, 0, 7); g.fill(); g.fillStyle = grey(.5); g.beginPath(); g.arc(x, -.375, .095, 0, 7); g.fill(); g.fillStyle = grey(0); g.beginPath(); g.arc(x, -.375, .052, 0, 7); g.fill(); g.fillStyle = grey(1); g.beginPath(); g.arc(x + .035, -.415, .022, 0, 7); g.fill(); g.restore();
+  for (const y of [-.58, -.44]) { g.fillStyle = grey(.04); g.beginPath(); g.arc(.385, y, .045, 0, 7); g.fill(); } g.fillStyle = grey(.1); for (let i = 0; i < 4; i++) g.fillRect(.33, -.33 + i * .05, .11, .016);
+}
 /* the ring: two short bursts, then quiet. The page's bell follows the same clock, so ear and eye agree */
 export const RING = { every: 4.2, bursts: [[0, .85], [1.15, 2]] };
 export const ringing = t => { const k = t % RING.every; return RING.bursts.some(b => k >= b[0] && k < b[1]); };
@@ -91,6 +101,8 @@ export class Bedside extends Scene {
     g.fillStyle = down(g, py - w * .07, H, [0, .34], [.02, .2], [.3, .05], [1, 0]); g.fillRect(0, py - w * .055, W, H); g.fillStyle = grey(.8, .7); g.fillRect(0, py - w * .055, W, Math.max(1, k));   // the table
     if (wide) { g.fillStyle = across(g, W * .4, W * .62, [0, 0, 1], [.3, 0, .9], [1, 0, 0]); g.fillRect(0, 0, W * .62, H); }   // the left is for the words: the dots thin out to nothing before they start
     glow(g, px, py - w * .34, w * .82, 0, .95); g.fillStyle = down(g, py - w * .02, py + w * .3, [0, ring ? .3 : .22], [1, 0]); g.beginPath(); g.ellipse(px, py + w * .05, w * .72, w * .1, 0, 0, 7); g.fill();   // the dark behind it, and its light on the table
+    const free = py - w * .74 - 26 * k, tw = Math.min(w * .7, free / 1.02);   // over the phone, if there's room for it
+    if (tw > 84 * k) { const x = px - w * (wide ? .3 : .1), y = py - w * .76, b = still ? 1 : t % 5.7 < .13 ? .05 : ring ? .8 : .64; glow(g, x, y - tw * .36, tw * 1.1, .8, .34 * flick); g.save(); g.translate(x, y - tw * .06); g.scale(tw, tw); telly(g, still ? .2 : .45 * Math.sin(t * .55), b); g.restore(); }
     g.save(); g.translate(px, py); g.scale(w, w); phone(g, ring ? Math.sin(t * 62) : 0, es(sp(lift, 0, .8)) * 1.7); g.restore();
     const o = this.P.press(), lit = this.up ? 0 : still ? 1 : ring || t % 1.4 < .7 ? 1 : .15, lx = px + w * .275, ly = py - w * .379;
     if (lit > .2) { const q = o.createRadialGradient(lx, ly, 0, lx, ly, w * .2); q.addColorStop(0, 'rgba(229,0,0,.75)'); q.addColorStop(1, 'rgba(229,0,0,0)'); o.fillStyle = q; o.fillRect(lx - w * .2, ly - w * .2, w * .4, w * .4); }

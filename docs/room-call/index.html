@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Eyes on LEADS: Room Call. A live game of bingo down a hotel phone line. Circle a whole key and you get a code for early room signups; circle a whole floor plan and you get three.
+<!-- Eyes on LEADS: Room Call. A live game of bingo down a hotel phone line. The hotel's network is down: connect a whole key and you get a code for early room signups; connect a whole floor plan and you get three.
      app.js = the page · corridor.js = the drawings · sound.js + sound/ = the sound · rules.js = what counts · practice.js = the practice round (never touches the server)
      room-call-api/ (repo root) = the service it talks to. Each player opens it with their own ?t=… link. -->
 <html lang="en">
@@ -11,9 +11,9 @@
 <meta name="format-detection" content="telephone=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>Eyes on LEADS // Room Call</title>
-<meta name="description" content="Your room phone is ringing. Pick up, circle the rooms, and get a key before everybody else.">
+<meta name="description" content="Your room phone is ringing. Pick up, reconnect the rooms, and get a key before everybody else.">
 <meta property="og:title" content="Your room phone is ringing">
-<meta property="og:description" content="Pick up, circle the rooms, and get a key before everybody else.">
+<meta property="og:description" content="Pick up, reconnect the rooms, and get a key before everybody else.">
 <meta name="theme-color" content="#070707">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -28,7 +28,7 @@
   <div id="door" class="door">
     <canvas id="doors" aria-hidden="true"></canvas>
     <div class="door-in">
-      <p id="door-s" class="vt" role="status">Taking you downstairs</p>
+      <p id="door-s" class="vt" role="status">Walking you to a phone</p>
       <div id="door-t" hidden>
         <h2>You can wait in here.</h2>
         <p id="door-p">It isn't your room yet. There's a phone ringing in there, and it's for you. Turn your sound up before you go in.</p>
@@ -39,7 +39,7 @@
   <div class="gate-in" id="gate-in">
     <p class="vt"><span class="rec" aria-hidden="true"></span><span id="gate-tag">Incoming call</span></p>
     <h1 id="gate-h" tabindex="-1">Your room phone is ringing.</h1>
-    <p id="gate-p">It's the night clerk, calling from the desk in the cabin. A few people get to pick their rooms before everybody else. Each of them needs a key, and this call is how you get one.</p>
+    <p id="gate-p">It's I.R.I.S., from the front desk. The hotel's network is down, and I can't unlock a room without it. Help me reconnect the rooms and you can win a key. A key lets you pick your room before everybody else.</p>
     <button id="pick" class="btn" type="button">Pick up</button>
     <p class="small" id="gate-s">It's better with the sound on.</p>
   </div>
@@ -85,14 +85,14 @@
       <header><b>While you were out</b><span class="vt">Front desk</span></header>
       <dl>
         <div><dt>For</dt><dd class="file"></dd></div>
-        <div><dt>From</dt><dd>The night clerk</dd></div>
+        <div><dt>From</dt><dd>I.R.I.S., front desk</dd></div>
         <div class="ticks"><dt class="sr">Marked</dt><dd><span class="tick on">Telephoned</span><span class="tick">Came to see you</span><span class="tick on">Will call again</span></dd></div>
       </dl>
       <div class="msg">
-        <p>When it starts, I'll read out a room every <span id="r-every">8 seconds</span>, for <span id="r-mins">an hour</span> at most. If it's on one of your floor plans, circle it.</p>
-        <p>The shaded rooms on each plan make up a <span class="shape">key</span>. Once you've circled every shaded room on one of them, press <b>Call it in</b> and you get a key. There are <span id="r-of">80 keys</span>, and I hang up when the last one's gone.</p>
-        <p>Only circle rooms I've actually called. If you guess, or call in too early, you'll be holding still for three seconds.</p>
-        <p>I only repeat the last four rooms, but they do come up again later on. If you close this page, open your link again and everything you circled will still be there.</p>
+        <p>The network is down in all hundred rooms, and every lock in the hotel runs on it. The lines come back one room at a time. When it starts, I'll read out a room every <span id="r-every">8 seconds</span>, for <span id="r-mins">an hour</span> at most. If it's on one of your floor plans, tap it to connect it.</p>
+        <p>The shaded rooms on each plan make up a <span class="shape">key</span>. Once you've connected every shaded room on one of them, press <b>Call it in</b> and you get a key. There are <span id="r-of">80 keys</span>, and I hang up when the last one's gone.</p>
+        <p>Only connect rooms I've actually called. If you guess, or call in too early, you'll be holding still for three seconds.</p>
+        <p>I only repeat the last four rooms, but they do come up again later on. If you close this page, open your link again and everything you connected will still be there.</p>
         <p>If your line goes down, stay where you are. I'll keep dialling, and I'll list the rooms you missed. If it goes down for everybody, the clock stops until we're back.</p>
       </div>
       <p class="pen">don't be late</p>
@@ -100,20 +100,20 @@
     <p class="acts"><button id="try" class="btn" type="button">Try a practice round</button></p>
     <h3>One key or three</h3>
     <div class="offer">
-      <article><svg class="mini" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5 5h18v18h-18z"/><path d="M23 5h18v18h-18z" class="w"/><path d="M41 5h18v18h-18z" class="w"/><path d="M59 5h18v18h-18z" class="w"/><path d="M77 5h18v18h-18z"/><path d="M5 23h18v18h-18z"/><path d="M23 23h18v18h-18z" class="w"/><path d="M41 23h18v18h-18z"/><path d="M59 23h18v18h-18z" class="w"/><path d="M77 23h18v18h-18z"/><path d="M5 41h18v18h-18z"/><path d="M23 41h18v18h-18z" class="w"/><path d="M41 41h18v18h-18z" class="f"/><path d="M59 41h18v18h-18z" class="w"/><path d="M77 41h18v18h-18z"/><path d="M5 59h18v18h-18z"/><path d="M23 59h18v18h-18z"/><path d="M41 59h18v18h-18z" class="w"/><path d="M59 59h18v18h-18z"/><path d="M77 59h18v18h-18z"/><path d="M5 77h18v18h-18z"/><path d="M23 77h18v18h-18z"/><path d="M41 77h18v18h-18z" class="w"/><path d="M59 77h18v18h-18z" class="w"/><path d="M77 77h18v18h-18z"/><path class="o" d="M5 5h90v90H5z"/></svg><div><h4>Take one</h4><p>Circle every shaded room on one of your floor plans, call it in and take your key. It gets you into room signups early, and that's your game finished.</p></div></article>
-      <article><svg class="mini" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5 5h18v18h-18z" class="w"/><path d="M23 5h18v18h-18z" class="w"/><path d="M41 5h18v18h-18z" class="w"/><path d="M59 5h18v18h-18z" class="w"/><path d="M77 5h18v18h-18z" class="w"/><path d="M5 23h18v18h-18z" class="w"/><path d="M23 23h18v18h-18z" class="w"/><path d="M41 23h18v18h-18z" class="w"/><path d="M59 23h18v18h-18z" class="w"/><path d="M77 23h18v18h-18z" class="w"/><path d="M5 41h18v18h-18z" class="w"/><path d="M23 41h18v18h-18z" class="w"/><path d="M41 41h18v18h-18z" class="f"/><path d="M59 41h18v18h-18z" class="w"/><path d="M77 41h18v18h-18z" class="w"/><path d="M5 59h18v18h-18z" class="w"/><path d="M23 59h18v18h-18z" class="w"/><path d="M41 59h18v18h-18z" class="w"/><path d="M59 59h18v18h-18z" class="w"/><path d="M77 59h18v18h-18z" class="w"/><path d="M5 77h18v18h-18z" class="w"/><path d="M23 77h18v18h-18z" class="w"/><path d="M41 77h18v18h-18z" class="w"/><path d="M59 77h18v18h-18z" class="w"/><path d="M77 77h18v18h-18z" class="w"/><path class="o" d="M5 5h90v90H5z"/><use href="#watch" transform="translate(66 -6) rotate(7 15 26) scale(.5)"/></svg><div><h4>Stay for three</h4><p>Or tell me you're staying when you call it in. I'll put that plan under watch, and nobody can redact it or move it after that. Circle every other room on it and you get three keys. Two friends get in early with you.</p></div></article>
+      <article><svg class="mini" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5 5h18v18h-18z"/><path d="M23 5h18v18h-18z" class="w"/><path d="M41 5h18v18h-18z" class="w"/><path d="M59 5h18v18h-18z" class="w"/><path d="M77 5h18v18h-18z"/><path d="M5 23h18v18h-18z"/><path d="M23 23h18v18h-18z" class="w"/><path d="M41 23h18v18h-18z"/><path d="M59 23h18v18h-18z" class="w"/><path d="M77 23h18v18h-18z"/><path d="M5 41h18v18h-18z"/><path d="M23 41h18v18h-18z" class="w"/><path d="M41 41h18v18h-18z" class="f"/><path d="M59 41h18v18h-18z" class="w"/><path d="M77 41h18v18h-18z"/><path d="M5 59h18v18h-18z"/><path d="M23 59h18v18h-18z"/><path d="M41 59h18v18h-18z" class="w"/><path d="M59 59h18v18h-18z"/><path d="M77 59h18v18h-18z"/><path d="M5 77h18v18h-18z"/><path d="M23 77h18v18h-18z"/><path d="M41 77h18v18h-18z" class="w"/><path d="M59 77h18v18h-18z" class="w"/><path d="M77 77h18v18h-18z"/><path class="o" d="M5 5h90v90H5z"/></svg><div><h4>Take one</h4><p>Connect every shaded room on one of your floor plans, call it in and take your key. It gets you into room signups early, and that's your game finished.</p></div></article>
+      <article><svg class="mini" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5 5h18v18h-18z" class="w"/><path d="M23 5h18v18h-18z" class="w"/><path d="M41 5h18v18h-18z" class="w"/><path d="M59 5h18v18h-18z" class="w"/><path d="M77 5h18v18h-18z" class="w"/><path d="M5 23h18v18h-18z" class="w"/><path d="M23 23h18v18h-18z" class="w"/><path d="M41 23h18v18h-18z" class="w"/><path d="M59 23h18v18h-18z" class="w"/><path d="M77 23h18v18h-18z" class="w"/><path d="M5 41h18v18h-18z" class="w"/><path d="M23 41h18v18h-18z" class="w"/><path d="M41 41h18v18h-18z" class="f"/><path d="M59 41h18v18h-18z" class="w"/><path d="M77 41h18v18h-18z" class="w"/><path d="M5 59h18v18h-18z" class="w"/><path d="M23 59h18v18h-18z" class="w"/><path d="M41 59h18v18h-18z" class="w"/><path d="M59 59h18v18h-18z" class="w"/><path d="M77 59h18v18h-18z" class="w"/><path d="M5 77h18v18h-18z" class="w"/><path d="M23 77h18v18h-18z" class="w"/><path d="M41 77h18v18h-18z" class="w"/><path d="M59 77h18v18h-18z" class="w"/><path d="M77 77h18v18h-18z" class="w"/><path class="o" d="M5 5h90v90H5z"/><use href="#watch" transform="translate(66 -6) rotate(7 15 26) scale(.5)"/></svg><div><h4>Stay for three</h4><p>Or tell me you're staying when you call it in. I'll put that plan under watch, and nobody can redact it or move it after that. Connect every other room on it and you get three keys. Two friends get in early with you.</p></div></article>
     </div>
     <p class="dim">You can change your mind and take one key, but only while there are some left. If they run out before you finish the floor, you leave with nothing.</p>
     <h3>Oversight has this floor</h3>
-    <p class="dim">I run the desk, but I answer to Oversight. They keep the record of who's been called, and they change it when it suits them. I can't tell you when any of this will happen, but some of it helps you.</p>
+    <p class="dim">I run the front desk, but I answer to Oversight. They keep the record of which rooms are connected, and they change it when it suits them. I can't tell you when any of this will happen, but some of it helps you.</p>
     <ul class="happen">
-      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 5h26v30H7zM12 11h16M12 30h16"/><path d="M11 16h18v8H11z" fill="currentColor"/></svg><p><b>A redaction.</b> They black out a whole row on everybody's plans, and those rooms have to be called again. You'll hear their cart first, so call it in if you can.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 5h26v30H7zM12 11h16M12 30h16"/><path d="M11 16h18v8H11z" fill="currentColor"/></svg><p><b>A redaction.</b> They black out a whole row on everybody's plans. Those lines are cut, and the rooms have to be called again. You'll hear their cart first, so call it in if you can.</p></li>
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 35V5h22v30M9 5l14 5v30L9 35M19 23v2M4 35h32"/></svg><p><b>An oversight.</b> Even they miss things. One of the shaded rooms gets left open, and it's yours without being called.</p></li>
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 5h19v13H3zM12 18v4M8 22h9M18 23h19v11H18zM27 34v3M23 37h9"/></svg><p><b>Two feeds.</b> They'll have two monitors running. I'll be reading out two rooms at a time for a while.</p></li>
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9h22v26H9zM16 5h8v7h-8zM14 17h7v8h-7zM14 30h12M25 19h2M25 23h2"/></svg><p><b>Clearance.</b> It comes once a night, and everybody gets a pass. Use it on any one room, even if I haven't called it. You can take it back and use it somewhere else.</p></li>
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34V13h8v21M16 34V6h8v28M28 34V13h8v21M2 34h36M21 20v2"/></svg><p><b>A report.</b> Somebody tells on their neighbour. They check that room and the ones on both sides, so I'll read out three in a row.</p></li>
-      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 9h28M6 20h28M6 31h17M4 25l32-10"/></svg><p><b>A correction.</b> Sometimes a room turns out never to have been called. If you circled it, your circle goes too, until I call it again.</p></li>
-      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 9h30v8H5zM5 24h30v8H5zM13 17v7M10 21l3 3 3-3M27 24v-7M24 20l3-3 3 3"/></svg><p><b>A reassignment.</b> Two rows trade places. Your circles move with them. Check whether they're still in the shaded part.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 9h28M6 20h28M6 31h17M4 25l32-10"/></svg><p><b>A correction.</b> Sometimes a room turns out never to have been called. If you connected it, it gets unplugged until I call it again.</p></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 9h30v8H5zM5 24h30v8H5zM13 17v7M10 21l3 3 3-3M27 24v-7M24 20l3-3 3 3"/></svg><p><b>A reassignment.</b> Two rows trade places. Your connections move with them. Check whether they're still in the shaded part.</p></li>
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h30v20H5zM20 28v6M13 34h14M6 33L34 4"/></svg><p><b>A lost signal.</b> The picture goes, and you can't see the last four rooms until it's back. I'll still be reading them out, so listen closely.</p></li>
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M29 25A13 13 0 1 1 17 6a10 10 0 0 0 12 19zM29 7v6M26 10h6"/></svg><p><b>Curfew.</b> It's two rooms at a time until the end, and nothing gets taken away from you any more.</p></li>
     </ul>

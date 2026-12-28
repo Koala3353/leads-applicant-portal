@@ -207,9 +207,14 @@ h1:focus,h2:focus{outline:none}
 .room.free{padding:0;background:var(--ink);color:var(--paper);cursor:default}.room.free::after{display:none}.room.free svg{width:32px;height:32px}
 .room .ring{position:absolute;inset:-3px -2px -1px;width:calc(100% + 4px);height:calc(100% + 4px);overflow:visible;pointer-events:none;z-index:1}
 .ring path,.strike path{fill:none;stroke:#cf0d0d;stroke-linecap:round;stroke-linejoin:round;mix-blend-mode:multiply}
-.ring path{stroke-width:3.4;stroke-dasharray:1;stroke-dashoffset:0}
+.ring path{stroke:#000ff0;stroke-width:3.6;stroke-dasharray:1;stroke-dashoffset:0}
+/* the cables between connected neighbours, over the walls and never over a number */
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}.wires path{fill:none;stroke:#000ff0;stroke-width:6;stroke-linecap:round}
+.plan.ready .wires path{animation:live 1.1s ease-in-out infinite}
+@keyframes live{50%{stroke:#5c6bff}}
 .ring.new path{animation:draw .34s cubic-bezier(.5,.1,.3,1)}
-.strike{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}.strike path{stroke-width:1.7;opacity:.85;stroke-dasharray:1;animation:draw .5s .1s cubic-bezier(.5,.1,.3,1) backwards}
+.strike{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}.strike path{stroke-width:1.7;opacity:.85;stroke-dasharray:1;animation:draw .5s .1s cubic-bezier(.5,.1,.3,1) backwards,spent .6s 1.3s both}
+@keyframes spent{to{opacity:0}}   /* the cables show the shape from here on, and the numbers stay readable */
 @keyframes draw{from{stroke-dashoffset:1}}
 .still .room{cursor:default}
 .room.moving{z-index:3;background-color:#fbfaf6}

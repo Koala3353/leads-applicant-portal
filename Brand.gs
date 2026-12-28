@@ -381,7 +381,7 @@ const BRAND = {
     found: ['There\'s nobody there. We left the light on for you, though.', 'There\'s nobody there. Your bed is already made.', 'There\'s nobody there now, and the door is open.']
   },
   /* ---------- the walk: all of Home for accepted people (#nw in Home.html). They're told they're almost there, they walk past
-     five stops and more and more eyes, and they reach a cabin. Inside, somebody at a desk tells them to take a number and have a seat:
+     five stops and more and more eyes, and they reach a hotel. I.R.I.S. is the television on the front desk, and tells them to take a number and have a seat:
      that's Room Call (BRAND.roomCall). Behind the desk are the monitors that were on them the whole way, and their file.
      Each time line is [big, the words after it] and follows their name, so read them together: "Mika, you're almost there and
      there are 38 nights left." {n} = nights left on Manila's calendar. ---------- */
@@ -402,15 +402,15 @@ const BRAND = {
     more: 'What is this?', less: 'Put it away',
     // once they've walked it: every stop but the next one is a single line, and the path is shorter
     fold: { stop: 'Stop {n}', opens: 'Opens {date}', on: '{date}', later: 'Not open yet' }, long: 'Take the long way again',
-    near: ['You\'re almost there', 'We know, we said that already. That cabin up ahead isn\'t on any of our maps. It\'s where you check in. The rooms are underneath.'],
+    near: ['You\'re almost there', 'We know, we said that already. This is the hotel. You won\'t find it on a map. It has a hundred rooms, and one of them is yours.'],
     wall: 'We saw you coming',
-    // what the big monitor noticed about their walk. Worked out on their own screen and never saved. {place} = one of phone, cabin, stop, trees
+    // what the big monitor noticed about their walk. Worked out on their own screen and never saved. {place} = one of hotel, stop, trees
     tape: {
       cam: 'CAM 0{n}', over: 'END OF TAPE',
       took: 'It took you {time} to get here.', stopped: 'You stopped {place} for {time}, and we\'d love to know what you were looking at.',
       once: 'You turned back once, and then you kept going.', back: 'You turned back {n} times, and you still kept going.', never: 'You didn\'t turn around once.',
       still: 'We have the whole walk on tape.', fast: 'You came through so quickly that the tape is mostly a blur.',
-      cabin: 'outside the cabin', stop: 'at stop {n}', trees: 'between the trees',
+      hotel: 'outside the hotel', stop: 'at stop {n}', trees: 'between the trees',
       second: 'one second', seconds: '{n} seconds', minute: 'one minute', minutes: '{n} minutes', and: ' and '
     },
     lights: 'There\'s one screen in here for each of the {n} people who got in, and the yellow one is yours.', counts: 'So far {paid} of you have paid, and {reqs} have sent the PNF and D&U.',
@@ -427,7 +427,7 @@ const BRAND = {
   /* ---------- the front desk, ?page=rooms (Rooms.html, RoomsApi.gs). {when} = Manila date and time ---------- */
   rooms: {
     file: 'FRONT_DESK.EXE', eyebrow: 'Room signups', title: 'The front desk',
-    lead: 'You\'re back in the cabin, and the night clerk is still up. This is where you pick your room for the Offsite. A few people get in early with a key from Room Call. The desk opens to everybody after that.',
+    lead: 'You\'re back in the lobby. This is where you pick your room for the Offsite. If you helped me reconnect the hotel and won a key, you get in early. The desk opens to everybody after that.',
     codeTitle: 'Got a key?', codeText: 'Type the code from your key tag and hand it over. It only works once, for whoever uses it first.',
     codeLabel: 'The 8 characters on your key tag', hand: 'Hand it over', handing: 'Checking the book',
     waitTitle: 'No key?', waitText: 'You don\'t need one if you can wait. The desk opens to everybody on {when}.', waitTba: 'You don\'t need one if you can wait. The core team hasn\'t set the opening time yet, and it will show up here when they do.',
@@ -453,13 +453,13 @@ const BRAND = {
   // Home's Room Call card: the bingo game that wins a key (renderRoomCall in Home.html). {when} = Manila date and time
   roomCall: {
     sign: 'Please remain seated',   // on the wall above the phone
-    // what whoever runs the desk says, and the roll of numbers
-    clerk: 'The night clerk',
-    says: { soon: 'The rooms are downstairs. I give out the first keys over the phone. Take a number and have a seat.', live: 'That\'s your phone. I\'m on the other end. Pick it up.', over: 'I\'ve hung up for the night. If you won a key, bring it to my desk.', open: 'You don\'t need a number anymore. Come to the desk and pick your room.', mine: 'You\'re already in my book. You can still have a seat.' },
+    // what I.R.I.S. says from the front desk, and the roll of numbers
+    who: 'I.R.I.S., front desk',
+    says: { soon: 'There you are. I have a room for you, but the hotel\'s network is down and every lock runs on it. I need your help to get it back up. Take a number and have a seat.', live: 'That\'s me calling. The lines are coming back up. Pick up the phone.', over: 'The network\'s back up, and I\'ve hung up for the night. If you won a key, bring it to the front desk.', open: 'You don\'t need a number anymore. The front desk is open, so go and pick your room.', mine: 'You\'re already in my book. You can still have a seat.' },
     pull: 'Take a number', number: 'YOUR NUMBER', numberNote: 'It\'s your subject number. Every phone rings at the same time, so nobody\'s ahead of you.',
     k: 'Room Call', soon: 'Your room phone rings on {when}.', tba: 'Your room phone is going to ring.', live: 'Your room phone is ringing.', over: 'The calls are over.', open: 'Room signups are open.',
-    text: 'It\'s a live game of bingo. I read out room numbers over the phone. Circle the ones that make up a key before the keys run out, and you pick your room before everybody else. The link is yours alone.',
-    textTba: 'It\'s a live game of bingo over the phone. If you win a key, you pick your room before everybody else. The time will show up here once it\'s set.',
+    text: 'It\'s a live game of bingo. I read out each room as its line comes back, and you connect the ones on your floor plan. Connect a whole key and I\'ll give you one. You pick your room before everybody else. The link is yours alone.',
+    textTba: 'It\'s a live game of bingo over the phone. You help me reconnect the rooms. If you win a key, you pick your room before everybody else. The time will show up here once it\'s set.',
     textLive: 'Pick up before the keys run out. If you\'re late you can still join.', textOver: 'If you won a key, take it to the front desk. Everybody else gets in on {when}.', textOverTba: 'If you won a key, take it to the front desk. Everybody else gets in a little later.', textOpen: 'You don\'t need a key anymore, so go and pick your room.', textMine: 'It\'s in the book. You can see it at the front desk whenever you like.',
     go: 'Open my line', goLive: 'Pick up', desk: 'Go to the front desk', have: 'I already have a code', sample: 'Preview: this opens a practice round, never their real link.',
     // the first screen of Home: what's next (renderNext). {left} = the countdown, {room} and {bed} come from the room board
@@ -727,7 +727,7 @@ const BRAND = {
       'WAITLISTED':   ['thinking', 'You\'re on the waitlist. I\'m keeping your file open on the desk.'],
       'ACCEPTED':     ['excited',  'You\'ve been cleared. Your file is ready.'],
       'REJECTED':     ['sad',      'I\'m sorry it wasn\'t a yes this time. Thank you for letting us read your file.'],   // no promise to keep the file (the rejection email)
-      'CONFIRMED':    ['love',     'You\'re confirmed. We\'ve been watching. We\'ll see you at camp.'],
+      'CONFIRMED':    ['love',     'You\'re confirmed. We\'ve been watching. We\'ll see you at the Offsite.'],
       'WITHDRAWN':    ['sad',      'You withdrew. Your file is closed. Message the core team if you have questions.']
     },
     tips: [                                // a random one each time someone taps I.R.I.S.
