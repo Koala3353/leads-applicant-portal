@@ -452,7 +452,7 @@ const BRAND = {
   },
   // Home's Room Call card: the bingo game that wins a key (renderRoomCall in Home.html). {when} = Manila date and time
   roomCall: {
-    sign: 'Please remain seated',   // on the wall above the phone
+    sign: 'Please remain seated',   // on the front of the desk
     // what I.R.I.S. says from the front desk, and the roll of numbers
     who: 'I.R.I.S., front desk',
     says: { soon: 'There you are. I have a room for you, but the network is down and every lock in the building runs on it. I need your help to get it back up. Take a number and have a seat.', live: 'That\'s me calling. The lines are coming back up. Pick up the phone.', over: 'The network\'s back up, and I\'ve hung up for the night. If you won a key, bring it to the front desk.', open: 'You don\'t need a number anymore. The front desk is open, so go and pick your room.', mine: 'You\'re already in my book. You can still have a seat.' },

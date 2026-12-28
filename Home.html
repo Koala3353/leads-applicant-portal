@@ -833,8 +833,8 @@
 
   /* ================= the walk: Home for accepted people =================
      They're told they're almost there, and scrolling walks them: the gate (#nwGate), five sheets by the path (#nwPath), a
-     hotel that isn't on any map (#nwNear), its lobby with I.R.I.S. and the Room Call phone on the desk (#nwRoom), the monitors behind the
-     desk and their file (#nwIn), and one last line (#nwEnd). The picture is one fixed canvas (NightWorld, Night in the
+     hotel that isn't on any map (#nwNear), its lobby with a wall of monitors (#nwIn), I.R.I.S. and the Room Call phone
+     on the front desk (#nwRoom), their file, and one last line (#nwEnd). The picture is one fixed canvas (NightWorld, Night in the
      script). Paper, ink, red for what's recording, blue for what's switched on. Yellow is kept for one thing: what's theirs. */
   .nw[hidden]{display:none}
   body.camper{background:#060607}
@@ -995,24 +995,22 @@
   .nw.short .mod.unfold:not(.lamp-next) > .ev{grid-row:2/4}
   .nw.short .nw-long{display:flex;align-items:center;min-height:44px;margin:22px max(18px,4.6vw) 0;padding:0 14px;border:0;background:#060607;color:#fff;box-shadow:0 0 0 1px #6b675d;font:400 1.05rem/1.3 var(--type);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
   .nw-long:focus-visible{outline:3px solid #fff;outline-offset:4px}
-  .nw.short .nw-room{min-height:0;padding-block:12vh}
   .nw.short .nw-near{min-height:95vh;min-height:95svh}
-  .nw.short .nw-in{padding-top:165vh;padding-top:165svh}
+  .nw.short .nw-in{padding-top:105vh;padding-top:105svh;padding-bottom:75vh}
   .nw.short .dossier{margin-top:30vh}
-  .nw.short .nw-room:not([hidden]) + .nw-in{padding-top:120vh;padding-top:120svh}
 
-  /* 3. the waiting room, and the phone in it */
-  .nw-room{position:relative;isolation:isolate;display:grid;align-content:center;min-height:118vh;min-height:118svh;padding:17vh max(20px,5vw)}
+  /* 4. at the front desk: I.R.I.S. and the phone */
+  .nw-room{display:grid;align-content:center;min-height:100vh;min-height:100svh;padding:14vh max(20px,5vw)}
   .nw-room[hidden]{display:none}
-  .nw-room > canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%;image-rendering:pixelated}
   .rcall{display:grid;grid-template-columns:minmax(0,1fr);gap:0;width:100%;max-width:1080px;margin:0 auto}
-  .rc-set{order:-1;display:grid;justify-items:center;margin:0 0 46px}
-  .rc-sign{margin:0 0 132px!important;padding:13px 20px 10px;background:#000ff0;color:#fff;box-shadow:inset 0 0 0 2px #000ff0,inset 0 0 0 4px #fff,0 4px 0 #060607;font:400 clamp(1.5rem,6.6vw,2rem)/1 var(--display)!important;letter-spacing:.02em;text-transform:uppercase;text-align:center}
+  .nw{--tv:min(186px,46vw);--ph:min(134px,33vw)}
+  .rc-spot{order:-1;justify-self:center;width:calc(var(--tv) + var(--ph) + 6px);height:calc(var(--tv)*.95);margin:0 0 104px}
+  .nw-set .rc-sign{position:absolute;left:50%;top:calc(100% + 34px);translate:-50% 0;width:max-content;margin:0!important;padding:11px 18px 8px;background:#000ff0;color:#fff;box-shadow:inset 0 0 0 2px #000ff0,inset 0 0 0 4px #fff,0 4px 0 #060607;font:400 clamp(1.2rem,5.4vw,1.6rem)/1 var(--display)!important;letter-spacing:.02em;text-transform:uppercase;text-align:center}
   html.at-desk .kuya,html.at-desk .kuya-recall{opacity:0;visibility:hidden}   /* there's only one I.R.I.S.: on the desk means not in the corner */
-  .rc-desk{display:flex;align-items:flex-end;justify-content:center;gap:6px}
-  .rcall svg{display:block;height:auto;margin:0}#rcTv{width:min(186px,46vw)}#rcPhone{width:min(134px,33vw)}
+  .nw-set{position:absolute;left:0;top:0;display:flex;align-items:flex-end;gap:6px;opacity:0;visibility:hidden;transform-origin:0 0;pointer-events:none}
+  .nw-set svg{display:block;flex:none;height:auto;margin:0}#rcTv{width:var(--tv)}#rcPhone{width:var(--ph)}
   .lb-iris{transition:transform .35s cubic-bezier(.2,.8,.3,1)}.lb-lid{transform:scaleY(0);transform-origin:50% 58px;animation:lbBlink 6.4s linear infinite}
-  .lb-pupil{transform-origin:82px 108px;transition:transform .5s}.rcall.live .lb-pupil{transform:scale(1.45)}.lb-rec{animation:lbRec 1.4s steps(1) infinite}
+  .lb-pupil{transform-origin:82px 108px;transition:transform .5s}.nw-set.live .lb-pupil{transform:scale(1.45)}.lb-rec{animation:lbRec 1.4s steps(1) infinite}
   @keyframes lbBlink{0%,95%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
   @keyframes lbRec{50%{opacity:.15}}
   .calm .lb-lid,.calm .lb-rec{animation:none}
@@ -1041,20 +1039,20 @@
   .rcall .rc-go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin-top:20px}
   .rcall .rc-have[hidden]{display:none}
   .rcall .rc-s{margin:14px 0 0;font:400 .95rem/1.45 var(--type);color:#e9e6dc}
-  .rcall.live .rc-hs{transform-origin:100px 40px;animation:rcRing 2.4s linear infinite}
-  .rcall.live .rc-lamp{fill:#ff3a2a;animation:rcLamp 1.2s steps(1) infinite}
+  .nw-set.live .rc-hs{transform-origin:100px 40px;animation:rcRing 2.4s linear infinite}
+  .nw-set.live .rc-lamp{fill:#ff3a2a;animation:rcLamp 1.2s steps(1) infinite}
   @keyframes rcRing{0%,58%,100%{transform:none}5%,17%,29%,41%,53%{transform:rotate(-2.2deg) translateY(-2px)}11%,23%,35%,47%{transform:rotate(2.2deg)}}
   @keyframes rcLamp{50%{fill:#5a1512}}
 
-  /* 4. the hotel, and what's in it */
+  /* 3. the building, and its lobby */
   .nw-near{display:flex;flex-direction:column;justify-content:center;max-width:1240px;min-height:150vh;min-height:150svh;margin:0 auto;padding:0 max(20px,5vw)}
   .nw-near .strip{max-width:34em}
-  .nw-in{padding:215vh max(20px,5vw) 0;padding-top:215svh}
-  .nw-near:has(+ .nw-room:not([hidden])){margin-bottom:125vh;margin-bottom:125svh}   /* time to walk up to the doors and see who's on the desk */
-  .nw-room:not([hidden]) + .nw-in{padding-top:150vh;padding-top:150svh}
+  .nw-in{padding:125vh max(20px,5vw) 90vh;padding-top:125svh}
+  .nw-dos{padding:0 max(20px,5vw)}
+  .nw-near{margin-bottom:105vh!important;margin-bottom:105svh!important}   /* time to walk up to the doors and see who's on the desk */
   .nw-wall{max-width:640px;margin:0 auto;text-align:center}
   .nw-wall h2 span{padding:0 .18em;background:#060607;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-  .nw-wall h2{line-height:1.12}
+  .nw-wall h2{line-height:1.12}.nw-wall .strip{text-wrap:balance}
   /* their file: a manila folder with one sheet in it */
   .dossier{position:relative;max-width:580px;margin:62vh auto 0;padding:34px 24px 30px;background:radial-gradient(circle,rgba(27,27,27,.16) 0 .8px,transparent 1.2px) 0 0/5px 5px,var(--pap);color:#1b1b1b;rotate:-.7deg;box-shadow:0 0 0 1px #060607,0 0 0 12px #b9a878,0 0 0 13px #060607,14px 20px 0 9px #060607}
   .dz-tab{position:absolute;left:14px;bottom:calc(100% + 11px);margin:0;padding:9px 18px 5px;background:#b9a878;color:#111;box-shadow:0 0 0 1px #060607;font:400 1.25rem/1 var(--os);letter-spacing:.05em;clip-path:inset(-1px -1px 0 -1px)}
@@ -1102,8 +1100,8 @@
     .nw .stamp{right:20px;bottom:22px}.nw .stamp b{font-size:2.1rem}
     .nw .mod:has(.stamp) .go{padding-right:164px}
     .nw-near .strip,.nw .strip{font-size:1.25rem}
-    .rcall{grid-template-columns:minmax(0,1fr) auto;gap:0 7vw;align-items:end}
-    .rc-set{order:0;margin:0}.rc-sign{margin-bottom:150px!important}#rcTv{width:250px}#rcPhone{width:178px}
+    .rcall{grid-template-columns:minmax(0,1fr) auto;gap:0 7vw;align-items:center}
+    .nw{--tv:250px;--ph:178px}.rc-spot{order:0;margin:0 0 150px}
     .nw-cap{font-size:1.3rem}
   }
   @media (max-height:660px) and (max-width:560px){   /* a small phone: everything they need still fits above the two corner buttons */
@@ -1330,11 +1328,31 @@
 
 <? var NW = BRAND.nightWatch; ?>
 <!-- the walk: the whole of Home for accepted people (ACCEPTED / CONFIRMED, results out). Everybody else never sees it.
-     The gate > the path (their five steps) > the hotel > its lobby, with I.R.I.S. on the front desk (Room Call) > the monitors, their file.
+     The gate > the path (their five steps) > the hotel > its lobby (a wall of monitors) > the front desk in it, with I.R.I.S. (Room Call) > their file.
      Filled by renderCampFeed, renderSteps, renderDueStrip, renderRoomCall and renderDossier; the step cards (#mods) and the
      core team's note (#statusNote) move in here. The camera picture and every effect is Night, in the script. -->
 <section class="nw" id="nw" aria-labelledby="nwName" hidden>
-  <div class="campfeed" id="campFeed"><canvas id="nwWorld" aria-hidden="true"></canvas><button type="button" class="cf-box off" id="cfLook" aria-label="<?= BRAND.campFeed.look ?>"><b id="cfTag" aria-hidden="true"><?= BRAND.campFeed.one ?></b></button><div class="nw-re" id="nwRe" aria-hidden="true"><b id="nwReCam"></b><b id="nwReAt"></b></div></div>
+  <div class="campfeed" id="campFeed"><canvas id="nwWorld" aria-hidden="true"></canvas><button type="button" class="cf-box off" id="cfLook" aria-label="<?= BRAND.campFeed.look ?>"><b id="cfTag" aria-hidden="true"><?= BRAND.campFeed.one ?></b></button><div class="nw-re" id="nwRe" aria-hidden="true"><b id="nwReCam"></b><b id="nwReAt"></b></div>
+    <!-- what stands on the front desk: I.R.I.S. and the Room Call phone. Night moves it with the camera -->
+    <div class="nw-set" id="nwSet" aria-hidden="true"><svg id="rcTv" viewBox="0 0 200 190" aria-hidden="true">
+        <defs><clipPath id="lbEye"><path d="M30 108Q82 60 134 108Q82 156 30 108Z"/></clipPath><clipPath id="lbScreen"><rect x="20" y="58" width="124" height="100" rx="17"/></clipPath>
+          <radialGradient id="lbIris"><stop offset="0" stop-color="#1c2021"/><stop offset=".5" stop-color="#8d9c9d"/><stop offset=".82" stop-color="#4b5a5c"/><stop offset="1" stop-color="#070808"/></radialGradient>
+          <radialGradient id="lbGlass"><stop offset="0" stop-color="#39433f"/><stop offset="1" stop-color="#0b0f0d"/></radialGradient><pattern id="lbLines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4v1.6H0z" fill="#000"/></pattern></defs>
+        <path d="M92 44L46 5M100 44l44-36" stroke="#8b887d" stroke-width="3.4"/><circle cx="46" cy="5" r="4.5" fill="#d8d4c6"/><circle cx="144" cy="8" r="4.5" fill="#d8d4c6"/><path d="M78 46q18-17 36 0z" fill="#3b3934"/>
+        <path d="M26 174h20v11H26zM154 174h20v11h-20z" fill="#2a2824"/><rect x="5" y="44" width="190" height="134" rx="13" fill="#a9a598"/><path d="M18 44h164c7 0 13 6 13 13v5H5v-5c0-7 6-13 13-13z" fill="#e9e6dc"/>
+        <rect x="13" y="51" width="138" height="114" rx="21" fill="#1d1b18"/><g clip-path="url(#lbScreen)"><rect x="20" y="58" width="124" height="100" fill="url(#lbGlass)"/>
+          <g clip-path="url(#lbEye)"><rect x="28" y="60" width="110" height="96" fill="#e9e6dc"/><path d="M28 106l17-4 6 5M30 112l13 4 7-3M136 104l-15-4-6 5M134 111l-12 5" stroke="#b3261e" stroke-width="1.5" fill="none"/>
+            <g class="lb-iris" id="rcIris"><circle cx="82" cy="108" r="23" fill="url(#lbIris)"/><circle class="lb-pupil" cx="82" cy="108" r="10" fill="#000"/><circle cx="90" cy="99" r="4.2" fill="#fff"/></g><rect class="lb-lid" x="28" y="58" width="110" height="100" fill="#151a18"/></g>
+          <path d="M30 108Q82 60 134 108Q82 156 30 108Z" fill="none" stroke="#000" stroke-width="3"/><rect x="20" y="58" width="124" height="100" fill="url(#lbLines)" opacity=".3"/><circle class="lb-rec" cx="32" cy="70" r="4" fill="#ff2a2a"/></g>
+        <circle cx="173" cy="74" r="9.5" fill="#2a2824"/><path d="M173 66v8" stroke="#e9e6dc" stroke-width="3"/><circle cx="173" cy="99" r="7.5" fill="#2a2824"/><path d="M162 118h22M162 125h22M162 132h22M162 139h22" stroke="#5a564c" stroke-width="2.6"/><text x="82" y="175" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" letter-spacing="2" fill="#1d1b18">I.R.I.S.</text>
+      </svg>
+      <svg id="rcPhone" viewBox="8 8 184 138" aria-hidden="true">
+        <path d="M44 62h112l22 74c1 5-1 8-6 8H28c-5 0-7-3-6-8z" fill="#a9a598"/><path d="M44 62h112l5 17H39z" fill="#d8d4c6"/><path d="M62 82h62v52H62z" fill="#14120f"/>
+        <g fill="#e9e6dc"><path d="M66 86h16v9H66zM85 86h16v9H85zM104 86h16v9h-16zM66 98h16v9H66zM85 98h16v9H85zM104 98h16v9h-16zM66 110h16v9H66zM85 110h16v9H85zM104 110h16v9h-16zM66 122h16v9H66zM85 122h16v9H85zM104 122h16v9h-16z"/></g>
+        <rect class="rc-lamp" x="136" y="88" width="16" height="8" fill="#5a1512"/><path d="M56 50h18v14H56zM126 50h18v14h-18z" fill="#6d695e"/>
+        <g class="rc-hs"><path d="M18 58c-6-26 30-44 82-44s88 18 82 44c-1 5-5 7-10 7h-26c-6 0-9-3-9-9v-9c-22-5-52-5-74 0v9c0 6-3 9-9 9H28c-5 0-9-2-10-7z" fill="#e9e6dc"/><path d="M22 50c4-20 36-32 78-32s74 12 78 32c-10-15-40-23-78-23s-68 8-78 23z" fill="#fff"/></g>
+      </svg>
+      <p class="rc-sign"><?= BRAND.roomCall.sign ?></p></div></div>
   <p class="nw-cap" id="cfCap" role="status"></p>
 
   <div class="nw-gate" id="nwGate">
@@ -1357,10 +1375,13 @@
 
   <!-- the hotel: outside it, then in through the doors -->
   <div class="nw-near" id="nwNear"><h2><?= NW.near[0] ?></h2><p class="strip"><span><?= NW.near[1] ?></span></p></div>
-  <!-- in through the doors: the lobby. I.R.I.S. is the television on the front desk. It tells them to take a number (their subject number) and
+  <!-- in through the doors: the lobby, with a wall of monitors behind the front desk -->
+  <div class="nw-in" id="nwIn">
+    <div class="nw-wall"><h2><span><?= NW.wall ?></span></h2><p class="strip"><span id="nwTape"></span></p><p class="strip"><span id="nwLights"></span></p></div>
+  </div>
+  <!-- up to the front desk (drawn by Night; #rcSpot keeps its place beside the words). I.R.I.S. is the television on it. It tells them to take a number (their subject number) and
        have a seat, and the Room Call phone is right beside it (renderRoomCall; HomeApi.gs roomCall). It rings while the game is on. -->
   <div class="nw-room" id="nwRoom" hidden>
-    <canvas aria-hidden="true"></canvas>
     <section class="rcall" id="rcall" aria-labelledby="rcH">
       <div>
         <p class="rc-who"><?= BRAND.roomCall.who ?></p>
@@ -1375,31 +1396,12 @@
         <div class="rc-go"><a class="btn" id="rcGo" target="_top" rel="noopener"></a><a class="rc-have" id="rcHave" target="_top" href="<?= baseUrl ?>?page=rooms"><?= BRAND.roomCall.have ?></a></div>
         <p class="rc-s" id="rcS" hidden><?= BRAND.roomCall.sample ?></p>
       </div>
-      <div class="rc-set"><p class="rc-sign" id="rcSign"><?= BRAND.roomCall.sign ?></p>
-      <div class="rc-desk" id="rcDesk"><svg id="rcTv" viewBox="0 0 200 190" aria-hidden="true">
-        <defs><clipPath id="lbEye"><path d="M30 108Q82 60 134 108Q82 156 30 108Z"/></clipPath><clipPath id="lbScreen"><rect x="20" y="58" width="124" height="100" rx="17"/></clipPath>
-          <radialGradient id="lbIris"><stop offset="0" stop-color="#1c2021"/><stop offset=".5" stop-color="#8d9c9d"/><stop offset=".82" stop-color="#4b5a5c"/><stop offset="1" stop-color="#070808"/></radialGradient>
-          <radialGradient id="lbGlass"><stop offset="0" stop-color="#39433f"/><stop offset="1" stop-color="#0b0f0d"/></radialGradient><pattern id="lbLines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4v1.6H0z" fill="#000"/></pattern></defs>
-        <path d="M92 44L46 5M100 44l44-36" stroke="#8b887d" stroke-width="3.4"/><circle cx="46" cy="5" r="4.5" fill="#d8d4c6"/><circle cx="144" cy="8" r="4.5" fill="#d8d4c6"/><path d="M78 46q18-17 36 0z" fill="#3b3934"/>
-        <path d="M26 174h20v11H26zM154 174h20v11h-20z" fill="#2a2824"/><rect x="5" y="44" width="190" height="134" rx="13" fill="#a9a598"/><path d="M18 44h164c7 0 13 6 13 13v5H5v-5c0-7 6-13 13-13z" fill="#e9e6dc"/>
-        <rect x="13" y="51" width="138" height="114" rx="21" fill="#1d1b18"/><g clip-path="url(#lbScreen)"><rect x="20" y="58" width="124" height="100" fill="url(#lbGlass)"/>
-          <g clip-path="url(#lbEye)"><rect x="28" y="60" width="110" height="96" fill="#e9e6dc"/><path d="M28 106l17-4 6 5M30 112l13 4 7-3M136 104l-15-4-6 5M134 111l-12 5" stroke="#b3261e" stroke-width="1.5" fill="none"/>
-            <g class="lb-iris" id="rcIris"><circle cx="82" cy="108" r="23" fill="url(#lbIris)"/><circle class="lb-pupil" cx="82" cy="108" r="10" fill="#000"/><circle cx="90" cy="99" r="4.2" fill="#fff"/></g><rect class="lb-lid" x="28" y="58" width="110" height="100" fill="#151a18"/></g>
-          <path d="M30 108Q82 60 134 108Q82 156 30 108Z" fill="none" stroke="#000" stroke-width="3"/><rect x="20" y="58" width="124" height="100" fill="url(#lbLines)" opacity=".3"/><circle class="lb-rec" cx="32" cy="70" r="4" fill="#ff2a2a"/></g>
-        <circle cx="173" cy="74" r="9.5" fill="#2a2824"/><path d="M173 66v8" stroke="#e9e6dc" stroke-width="3"/><circle cx="173" cy="99" r="7.5" fill="#2a2824"/><path d="M162 118h22M162 125h22M162 132h22M162 139h22" stroke="#5a564c" stroke-width="2.6"/><text x="82" y="175" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" letter-spacing="2" fill="#1d1b18">I.R.I.S.</text>
-      </svg>
-      <svg id="rcPhone" viewBox="8 8 184 138" aria-hidden="true">
-        <path d="M44 62h112l22 74c1 5-1 8-6 8H28c-5 0-7-3-6-8z" fill="#a9a598"/><path d="M44 62h112l5 17H39z" fill="#d8d4c6"/><path d="M62 82h62v52H62z" fill="#14120f"/>
-        <g fill="#e9e6dc"><path d="M66 86h16v9H66zM85 86h16v9H85zM104 86h16v9h-16zM66 98h16v9H66zM85 98h16v9H85zM104 98h16v9h-16zM66 110h16v9H66zM85 110h16v9H85zM104 110h16v9h-16zM66 122h16v9H66zM85 122h16v9H85zM104 122h16v9h-16z"/></g>
-        <rect class="rc-lamp" x="136" y="88" width="16" height="8" fill="#5a1512"/><path d="M56 50h18v14H56zM126 50h18v14h-18z" fill="#6d695e"/>
-        <g class="rc-hs"><path d="M18 58c-6-26 30-44 82-44s88 18 82 44c-1 5-5 7-10 7h-26c-6 0-9-3-9-9v-9c-22-5-52-5-74 0v9c0 6-3 9-9 9H28c-5 0-9-2-10-7z" fill="#e9e6dc"/><path d="M22 50c4-20 36-32 78-32s74 12 78 32c-10-15-40-23-78-23s-68 8-78 23z" fill="#fff"/></g>
-      </svg></div></div>
+      <div class="rc-spot" id="rcSpot" aria-hidden="true"></div>
     </section>
   </div>
 
-  <!-- behind the desk: the monitors, and their file -->
-  <div class="nw-in" id="nwIn">
-    <div class="nw-wall"><h2><span><?= NW.wall ?></span></h2><p class="strip"><span id="nwTape"></span></p><p class="strip"><span id="nwLights"></span></p></div>
+  <!-- their file -->
+  <div class="nw-dos">
     <div class="dossier" id="dossier">
       <p class="dz-tab" aria-hidden="true"><?= BRAND.dossier.tab ?> <b id="dzNo"></b></p>
       <h3><?= BRAND.dossier.briefTitle ?></h3>
@@ -2155,11 +2157,11 @@
   function renderRoomCall(ctx) {
     const c = ctx.roomCall, box = $('rcall'), T = BRAND.roomCall, desk = document.body.dataset.base + '?page=rooms', sat = ms => whenLong(new Date(ms).toISOString());
     clearTimeout(renderRoomCall.timer);
-    $('nwRoom').hidden = !c; box.classList.remove('live'); if (!c) return;
+    $('nwRoom').hidden = !c; [box, $('nwSet')].forEach(e => e.classList.remove('live')); if (!c) return;
     const now = Date.now(), open = c.openAt && now >= c.openAt, over = c.start && now >= c.ends, live = c.start && now >= c.start && !over && !open;
     const v = c.mine ? [myRoom(c.mine), T.textMine, T.next.see] : open ? [T.open, T.textOpen, T.desk] : over ? [T.over, c.openAt ? T.textOver.replace('{when}', sat(c.openAt)) : T.textOverTba, T.desk]
       : live ? [T.live, T.textLive, T.goLive] : c.start ? [T.soon.replace('{when}', sat(c.start)), T.text, T.go] : [T.tba, T.textTba, T.go];
-    box.classList.toggle('live', !!live);
+    [box, $('nwSet')].forEach(e => e.classList.toggle('live', !!live));
     $('rcH').textContent = v[0]; $('rcT').textContent = v[1]; $('rcGo').textContent = v[2];
     $('rcGo').href = c.mine || open || over ? desk : c.link;
     $('rcHave').hidden = !!(c.mine || open || over) || !c.start || now < c.start;   // nobody has a code before the game starts
@@ -2254,8 +2256,8 @@
      One small grey drawing, made a few times a second and printed through a halftone screen like a photocopy of a camera
      feed: black, paper, a little red and blue, and one yellow that is always theirs. Everything stands at a distance in
      metres, so scrolling walks the camera down the path from the gate (z = 0), past five cameras on poles and more eyes
-     than there should be, to a hotel that isn't on any map (z = HOTEL), with I.R.I.S. on the front desk. Past its door (z = DOOR) it's a room: a wall of
-     monitors with their own walk played back on the big one. The people and the eyes
+     than there should be, to a hotel that isn't on any map (z = HOTEL), with I.R.I.S. on the front desk. Past its doors (z = DOOR) it's the lobby: a wall of
+     monitors with their own walk played back on the big one, the desk in front of it, and chairs. The people and the eyes
      are cut out of one small picture (NightArt.html); nobody's face can be made out, ever: it's blurred, and the tape slips. */
   const NightWorld = (function () {
     const HOTEL = 104, DOOR = HOTEL - .9, POSTS = [7.5, 14, 25, 36.5, 48], POLES = [59, 70, 81, 92];
@@ -2291,11 +2293,6 @@
         }
       }
       to.putImageData(img, 0, 0);
-    }
-    /** One still picture for a page canvas: draw(g, w, h) in page pixels. */
-    function still(canvas, w, h, draw, o) {
-      const px = 2, W = Math.max(1, Math.round(w / px)), H = Math.max(1, Math.round(h / px)), g = sheetOf(W, H).getContext('2d', { willReadFrequently: true });
-      canvas.width = W; canvas.height = H; g.scale(1 / px, 1 / px); draw(g, w, h); print(g, W, H, canvas.getContext('2d'), o || {});
     }
     function blob(c, x, y, rx, ry, v, a) {
       c.save(); c.translate(x, y); c.scale(1, ry / rx); const q = c.createRadialGradient(0, 0, 0, 0, 0, rx);
@@ -2447,7 +2444,7 @@
         const S = sky(s.hour), cz = s.z, view = 62, power = 1 - s.dark, cam = 1.55 + (s.still ? 0 : Math.sin(cz * 2.4) * .035), cx = pathX(cz + 1.5) * .8, sway = s.still ? 0 : Math.sin(s.t * .31) * .6;
         const X = (x, d) => W * s.cx + sway + (x - cx) * F / d, Y = d => hz + cam * F / d;
         const seen = []; stamps = []; s.whoAt = s.big = null;
-        if (cz >= DOOR) { inside(s); print(g, W, H, out, { img: img, noise: noise, still: s.still }); return finish(); }
+        if (cz >= DOOR) { inside(s, W * .5 + sway); print(g, W, H, out, { img: img, noise: noise, still: s.still }); return finish(); }
         fogSheet(S);
         // sky, moon, hills
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -2499,8 +2496,7 @@
           g.globalCompositeOperation = 'lighter'; blob(g, bx, by, br, br, 120, .34 * s.beam.a); g.globalAlpha = s.beam.a; g.drawImage(L, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
         }
         if (s.dark > 0) { g.fillStyle = grey(0, .95 * s.dark); g.fillRect(0, 0, W, H); seen.forEach(a => eye(...a)); }   // the power goes, and their eyes don't
-        const door = smooth(DOOR - 2.2, DOOR - .1, cz); if (door > 0) { g.fillStyle = grey(0, door); g.fillRect(0, 0, W, H); stamps.length = 0; }
-        if (light && power > .03 && door < .5) light();
+        if (light && power > .03) light();
         print(g, W, H, out, { img: img, noise: noise, still: s.still }); finish();
         if (s.who && s.who.z - cz > 1.1) { const d = s.who.z - cz, k = F / d * px; s.whoAt = [X(s.who.x, d) * px, (hz + cam * F / d) * px, k]; }
       }
@@ -2571,7 +2567,7 @@
         // downstairs: two dark windows, the canopy, and the doors
         [-4.3, 2.35].forEach(a => { rect(a - .08, .75, 2.1, 1.75, 66); rect(a, .83, 1.94, 1.59, 5); rect(a + .16, .83, .1, 1.59, 22); rect(a + 1.5, .83, .1, 1.59, 22); });
         const dl = -1.15, dw = 2.3, dh = 2.42, D = P(dl, dh); rect(dl - .14, 0, dw + .28, dh + .14, 112); g.fillStyle = '#000'; g.fillRect(D[0], D[1], dw * k, dh * k);
-        g.save(); g.beginPath(); g.rect(D[0], D[1], dw * k, dh * k); g.clip(); lobby(x, d, s, power); g.restore();
+        g.save(); g.beginPath(); g.rect(D[0], D[1], dw * k, dh * k); g.clip(); lobby(s, { q: Math.min(-.01, HOTEL - .9 - (HOTEL - d)), dw: room ? room.far + 4.34 + d - .9 : 20, cx: x, hz: hz, u: 0, power: power, out: true }); g.restore();
         fill([[dl, 0], [dl, dh], [dl - .62, dh + .16], [dl - .62, -.2]], 13); fill([[dl + dw, 0], [dl + dw, dh], [dl + dw + .62, dh + .16], [dl + dw + .62, -.2]], 13);   // both of them, left open
         g.strokeStyle = grey(92, 1); g.lineWidth = Math.max(.5, .04 * k); [[dl, -1], [dl + dw, 1]].forEach(([a, m]) => { g.beginPath(); [[a, 0], [a + .62 * m, -.2], [a + .62 * m, dh + .16], [a, dh]].forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...P(...p))); g.stroke(); });
         fill([[-2.1, 2.72], [2.1, 2.72], [2.3, 3.14], [-2.3, 3.14]], 6); rect(-2.3, 3.12, 4.6, .07, 130); for (let i = 0; i < 9; i++) { const c = P(-1.9 + i * .475, 2.68), o = power * (s.still || (Math.floor(t * 3) + i) % 3 ? .95 : .35); g.fillStyle = grey(250 * o, 1); g.beginPath(); g.arc(c[0], c[1], Math.max(.6, .06 * k), 0, 7); g.fill(); }
@@ -2580,17 +2576,6 @@
         const mine = P(-4.55 + 3 * 1.98 + .59, 3.85 + 2.2 + .67);
         return () => { const a = power * smooth(26, 40, d); if (a > .02) stamps.push([mine[0], mine[1], Math.max(2, Math.round(.4 * k)), a, '#ff0']); };
       }
-      /** Seen through the doors: the front desk, a television on it, and an eye on the television. It's already looking at you. */
-      function lobby(x, d, s, power) {
-        const k = F / (d + 3.6), cx = W * s.cx + (x - W * s.cx) * k * d / F, Q = (a, b, w, h, v) => { g.fillStyle = grey(v, 1); g.fillRect(cx + a * k, hz + (1.55 - b - h) * k, w * k, h * k); }, on = power * (s.still ? 1 : .93 + .07 * Math.sin(s.t * 11));
-        Q(-3, 0, 6, 4, 20); blob(g, cx, hz + .05 * k, 2.4 * k, 1.9 * k, 190, .75 * on); Q(-3, 0, 6, .1, 40);
-        Q(-1.5, 0, 3, .92, 10); Q(-1.6, .9, 3.2, .08, 150);
-        Q(-.72, .98, 1.44, 1.06, 178); Q(-.72, 2, 1.44, .04, 225); Q(-.62, 1.08, 1, .86, 4); Q(.48, 1.7, .14, .14, 30); Q(.48, 1.44, .14, .14, 30);
-        g.strokeStyle = grey(170, 1); g.lineWidth = Math.max(.5, .03 * k); g.beginPath(); g.moveTo(cx - .1 * k, hz - .49 * k); g.lineTo(cx - .42 * k, hz - .86 * k); g.moveTo(cx - .1 * k, hz - .49 * k); g.lineTo(cx + .24 * k, hz - .84 * k); g.stroke();
-        const ex = cx - .12 * k, ey = hz + .04 * k, w = .74 * k; blob(g, ex, ey, .5 * k, .43 * k, 120, .7 * on);
-        if (on > .1) { g.save(); g.translate(ex, ey); if (ready && w > 7) layers(g, w, 0, !s.still && s.t % 5.3 < .14 ? 2 : 0, 0, s.still ? 0 : .25 * Math.sin(s.t * .6), .1); else { g.fillStyle = grey(235, 1); g.beginPath(); g.ellipse(0, 0, w * .42, w * .2, 0, 0, 7); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, w * .15, 0, 7); g.fill(); } g.restore(); }
-      }
-
       /* ---- inside ---- */
       /** The wall of monitors: one for each accepted person around one big screen. Returns nothing; which one is theirs is up to rnd. */
       function wall(n, rnd) {
@@ -2600,7 +2585,8 @@
         for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) if (!(i >= left && i < left + 6 && j >= top && j < top + 6)) cells.push({ i: i, j: j, far: Math.hypot((i - C / 2 + .5) * 4 / 3, j - R / 2 + .5), on: rnd(), f: Math.floor(rnd() * 20), at: rnd() * 60 });
         cells.sort((a, b) => a.far - b.far); cells.forEach((c, k) => { c.dead = k >= n; });   // more places than people: the corners stay empty
         const near = cells.filter(c => !c.dead && (c.j < top || c.j >= top + 6 ? c.i > 0 && c.i < C - 1 : true)).slice(0, 16), mine = near[Math.floor(rnd() * near.length)] || cells[0]; mine.you = true;
-        room = { C: C, R: R, top: top, left: left, cells: cells, tall: tall };
+        // how big the wall is in metres, and how far off it they stop first (far): all of it fits in the picture there
+        const cw = tall ? W * .97 / C : Math.min(W * .97 / C, H * .84 / (R * .75)), high = tall ? 6.6 : 4.6; room = { C: C, R: R, top: top, left: left, cells: cells, tall: tall, m: high / (R * .75), far: F / (.74 * cw * .75 * R / high) };
         if (!feeds.length) for (let k = 0; k < 40; k++) feeds.push(feed(Math.floor(k / 2), k % 2));
       }
       /** One of the small pictures: somebody, somewhere, who hasn't noticed. Two of each, so they shift their weight. */
@@ -2632,22 +2618,44 @@
         if (o.snow > 0) { g.globalAlpha = o.snow; snow(x, y, w, h, 260); g.globalAlpha = 1; }
         g.restore();
       }
-      /** Past the door: q metres in. The screens come on, one by one, with the big one last. */
-      function inside(s) {
-        const q = s.z - DOOR, rm = room, cw = rm.tall ? W * .97 / rm.C : Math.min(W * .97 / rm.C, H * .84 / (rm.R * .75)), ch = cw * .75, in1 = smooth(0, 7, q);
-        const zoom = (.66 + .34 * in1 + .04 * smooth(7, 16, q)), X0 = W / 2 - s.lean * W * .012, Y0 = H * (rm.tall ? .43 : .47), power = 1 - s.dark;
-        const X = i => X0 + (i - rm.C / 2) * cw * zoom, Y = j => Y0 + (j - rm.R / 2) * ch * zoom, w = cw * zoom, h = ch * zoom, gap = Math.max(1, w * .055);
-        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = grey(5, 1); g.fillRect(0, 0, W, H); s.big = null;
-        if (q < 22.6) {
-          g.fillStyle = grey(13, 1); g.fillRect(X(0) - w * .3, Y(0) - h * .3, w * (rm.C + .6), h * (rm.R + .6));
+      /** Past the doors, q metres in. First the whole lobby, then (near, 0 to 1) up to the front desk, which ends up exactly where the page
+          keeps a place for it (spot = { x, y, w }: the middle and the top of the desk, and how wide what stands on it is, in page pixels). So it
+          scrolls with the words beside it. Sets s.set: where the television and the phone (#nwSet, real elements) go. */
+      function inside(s, cx) {
+        const q = s.z - DOOR, u = s.spot ? s.near : 0, v = { q: q, dw: room.far + Math.max(0, 7 - q) * .62 - .3 * smooth(7, 16, q), cx: cx, hz: hz, u: u, power: 1 - s.dark };
+        if (u > 0) {
+          const k0 = F / (v.dw - GAP), k1 = s.spot.w / px / SET, k = k0 * Math.pow(k1 / k0, u);
+          v.dw = F / k + GAP; v.cx += (s.spot.x / px - cx) * u; v.hz += (s.spot.y / px - .5 * k1 - hz) * u;
+        }
+        lobby(s, v);
+      }
+      const GAP = 2.4, SET = 1.66;   // metres: from the desk to the wall behind it, and the television and the phone side by side
+      /** The lobby: the wall of monitors, the front desk with I.R.I.S. and the phone on it, and the chairs. It's the same room through the open doors
+          (v.out: the screens are still off) as it is inside, so there's no cut when they walk in. v = { q, dw (metres to the wall), cx, hz, u, power }. */
+      function lobby(s, v) {
+        const rm = room, k = F / v.dw, kd = F / (v.dw - GAP), q = v.q, u = v.u, eye = v.hz, power = v.power, turn = s.lean * W * .012, cx = v.cx - turn, dx = v.cx - turn * 1.9;
+        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = grey(9, 1); g.fillRect(0, 0, W, H); if (!v.out) s.big = null; if (!rm) return;
+        const w = rm.m * k, h = w * .75, B = Math.max(rm.tall ? 2.3 : 4.4, rm.C * rm.m / 2 + .5), bottom = eye + .6 * k, Y0 = bottom - rm.R * h, X = i => cx + (i - rm.C / 2) * w, Y = j => Y0 + j * h, gap = Math.max(v.out ? .5 : 1, w * .055), fl = eye + 1.55 * k;
+        const lit = power * (.7 + .5 * smooth(.6, 3.4, q)) * (1 - .55 * u);
+        if (bottom > -h) {
+          // the walls, the ceiling and its lamps. The rooms are down both sides: all of them locked, with a red light on each
+          const P = (a, b, d) => [cx + a * F / d, eye + (1.55 - b) * F / d], quad = (v, ...p) => { g.fillStyle = grey(v, 1); g.beginPath(); p.forEach((e, i) => g[i ? 'lineTo' : 'moveTo'](...P(...e))); g.fill(); }, hi = 1.55 + (eye - Y0) / k + .5, D = v.dw, N = .55;
+          quad(20 + 14 * lit, [-B, 0, D], [B, 0, D], [B, hi, D], [-B, hi, D]);
+          quad(11 + 8 * lit, [-B, hi, D], [B, hi, D], [B, hi, N], [-B, hi, N]);
+          [-1, 1].forEach(m => {
+            quad(28 + 34 * lit, [m * B, 0, D], [m * B, hi, D], [m * B, hi, N], [m * B, 0, N]);
+            for (let i = 0; i < 3; i++) { const a = D - .9 - i * 2.3, b = a - 1.05; if (b < N) break; const f = a + .08, n = Math.max(N, b - .08); quad(70 + 30 * lit, [m * B, 0, f], [m * B, 2.2, f], [m * B, 2.2, n], [m * B, 0, n]); quad(10, [m * B, 0, a], [m * B, 2.12, a], [m * B, 2.12, b], [m * B, 0, b]); const c = P(m * B, 1.1, b + .16); if (!v.out && u < .5 && c[0] > 0 && c[0] < W) stamps.push([c[0], c[1], Math.max(1, Math.round(.05 * F / b)), .95 * power, '#ff2a2a']); }
+          });
+          for (let i = 0; i < 4; i++) { const a = D - .8 - i * 1.9, b = a - .8; if (b < N) break; [-1, 1].forEach(m => quad(power * (i === 1 && m > 0 && !s.still && s.t % 7 < .3 ? 40 : 232) * (1 - .5 * u), [m * B * .42 - .12, hi - .02, a], [m * B * .42 + .12, hi - .02, a], [m * B * .42 + .12, hi - .02, b], [m * B * .42 - .12, hi - .02, b])); }
+          g.fillStyle = grey(15, 1); g.fillRect(X(0) - w * .3, Y(0) - h * .3, w * (rm.C + .6), h * (rm.R + .6));
           for (const c of rm.cells) {
             const x = X(c.i) + gap, y = Y(c.j) + gap, a = w - gap * 2, b = h - gap * 2; if (x > W || y > H || x + a < 0 || y + b < 0) continue;
             if (c.dead) { g.fillStyle = grey(9, 1); g.fillRect(x, y, a, b); continue; }
-            const t0 = c.you ? 3.7 : .5 + c.on * 2.6, on = smooth(t0, t0 + .35, q) * power; g.fillStyle = grey(c.you && on > .5 ? 120 : 44, 1); g.fillRect(x - gap * .5, y - gap * .5, a + gap, b + gap); g.fillStyle = grey(7, 1); g.fillRect(x, y, a, b);
-            if (on < .02) { stamps.push([x + a * .9, y + b * .9, 1, .9, '#ff2a2a']); continue; }
+            const t0 = c.you ? 3.7 : .5 + c.on * 2.6, on = (!c.you && c.on < .3 ? 1 : smooth(t0, t0 + .35, q)) * power; g.fillStyle = grey(c.you && on > .5 ? 120 : 44, 1); g.fillRect(x - gap * .5, y - gap * .5, a + gap, b + gap); g.fillStyle = grey(7, 1); g.fillRect(x, y, a, b);
+            if (on < .02) { if (!v.out) stamps.push([x + a * .9, y + b * .9, 1, .9, '#ff2a2a']); continue; }
             const hh = b * on, yy = y + (b - hh) / 2, off = !s.still && !c.you && (s.t * .37 + c.at) % 23 < .35;
             if (off) snow(x, yy, a, hh, 14); else { g.globalAlpha = on; g.drawImage(feeds[c.f * 2 + (s.still ? 0 : Math.floor(s.t * .45 + c.at) % 2)], x, yy, a, hh); g.globalAlpha = 1; }
-            if (c.you) { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(255,255,0)'; g.fillRect(x, yy, a, hh); g.globalCompositeOperation = 'source-over'; }
+            if (c.you) { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(255,255,0)'; g.fillRect(x, yy, a, hh); g.globalCompositeOperation = 'source-over'; if (u > 0) { g.fillStyle = grey(0, smooth(.2, .8, u)); g.fillRect(x, yy, a, hh); } }   // it goes out behind the words
             else { g.fillStyle = grey(0, .3 - .16 * c.on); g.fillRect(x, yy, a, hh); }
           }
           // the big one
@@ -2657,15 +2665,42 @@
             const hh = Math.max(1.5, b * on); g.save(); g.beginPath(); g.rect(x, y + (b - hh) / 2, a, hh); g.clip(); above(x, y, a, b, s.tape || { z: 40, snow: 1 });
             const roll = s.still ? .4 : (s.t * .21) % 1.25; g.fillStyle = grey(255, .1); g.fillRect(x, y + b * roll, a, b * .1); g.restore();
           }
-          s.big = [x * px, y * px, a * px, b * px, on];
-          // somebody was sitting here a minute ago
-          const seat = Math.min(W * .34, H * .3) * (.8 + .2 * in1), sx = W * (rm.tall ? .5 : .5) + s.lean * W * .03, sy = H * (1.02 + .5 * smooth(7, 13, q)); if (sy < H * 1.45) { g.fillStyle = '#000'; const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill(); }; g.globalAlpha = smooth(1.2, 3, q); rr(sx - seat * .42, sy - seat * .92, seat * .84, seat * .7, seat * .14); g.fillRect(sx - seat * .06, sy - seat * .3, seat * .12, seat * .5); rr(sx - seat * .62, sy - seat * .3, seat * .16, seat * .1, seat * .04); rr(sx + seat * .46, sy - seat * .3, seat * .16, seat * .1, seat * .04); g.globalAlpha = 1; }
+          if (!v.out) s.big = [x * px, y * px, a * px, b * px, on * (1 - smooth(.1, .6, u))];
         }
-        if (s.shade > 0) { g.fillStyle = grey(0, s.shade); g.fillRect(0, 0, W, H); }
+        // at the desk the wall goes quiet, most of all behind the words
+        if (u > 0) { g.fillStyle = grey(0, .56 * u); g.fillRect(0, 0, W, H); }
+        // the floor takes some of the light of the screens
+        if (fl < H) { const e = g.createLinearGradient(0, fl, 0, Math.max(fl + 1, H)); e.addColorStop(0, grey(20 + 84 * lit, 1)); e.addColorStop(.45, grey(14 + 44 * lit, 1)); e.addColorStop(1, grey(9 + 12 * lit * (1 - u), 1)); g.fillStyle = e; g.fillRect(0, fl, W, H - fl); g.fillStyle = grey(6, 1); g.fillRect(0, fl - .12 * k, W, .12 * k);
+          g.strokeStyle = grey(0, .4); g.lineWidth = Math.max(.5, .012 * k); g.beginPath(); for (let i = -7; i <= 7; i++) { g.moveTo(cx + i * .8 * k, fl); g.lineTo(cx + i * .8 * k * 9, eye + 1.55 * k * 9); } for (let d = v.dw; d > .8; d -= .8) { const y = eye + 1.55 * F / d; if (y > H) break; g.moveTo(0, y); g.lineTo(W, y); } g.stroke(); }
+        // chairs along the wall, on both sides of the desk. One of them is taken
+        const side = F / (v.dw - GAP + .7); (rm.tall ? [1.66] : [2, 2.62, 3.24]).forEach((a, i) => [-1, 1].forEach(m => {
+          const al = m < 0 || rm.tall ? 1 - u : 1; if (al < .02) return; g.globalAlpha = al; const x = dx + m * a * side, y = eye + 1.55 * side; chair(x, y, side, false);
+          if (m > 0 && i === (rm.tall ? 0 : 1)) { blob(g, x, y - .75 * side, .8 * side, .95 * side, 170, .6 * al * power); chair(x, y, side, false); blob(g, x, y, .34 * side, .06 * side, 0, .9 * al); g.globalAlpha = al; person(g, 'sit', x, y + .1 * side, 1.47 * side, true); } g.globalAlpha = 1;
+        }));
+        if (u > 0 && !rm.tall) { const e = g.createLinearGradient(0, 0, W * .62, 0); e.addColorStop(0, grey(0, .8 * u)); e.addColorStop(.72, grey(0, .7 * u)); e.addColorStop(1, grey(0, 0)); g.fillStyle = e; g.fillRect(0, 0, W * .62, H); }   // darkest behind the words
+        desk(s, dx, eye, kd, u, power);
+        // the row in front, seen from behind: they walk through the middle of it
+        const dc = v.dw - GAP - 1.9, al = smooth(.55, 1.25, dc) * (1 - smooth(0, .7, u)); if (al > .02) { const c = F / dc; g.globalAlpha = al; (rm.tall ? [.64, 1.26] : [.95, 1.55, 2.15, 2.75]).forEach(a => [-1, 1].forEach(m => chair(v.cx - turn * 2.6 + m * a * c, eye + 1.55 * c, c, true))); g.globalAlpha = 1; }
+        if (!v.out) s.set = [dx * px, (eye + .5 * kd) * px, SET * kd * px, smooth(0, .9, q) * power];
+      }
+      function chair(x, y, k, back) {   // x, y = the middle of it, on the floor
+        const b = (v, a, c, w, h) => { g.fillStyle = grey(v, 1); g.fillRect(x + a * k, y - (c + h) * k, w * k, h * k); };
+        b(0, -.23, 0, .035, .48); b(0, .195, 0, .035, .48); b(back ? 10 : 34, -.25, .43, .5, .07);
+        b(back ? 24 : 30, -.24, .56, .48, .4); b(back ? 168 : 110, -.24, .945, .48, .022); if (back) { b(5, -.2, .6, .4, .02); b(5, -.2, .88, .4, .02); }
+      }
+      /** The front desk, 1.05 m high. The television and the phone drawn here are only for looking at from outside: inside, #nwSet stands in front of them. */
+      function desk(s, x, eye, k, u, power) {
+        const Q = (a, b, w, h, v) => { g.fillStyle = grey(v, 1); g.fillRect(x + a * k, eye + (1.55 - b - h) * k, w * k, h * k); }, on = power * (s.still ? 1 : .93 + .07 * Math.sin(s.t * 11));
+        blob(g, x - .36 * k, eye + .02 * k, 1.7 * k, 1.25 * k, 190, .6 * on * (1 - .35 * u)); blob(g, x, eye + 1.57 * k, 1.5 * k, .12 * k, 0, .8);
+        Q(-1.2, -9 * u, 2.4, 1 + 9 * u, 13); Q(-1.2, .93, 2.4, .02, 4); [-1.12, -.36, .4].forEach(a => { Q(a, .1, .72, .76, 19); Q(a, .85, .72, .012, 46); });
+        Q(-1.28, .98, 2.56, .07, 168); Q(-1.28, 1.035, 2.56, .016, 236);
+        Q(-.81, 1.08, .92, .64, 172); Q(-.81, 1.69, .92, .03, 228); Q(-.76, 1.13, .64, .53, 5); Q(-.06, 1.52, .09, .09, 32); Q(-.06, 1.39, .09, .09, 32); Q(.22, 1.05, .56, .27, 160); Q(.18, 1.3, .64, .12, 226); Q(.33, 1.09, .26, .19, 14);
+        g.strokeStyle = grey(150, 1); g.lineWidth = Math.max(.5, .02 * k); g.beginPath(); [[-.62], [-.12]].forEach(([a]) => { g.moveTo(x - .36 * k, eye - .16 * k); g.lineTo(x + a * k, eye - .35 * k); }); g.stroke();
+        const ex = x - .44 * k, ey = eye + .155 * k, w = .52 * k; if (on > .1 && w > 1) { blob(g, ex, ey, .3 * k, .25 * k, 110, .7 * on); g.save(); g.translate(ex, ey); if (ready && w > 7) layers(g, w, 0, !s.still && s.t % 5.3 < .14 ? 2 : 0, 0, s.still ? 0 : .25 * Math.sin(s.t * .6), .1); else { g.fillStyle = grey(235, 1); g.beginPath(); g.ellipse(0, 0, w * .42, w * .2, 0, 0, 7); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, w * .15, 0, 7); g.fill(); } g.restore(); }
       }
       return { size: size, draw: draw, wall: wall, coarser: (w, h) => { if (more < 1.7) { more *= 1.25; size(w, h); } } };
     }
-    return { HOTEL: HOTEL, DOOR: DOOR, make: make, still: still, blob: blob, grey: grey, smooth: smooth, pathX: pathX, sky: sky, art: art, put: put, person: person, found: i => ready && people.found[i % 3] };
+    return { HOTEL: HOTEL, DOOR: DOOR, make: make, blob: blob, grey: grey, smooth: smooth, pathX: pathX, sky: sky, art: art, put: put, person: person, found: i => ready && people.found[i % 3] };
   })();
 
   /* ---------- the walk: the camera and everything that moves in it (accepted people only) ----------
@@ -2684,7 +2719,7 @@
     const hour = () => ((Date.now() + 288e5) % 864e5) / 36e5;   // Manila, 0 to 24
     // where they stand on the camera: [side of the path, how much of the distance is left]. They move along this list.
     const SPOTS = [[.42, 1], [-.95, .74], [1.15, .86], [-.3, .62]];
-    let world = null, box = [0, 0], st = null, want = null, on = false, raf = 0, last = 0, z = 0, walkedIt = false, stops = [[0, 0]], roomAt = null, goAt = null, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, late = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
+    let world = null, box = [0, 0], st = null, want = null, on = false, raf = 0, last = 0, z = 0, walkedIt = false, stops = [[0, 0]], spotAt = null, atDesk = false, goAt = null, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, late = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
     const beam = { x: 0, y: 0, a: 0, to: 0, off: 0 }, found = new Set(); let onIt = null, onFor = 0;
 
     /* what the flashlight finds: z down the path, x beside it, y off the ground, r = size, all in metres. Drawn in grey light. */
@@ -2701,24 +2736,24 @@
 
     /* ---- how far along each scroll position is ---- */
     function measure() {
-      const y = el => el.getBoundingClientRect().top + scrollY, vh = innerHeight, mid = el => y(el) + el.offsetHeight / 2 - vh / 2, room = $('nwRoom'), rows = [...document.querySelectorAll('#nwPath .mod')].filter(r => r.offsetHeight), out = [[0, 0]];
+      const y = el => el.getBoundingClientRect().top + scrollY, vh = innerHeight, mid = el => y(el) + el.offsetHeight / 2 - vh / 2, room = $('nwRoom'), rows = [...document.querySelectorAll('#nwPath .mod')].filter(r => r.offsetHeight), out = [[0, 0]], spot = $('rcSpot');
       const add = (at, zz) => { const p = out[out.length - 1]; if (at > p[0] + 20 && zz > p[1]) out.push([at, zz]); };
       $('nw').style.setProperty('--nw-top', Math.round(y($('nw'))) + 'px');
       if (rows.length) { add(mid(rows[0]), 10); add(mid(rows[rows.length - 1]), 54); }
       const go = $('nwGo').getBoundingClientRect(); goAt = [go.left, go.right, go.top + scrollY];
-      roomAt = room.hidden ? null : [y(room), y(room) + room.offsetHeight];
       add(mid($('nwNear')), S.HOTEL - 25);
-      // in through the door. The waiting room is right behind it, the monitors are behind that, and past them there's only their file
-      const file = $('dossier'), wall = y($('nwIn'));
-      if (roomAt) { add(roomAt[0] - vh * 1.12, S.DOOR - 2.3); add(roomAt[0] + vh * .02, S.DOOR - 2.2); add(Math.max(roomAt[0] + vh * .1, roomAt[1] - vh), S.DOOR + .3); add(wall - vh * .1, S.DOOR + 3.2); add(wall + vh * .55, S.DOOR + 7); }
-      else { add(wall - vh * .15, S.DOOR); add(wall + vh * .9, S.DOOR + 7); }
+      // in through the doors, the screens come on, then up to the front desk (it stops where #rcSpot is), and after that there's only their file
+      const file = $('dossier'), wall = y($('nwIn')), seen = mid(document.querySelector('.nw-wall')) - vh * .42;
+      add(wall - vh * .3, S.DOOR); add(seen, S.DOOR + 7);
+      spotAt = room.hidden ? null : { w: spot.offsetWidth, h: spot.offsetHeight };
+      if (spotAt) { add(seen + vh * .8, S.DOOR + 7.2); add(y(spot) + spotAt.h / 2 - vh * (innerWidth < 860 ? .36 : .5), S.DOOR + 11); }
       add(y(file) + file.offsetHeight - vh * .35, S.DOOR + 16);
       stops = out;
     }
     function goal() {
       const y = Math.max(0, scrollY); let i = 0; while (i < stops.length - 1 && stops[i + 1][0] <= y) i++;
       const a = stops[i], b = stops[i + 1], v = !b ? a[1] : calm() ? (y - a[0] < b[0] - y ? a[1] : b[1]) : lerp(a[1], b[1], (y - a[0]) / (b[0] - a[0]));   // calm: a still picture for each part
-      return calm() && v > S.DOOR - 3 && v < S.DOOR + 7 ? roomAt && v < S.DOOR + .5 ? S.HOTEL - 9 : S.DOOR + 7 : v;   // the still version: outside the hotel until they've passed the waiting room, then the wall with its screens on   // and never the dark in the doorway
+      return calm() && v > S.DOOR - 3 && v < S.DOOR + 7 ? S.DOOR + 7 : v;   // the still version never stops in the doorway: the lobby with its screens on
     }
 
     /** Past the last stop: from the next visit on it's the short walk (walkedBefore). Kept in this browser only. */
@@ -2755,7 +2790,7 @@
     }
     function resize() {
       const c = $('nwWorld'), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
-      if (w !== box[0] || Math.abs(h - box[1]) > 90) { box = [w, h]; world.size(w, h); world.wall(st.count, seeded(st.id)); prints(); }   // an address bar sliding away is not a new screen
+      if (w !== box[0] || Math.abs(h - box[1]) > 90) { box = [w, h]; world.size(w, h); world.wall(st.count, seeded(st.id)); }   // an address bar sliding away is not a new screen
       measure(); wake();
     }
 
@@ -2768,12 +2803,17 @@
       if (q > 0) {
         if (!reel || reel.for !== trail.length) { reel = develop(); reel.for = trail.length; reelAt = t; }   // they went back out and came in again: a longer tape
         if (q < 3) reelAt = t; s.tape = playback();
+        if (spotAt) { const e = $('rcSpot').getBoundingClientRect(); s.near = S.smooth(7.2, 11, q); s.spot = { x: e.left + spotAt.w / 2, y: e.bottom, w: spotAt.w }; }
       }
       const who = st.away || gone ? 0 : 1, atGate = z < 50;
       s.who = atGate ? { z: far, x: S.pathX(far) + sp[0], on: who * S.smooth(1.7, 3.2, far - zz) } : { z: S.HOTEL - 3, x: (spot % 2 ? 4.2 : -3.8) * (box[0] < 700 ? .5 : 1), on: who * S.smooth(S.HOTEL - 44, S.HOTEL - 26, z) };
       const t0 = performance.now(); world.draw(s); slow = slow * .9 + (performance.now() - t0) * .1;
       late = slow > 17 ? late + 1 : 0;
       if (++frames > 60 && late > 50) { world.coarser(box[0], box[1]); frames = late = 0; world.wall(st.count, seeded(st.id)); }   // a slow phone gets bigger dots, but only if it stays slow: everybody's first seconds are busy
+      // I.R.I.S. and the phone stand on the desk, wherever the camera is
+      const set = $('nwSet'), at0 = s.set, up = at0 && at0[1] > -60 && at0[1] < box[1] * 1.4 ? at0[3] : 0; set.style.opacity = up; set.style.visibility = up > .02 ? 'visible' : 'hidden';
+      if (up > .02) { const k = at0[2] / set.offsetWidth; set.style.transform = 'translate(' + (at0[0] - at0[2] / 2).toFixed(1) + 'px,' + (at0[1] - set.offsetHeight * k).toFixed(1) + 'px) scale(' + k.toFixed(4) + ')'; }
+      if (up > .4 !== atDesk) { atDesk = up > .4; document.documentElement.classList.toggle('at-desk', atDesk); }   // there's only one of them: not in the corner too
       // the words on the big screen
       const re = $('nwRe'), big = s.big, on = big ? big[4] : 0; re.style.opacity = on > .05 ? on : 0;
       if (on > .05) {
@@ -2809,8 +2849,7 @@
         beam.to = performance.now() < beam.off ? 1 : 0; beam.a += (beam.to - beam.a) * (1 - Math.exp(-dt * (beam.to ? 9 : 2.2)));
         turn += (turnTo - turn) * (1 - Math.exp(-dt * 2.4)); if (Math.abs(turnTo - turn) < .004) turn = turnTo;
         record(); walked();
-        const covered = roomAt && scrollY > roomAt[0] + innerHeight * .12 && scrollY + innerHeight < roomAt[1] - innerHeight * .12;
-        if (!covered) paint();
+        paint();
         sound();
       }
       raf = requestAnimationFrame(frame);   // the browser stops calling this while the tab is hidden
@@ -2827,30 +2866,6 @@
       if (!calm()) { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } return; }
       cancelAnimationFrame(raf); raf = 0; beam.a = dark = lean = leanTo = turn = turnTo = 0; z = goal(); paint(); walked();
       sound();
-    }
-
-    /* ---- the one still print: the waiting room with the phone in it ---- */
-    const edge = (a, b, v) => Math.min(S.smooth(0, a, v), S.smooth(0, b, 1 - v));
-    function roomArt(g, w, h) {   // a tube light, a row of chairs, and one of them is taken
-      const box = $('nwRoom').getBoundingClientRect(), ph = $('rcDesk').getBoundingClientRect(), sg = $('rcSign').getBoundingClientRect(), tb = ph.bottom - box.top - 7, cx = ph.left + ph.width / 2, wide = w > 860, fl = tb - (wide ? 58 : 40), m = wide ? 168 : 128, top = sg.top - box.top;
-      const X = a => cx + a * m;
-      g.fillStyle = S.grey(8, 1); g.fillRect(0, 0, w, h);
-      const lx = w * (wide ? .36 : .8), ly = (fl - top) * 1.05; S.blob(g, cx, top + (fl - top) * .42, lx, ly, 196, .95); S.blob(g, cx, top - 44, lx * .7, 120, 235, .7);
-      // the tube, the skirting and the floor
-      g.fillStyle = '#fff'; g.fillRect(cx - m * .85, top - 62, m * 1.7, 7); g.fillStyle = '#000'; g.fillRect(cx - m * .92, top - 68, m * 1.84, 5); g.fillRect(cx - m * .7, top - 190, 2, 122); g.fillRect(cx + m * .7, top - 190, 2, 122);
-      const f = g.createLinearGradient(0, fl, 0, tb + 20); f.addColorStop(0, S.grey(58, 1)); f.addColorStop(1, S.grey(18, 1)); g.save(); g.beginPath(); g.ellipse(cx, fl, lx * .98, wide ? 120 : 90, 0, 0, Math.PI); g.fillStyle = f; g.fill(); g.restore(); g.fillStyle = S.grey(14, 1); g.fillRect(cx - lx * .9, fl - 5, lx * 1.8, 5);
-      const n = wide ? 5 : 5, gap = wide ? .62 : .58; for (let i = 0; i < n; i++) {
-        const x = X((i - (n - 1) / 2) * gap), y = fl + 10; g.fillStyle = S.grey(18, 1); g.fillRect(x - .21 * m, y - .93 * m, .42 * m, .36 * m); g.fillStyle = S.grey(66, 1); g.fillRect(x - .19 * m, y - .91 * m, .38 * m, 2); g.fillStyle = S.grey(12, 1); g.fillRect(x - .24 * m, y - .48 * m, .48 * m, .06 * m); [-.21, .18].forEach(a => g.fillRect(x + a * m, y - .45 * m, .03 * m, .45 * m));
-        if (i === 4) { S.blob(g, x, y + 4, .34 * m, .06 * m, 0, .9); S.person(g, 'sit', x, y + .1 * m, 1.47 * m, true); }
-      }
-      // up in the corner, of course
-      const qx = X(wide ? -1.62 : -1.24), qy = top - (wide ? 24 : 40); g.save(); g.translate(qx, qy); g.rotate(.42); g.fillStyle = '#000'; g.fillRect(-26, -9, 50, 19); g.fillRect(-31, -13, 58, 6); g.fillStyle = S.grey(210, 1); g.beginPath(); g.arc(25, 1, 6, 0, 7); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(26, 1, 3.6, 0, 7); g.fill(); g.restore(); g.fillStyle = '#000'; g.fillRect(qx - 6, qy - 38, 6, 34);
-      const tw = wide ? 430 : w * .8; g.fillStyle = S.grey(170, 1); g.fillRect(cx - tw / 2, tb, tw, 4); g.fillStyle = S.grey(4, 1); g.fillRect(cx - tw / 2 + 6, tb + 4, tw - 12, wide ? h : 26); if (!wide) { g.fillStyle = S.grey(5, 1); g.fillRect(0, tb + 30, w, h); }
-      S.blob(g, cx, tb + 1, ph.width * .6, 9, 0, .9);
-    }
-    if (window.IntersectionObserver) new IntersectionObserver(e => document.documentElement.classList.toggle('at-desk', e[e.length - 1].isIntersecting), { threshold: .35 }).observe($('rcTv'));
-    function prints() {
-      const room = $('nwRoom'); if (!room.hidden && room.offsetHeight) S.still(room.querySelector('canvas'), room.offsetWidth, room.offsetHeight, roomArt, { fade: (x, y) => edge(.09, .09, y), still: true });
     }
 
     /* ---- things that happen ---- */
@@ -2884,8 +2899,8 @@
       window.addEventListener('scroll', () => { if (calm()) wake(); }, { passive: true });
       let rt = 0; const later = () => { clearTimeout(rt); rt = setTimeout(resize, 160); };
       window.addEventListener('resize', later);
-      if (window.ResizeObserver) { let h = 0; new ResizeObserver(() => { const n = $('nw').offsetHeight; if (Math.abs(n - h) > 4) { h = n; clearTimeout(rt); rt = setTimeout(() => { prints(); measure(); wake(); }, 160); } }).observe($('nw')); }
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on) { prints(); measure(); wake(); } });
+      if (window.ResizeObserver) { let h = 0; new ResizeObserver(() => { const n = $('nw').offsetHeight; if (Math.abs(n - h) > 4) { h = n; clearTimeout(rt); rt = setTimeout(() => { measure(); wake(); }, 160); } }).observe($('nw')); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (on) { measure(); wake(); } });
       new MutationObserver(wake).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // CRT on / off
       try { reduce.addEventListener('change', wake); } catch (e) { /* old Safari: fine */ }
       $('cfLook').addEventListener('click', look);
@@ -2902,7 +2917,7 @@
       open(state) {
         want = state; S.art().then(() => { if (want === state) begin(state); });   // the picture with everybody in it opens first (no download, it's in the page)
       },
-      close() { on = false; want = null; cancelAnimationFrame(raf); raf = 0; },
+      close() { on = atDesk = false; want = null; document.documentElement.classList.remove('at-desk'); cancelAnimationFrame(raf); raf = 0; },
       /** 0 at the gate, 1 at the hotel. The page's other scares wait for them to walk in. */
       depth() { return want ? Math.min(1, z / S.DOOR) : 1; },
       /** True at the gate and from the hotel on: nothing pops up over the first screen and its button, or over the room. */
