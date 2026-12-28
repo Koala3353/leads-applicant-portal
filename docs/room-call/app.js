@@ -10,7 +10,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const API = LOCAL ? '/mock' : 'https://script.google.com/macros/s/AKfycbynnrNPgAdya7UDd3buB9DA10A-O0k-EkqYZuSHdcouthlxz5ZJElH7gNGCqPE__b2m/exec';   // room-call-api's one deployment (its /exec link): update it, never make a new one
 /* The fonts come in behind the page, so a slow font server never leaves anybody looking at nothing */
 const type = new Promise(ok => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = l.onerror = ok; l.href = 'https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=Reenie+Beanie&family=Special+Elite&family=VT323&display=swap'; document.head.append(l); }).then(() => document.fonts && document.fonts.load('40px Anton', '2627')).catch(() => {});
-const Q = new URLSearchParams(location.search), TOKEN = (Q.get('t') || '').trim(), LETTERS = 'LEADS', TIMEOUT = 20000, HOLD = 3000, SLIP = 20000, PAST = 4, SPARE = 8500, KEEP = 'leads-room-';
+const Q = new URLSearchParams(location.search), TOKEN = (Q.get('t') || '').trim(), LETTERS = 'LEADS', TIMEOUT = 20000, HOLD = 3000, SLIP = 20000, LONG = 180000, WARNINGS = 3, PAST = 4, SPARE = 8500, KEEP = 'leads-room-';
 const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const svg = (tag, at, ...kids) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) n.setAttribute(k, at[k]); n.append(...kids); return n; };
@@ -54,23 +54,23 @@ let skew = 0, best = 1e9, ask = net, run = 0, drill = false;   // run goes up wh
 const now = () => Date.now() + (drill ? 0 : skew);
 
 /* ---------- what we know ---------- */
-let S = null, file = '', score = null, told = false, cards = [], marks = [], game = '', view = 'gate', picked = false, timer = 0, miss = 0, holdTo = 0, calling = false, asking = false, shown = 0, bell = 0, left = -1, stand = [], live = [], saved = [], skel = null, armed = false, cut = null, gap = null, gone = '';   // cut = how many turns they'd heard when the line went down · gap = the rooms called in the meantime (missed) · gone = why there's no line at all · stand = what each floor plan looks like and what counts on it · live = the same, without the few seconds of mercy · skel = where the skeleton key is, { i: plan, n: room }
+let S = null, file = '', score = null, told = false, cards = [], marks = [], game = '', view = 'gate', picked = false, timer = 0, miss = 0, holdTo = 0, slips = 0, calling = false, asking = false, shown = 0, bell = 0, left = -1, stand = [], live = [], saved = [], skel = null, armed = false, cut = null, gap = null, gone = '';   // cut = how many turns they'd heard when the line went down · gap = the rooms called in the meantime (missed) · gone = why there's no line at all · stand = what each floor plan looks like and what counts on it · live = the same, without the few seconds of mercy · skel = where the skeleton key is, { i: plan, n: room }
 const shape = () => SHAPES[S && S.shape] || SHAPES.KEY;
 const key = () => KEEP + TOKEN.slice(0, 9) + '-' + game;
-function keep() { if (drill || !game) return; try { localStorage.setItem(key(), JSON.stringify({ marks: marks.map(m => [...m]), hold: holdTo, skel, cut, gap })); } catch (e) { /* private window: it lasts as long as the page */ } }
+function keep() { if (drill || !game) return; try { localStorage.setItem(key(), JSON.stringify({ marks: marks.map(m => [...m]), hold: holdTo, slips, skel, cut, gap })); } catch (e) { /* private window: it lasts as long as the page */ } }
 function recall() {
-  marks = cards.map(() => new Set()); saved = []; stand = []; skel = null; armed = false; holdTo = 0; if (drill) return;
+  marks = cards.map(() => new Set()); saved = []; stand = []; skel = null; armed = false; holdTo = 0; slips = 0; if (drill) return;
   try {
-    const s = JSON.parse(localStorage.getItem(key())); if (s) { marks = cards.map((c, i) => new Set((s.marks[i] || []).filter(n => c.includes(n)))); holdTo = Math.min(Number(s.hold) || 0, Date.now() + SLIP); const k = s.skel; if (k && cards[k.i] && cards[k.i].includes(k.n) && k.n) skel = { i: k.i, n: k.n }; if (cut == null && s.cut > 0) cut = s.cut; if (!gap && Array.isArray(s.gap)) gap = s.gap.filter(n => n && cards.some(c => c.includes(n))); if (gap && !gap.length) gap = null; }
+    const s = JSON.parse(localStorage.getItem(key())); if (s) { marks = cards.map((c, i) => new Set((s.marks[i] || []).filter(n => c.includes(n)))); holdTo = Math.min(Number(s.hold) || 0, Date.now() + LONG); slips = Math.max(0, Number(s.slips) || 0); const k = s.skel; if (k && cards[k.i] && cards[k.i].includes(k.n) && k.n) skel = { i: k.i, n: k.n }; if (cut == null && s.cut > 0) cut = s.cut; if (!gap && Array.isArray(s.gap)) gap = s.gap.filter(n => n && cards.some(c => c.includes(n))); if (gap && !gap.length) gap = null; }
     Object.keys(localStorage).filter(k => k.startsWith(KEEP + TOKEN.slice(0, 9) + '-') && k !== key()).forEach(k => localStorage.removeItem(k));   // an older game's marks
   } catch (e) { /* nothing kept */ }
 }
-addEventListener('storage', e => { if (!drill && game && e.key === key() && view === 'game') { recall(); settle(); } });   // the same link open twice
+addEventListener('storage', e => { if (!drill && game && e.key === key() && view === 'game') { recall(); settle(); still(); } });   // the same link open twice
 
 /* ---------- the loop: ask, take in the answer, wait 4 to 5 seconds, ask again ---------- */
 async function beat() {
   if (asking) return; clearTimeout(timer); asking = true; const mine = run;
-  const sent = Date.now(), r = await ask({ do: S && S.game === game && cards.length ? 'poll' : 'open', t: TOKEN });
+  const sent = Date.now(), r = await ask({ do: S && S.game === game && cards.length ? 'poll' : 'open', t: TOKEN, ...(slips && { w: slips }) });
   asking = false; if (mine !== run) return beat();
   take(r, Date.now() - sent > TIMEOUT + 3000); again();   // that long means the phone was asleep, not that the line was down
 }
@@ -89,6 +89,7 @@ function take(r, asleep) {
   if (!r.ok) return dead(r.code);
   const dealt = r.cards && r.cards.length !== cards.length; if (r.file) file = r.file; if (r.cards) { cards = r.cards; score = r.score || null; }
   gone = ''; S = r; if (r.game !== game) { if (game) cut = gap = null; game = r.game; recall(); shown = 0; left = -1; hall.reset(); build(); } else if (dealt) { recall(); build(); if (!drill) told = false; }   // handed out while they were waiting: show them what they got
+  if (!drill && r.slips && r.slips[0] > slips) { slips = r.slips[0]; holdTo = Math.max(holdTo, Math.min(r.slips[1] - now(), LONG) + Date.now()); keep(); still(); }   // they guessed on another phone, or this one forgot
   document.querySelectorAll('.file').forEach(n => { n.textContent = drill ? 'Practice' : 'File ' + file; });
   if (view === 'dead') { view = 'gate'; }
   if (picked) stage(); else gateNote();
@@ -302,7 +303,7 @@ function paintMarks(fresh, news = []) {
   });
   const b = $('skel'); b.hidden = !inHand() || view !== 'game' || S.phase !== 'live'; b.classList.toggle('on', armed); b.setAttribute('aria-pressed', armed); $('skel-t').textContent = armed ? 'Tap the room you want to open' : 'Use your clearance pass'; $('game').classList.toggle('holding', !b.hidden);
   if (choice && (choice.what === 'pick' || !signOn(choice.i)) && !full(choice.i)) { choose(null); note('They got to that plan before you picked, so keep going.'); }
-  gapPaint(); heat(best);
+  gapPaint(); terms(); heat(best);
 }
 /** How fast the heart beats: it goes up as the keys run out and as you get close */
 function heat(best) {
@@ -315,7 +316,7 @@ $('plans').addEventListener('click', e => {
   const n = +b.dataset.n, k = +b.dataset.k, on = stand[i].on[k] || live[i].on[live[i].card.indexOf(n)], mine = skel && skel.i === i && skel.n === n; if (marks[i].has(n) || stand[i].doors.has(k)) return;
   if (mine) { skel = null; if (!on) { sound.latch(); note('You took your clearance pass back. You can still use it on another room.'); keep(); return paintMarks(true); } }   // it's been called by now: connect it, and the pass is free again
   if (!on && armed) { skel = { i, n }; armed = false; keep(); sound.happen('O'); buzz([15, 40, 15]); say(name(n) + ' is open.'); return paintMarks(true); }
-  if (!on) return hold(SLIP, name(n) + why(n) + (roomsOf(S.calls).includes(n) ? ' Hold still.' : ' Hold still, they heard that.'));
+  if (!on) return roomsOf(S.calls).slice(-PAST).includes(n) ? hold(SLIP, name(n) + why(n) + ' You did hear it, so that isn\'t a warning. Hold still.') : slip(name(n) + why(n));
   marks[i].add(n); keep(); sound.plug(); buzz(12); paintMarks(true);
 });
 /** why a room that isn't out can't be connected */
@@ -326,7 +327,21 @@ $('plans').addEventListener('keydown', e => {   // arrow keys walk the floor pla
   const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[e.key], b = e.target.closest('.room'); if (!d || !b) return; e.preventDefault();
   let k = +b.dataset.k + d; if (k === FREE) k += d; if (k < 0 || k > 24 || (Math.abs(d) === 1 && Math.floor(k / 5) !== Math.floor(b.dataset.k / 5))) return; b.parentNode.children[k].focus();
 });
-/** A guess, or calling in too early, costs 20 seconds on every floor plan (SLIP; index.html says the number too), so two more rooms go by while they're holding still. HOLD is the short one,
+/** A guess, or calling in too early, is a warning and costs 20 seconds on every floor plan (SLIP). After three warnings each one costs three minutes (LONG): without that, tapping every
+    room pays, because most of them have been called by the middle of the night. The service keeps the count too (slips_ in Code.gs), so a second phone or a cleared browser doesn't start over */
+function slip(text) {
+  slips++; const over = slips > WARNINGS, long = drill ? 60000 : LONG;
+  hold(over ? long : SLIP, text + ' ' + (over ? 'You\'re out of warnings, so they\'ve taken your plans for ' + (drill ? 'a minute. In the real game, it\'s three.' : 'three minutes.') : slips === WARNINGS ? 'That was your last warning. Guess again and they take your plans for three minutes.' : 'That\'s warning ' + slips + ' of ' + WARNINGS + '.'));
+  terms(); if (!drill) again(0);
+}
+/** back on the page with time left on the clock */
+function still() { terms(); if (view === 'game' && holdTo > Date.now()) held(slips > WARNINGS ? 'You\'re out of warnings, and they still have your plans.' : 'You guessed, so hold still.'); }
+/** the line over the plans: what a key is worth, and how many warnings they've had */
+function terms() {
+  if (!S) return; $('terms-t').textContent = S.sign ? 'Connect the whole plan under watch and you get 3 keys.' : S.left <= FLOOR_KEYS ? 'We\'re down to the last keys, so it\'s one each.' : 'The shaded ' + shape().name + ' gets you 1 key. The whole plan gets you 3.';
+  const w = $('warns'), n = Math.min(slips, WARNINGS); w.setAttribute('aria-label', n + ' of ' + WARNINGS + ' warnings'); w.classList.toggle('out', slips >= WARNINGS); [...w.querySelectorAll('i')].forEach((x, i) => x.classList.toggle('on', i < n));
+}
+/** HOLD is the short one,
     for when the page thought it was fine and the service didn't: that's a slow line, not a guess */
 function hold(ms, text) {
   if (!(ms > 0)) return; holdTo = Date.now() + ms; keep(); sound.still(); buzz([30, 40, 30]); held(text); say(text);
@@ -334,7 +349,7 @@ function hold(ms, text) {
 let holdT = 0;
 function held(text) {
   const total = Math.max(1, holdTo - Date.now()); clearInterval(holdT); $('hold-t').textContent = text; $('hold').hidden = false; $('game').classList.add('held');
-  const step = () => { const left = holdTo - Date.now(); $('hold-b').style.transform = `scaleX(${Math.max(0, left / total)})`; $('hold-n').textContent = Math.max(1, Math.ceil(left / 1000)); if (left <= 0) { clearInterval(holdT); $('hold').hidden = true; $('game').classList.remove('held'); } }; step(); holdT = setInterval(step, 60);
+  const step = () => { const left = holdTo - Date.now(); $('hold-b').style.transform = `scaleX(${Math.max(0, left / total)})`; const s = Math.max(1, Math.ceil(left / 1000)); $('hold-n').textContent = s > 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : s; if (left <= 0) { clearInterval(holdT); $('hold').hidden = true; $('game').classList.remove('held'); } }; step(); holdT = setInterval(step, 60);
 }
 
 /* ---------- the next turn ---------- */
@@ -354,7 +369,7 @@ function rooms() {
   if (!jump) news.slice(0, -1).filter(v => typeof v === 'string' && v !== 'W' && v !== 'N').forEach(v => note(HAPPENS[v[0]](v)[0]));   // two turns came in together: the first one still gets said
   if (what && !jump) { if (stamp) flash(stamp); hall.happen(x[0], S.every, x[0] === 'U' ? name(+x.slice(1)) : ''); sound.happen(x[0]); if (seen()) buzz(x[0] === 'C' || x[0] === 'S' ? [60, 40, 60] : 40); }
   if (here.length && (!first || !jump)) { here.forEach((v, i) => sound.room(name(v)[0], i * 1.1)); if (seen()) buzz(30); }
-  say(text); if (Date.now() < holdTo && $('hold').hidden) held('Hold still. You were in the middle of something.');
+  say(text); if (Date.now() < holdTo && $('hold').hidden) still();
 }
 /* ---------- when the line goes down ---------- */
 /** the floor plans that still need room n: it counts, and it isn't connected */
@@ -422,7 +437,7 @@ function note(t) { const n = $('note'); clearTimeout(noteT); n.textContent = t |
 /* ---------- calling it in ---------- */
 function callIn(i) {
   const lack = missing(i); if (lack.length === 1 && inHand()) { skel = { i, n: stand[i].card[lack[0]] }; armed = false; keep(); sound.latch(); paintMarks(true); note('You were one room short, so I used your clearance pass on ' + name(skel.n) + '.'); }
-  if (!full(i)) return hold(SLIP, 'You\'re not there yet. That plan still needs ' + many(togo(i), 'room') + ', so hold still.');
+  if (!full(i)) return slip('You\'re not there yet. That plan still needs ' + many(togo(i), 'room') + '.');
   if (!missing(i, stand[i], WHOLE).length) return claim(i, true);   // every room on it: that's the three
   if (S.sign) return choose('one', i);
   if (S.left <= FLOOR_KEYS) return claim(i); choose('pick', i);     // with the last few going, there's no time for the long way round
@@ -449,7 +464,7 @@ $('choice').addEventListener('keydown', e => {
 async function dial(i, o, busy) {
   calling = true; const mine = run, b = $('plans').children[i].querySelector('.call'), label = b.lastChild; b.setAttribute('aria-disabled', 'true'); label.textContent = busy; sound.dial(); say(busy + '.');
   let r = null; for (let k = 0; k < 8 && mine === run; k++) {
-    if (k) { label.textContent = 'Still ringing'; await wait(1200 + Math.random() * 1600); } r = await ask({ t: TOKEN, card: i + 1, ...o }); if (r && (r.ok || !['busy', 'server'].includes(r.code))) break;
+    if (k) { label.textContent = 'Still ringing'; await wait(1200 + Math.random() * 1600); } r = await ask({ t: TOKEN, card: i + 1, ...(slips && { w: slips }), ...o }); if (r && (r.ok || !['busy', 'server'].includes(r.code))) break;
   }
   calling = false; if (mine !== run) return null; b.removeAttribute('aria-disabled'); label.textContent = 'Call it in';
   if (r && r.ok) return r;
@@ -457,6 +472,7 @@ async function dial(i, o, busy) {
   else if (r.code === 'over') { S = { ...r, ok: true }; finish(false); }
   else if (r.code === 'token' || r.code === 'nowhere') dead(r.code);
   else if (r.code === 'limit') hold(Math.min(r.wait, 60000), 'You\'ve called too many times. Give the line a minute.');
+  else if (r.code === 'locked' && r.wait > HOLD) hold(Math.min(r.wait, LONG), 'The desk isn\'t taking your call yet. Hold still.');
   else { again(0); hold(Math.min(r.wait || HOLD, HOLD), 'They checked, and that isn\'t the whole ' + (o.all ? 'floor' : shape().name) + '. Hold still for a second.'); }   // this phone may have missed something, like a row that got redacted, so look again right away
   return null;
 }

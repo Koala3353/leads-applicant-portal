@@ -73,7 +73,7 @@ function invite_(r, nick, g) {
   v.steps = [['I call a room.', 'If it\'s on one of your floor plans, tap it to connect it.'], ['Connect the whole ' + shape + '.', 'Those are the shaded rooms on each plan.'], ['Call it in.', 'You get a key, which is a code that gets you into room signups early.']];
   v.count = 'There are ' + keys + ' keys. I hang up when the last one is gone.';
   v.notes = [['One key or three', 'When you call it in, you can take your key and go. Or you can stay and connect the rest of that plan for three keys, one for you and two for your friends. If the keys run out while you\'re still working on it, you leave with nothing.'],
-    ['Don\'t guess', 'If you tap a room I haven\'t called, your plans lock for 20 seconds. I don\'t stop calling while you wait.'],
+    ['Don\'t guess', 'If you tap a room I haven\'t called, your plans lock for 20 seconds, and that\'s a warning. After three warnings, every wrong tap locks them for three minutes. I don\'t stop calling while you wait.'],
     ['Oversight has this floor', 'Now and then they redact a whole row, and those rooms have to be called again. Rooms come up more than once, so don\'t panic if you miss one.']];
   v.facts = [['Where', 'On your phone. You don\'t have to sign in to play.'], ['How long', v.mins], ['Come early', 'There\'s a practice round while you wait. If you\'re late, you can still play what\'s left.'], ['If you win', 'The front desk asks you to sign in. Use the Ateneo account you applied with.']];
   v.yours = 'This link is yours alone. It opens your floor plans and nobody else\'s, so please don\'t pass it around.';

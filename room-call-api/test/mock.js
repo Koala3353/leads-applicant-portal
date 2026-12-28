@@ -134,9 +134,21 @@ ok('claims: false ones are refused, logged and cost 3 seconds; marks the page se
   w.tick(1000); r = w.post({ do: 'claim', t, card: 1 }); a.equal(r.code, 'locked'); a.equal(r.wait, 2000);
   w.tick(2001); a.equal(w.post({ do: 'claim', t, card: 1 }).code, 'false');
   const c = w.read('Claims'); a.equal(c.length, 2); a.deepEqual([c[0].Line, c[0].Valid, c[0].CardNo, c[1].Line], ['KEY', false, 1, 'KEY']); a.equal(w.read('Codes').length, 0);
-  let n = 0; for (let i = 0; i < 40; i++) { w.tick(3001); if (w.post({ do: 'claim', t, card: 1 }).code === 'limit') n++; } a(n > 0, 'rate limited');
+  w.tick(3001); r = w.post({ do: 'claim', t, card: 1 }); a.equal(r.wait, 3000);   // the third one
+  for (let k = 0; k < 3; k++) { w.tick(k ? 60001 : 3001); r = w.post({ do: 'claim', t, card: 1 }); a.deepEqual([r.code, r.wait], ['false', 60000]); w.tick(30000); r = w.post({ do: 'claim', t, card: 1 }); a.deepEqual([r.code, r.wait], ['locked', 30000]); w.tick(-30000); }   // after three, a script only gets one go a minute
   w.B.props.room.GAME_L = JSON.stringify({ ...JSON.parse(w.B.props.room.GAME_L), order: Array(TURNS).fill('W') }); w.set('REHEARSAL', 'OFF');   // (set drops the cached game) a night where nobody can ever finish anything
-  for (let i = 0; i < 400; i++) { w.tick(3001); w.post({ do: 'claim', t, card: 1 }); } a(w.read('Claims').length <= 41);   // can't fill the Sheet
+  for (let i = 0; i < 200; i++) { w.tick(60001); w.post({ do: 'claim', t, card: 1 }); } a(w.read('Claims').length <= 41);   // can't fill the Sheet
+});
+
+ok('warnings: the server keeps the count, so another phone or a cleared browser does not start over, and it holds claims back too', () => {
+  const w = world(6); w.run('make_tokens'); w.run('deal_cards'); const at = w.scheduled(), t = w.token(1), poll = o => w.post({ do: 'poll', t, ...o }); w.go(at + 1000);
+  a.equal(poll().slips, undefined); for (const x of [0, -1, '4', 1.5, null, {}, [4]]) a.equal(poll({ w: x }).slips, undefined);
+  let r = poll({ w: 1 }); const till = w.B.now() + 20000; a.deepEqual(r.slips, [1, till]); w.tick(3000); a.deepEqual(poll({ w: 1 }).slips, [1, till]);   // telling it again doesn't add time
+  a.deepEqual(w.post({ do: 'open', t }).slips, [1, till]);                                              // a second phone that knows nothing
+  a.equal(w.post({ do: 'claim', t, card: 1 }).code, 'locked'); w.tick(17001); a.equal(w.post({ do: 'claim', t, card: 1 }).code, 'false');
+  poll({ w: 3 }); a.deepEqual(poll().slips, [3, w.B.now() + 20000]); w.tick(20001); a.deepEqual(poll({ w: 4 }).slips, [4, w.B.now() + 180000]); a.equal(poll({ w: 2 }).slips[0], 4);
+  w.tick(100000); r = w.post({ do: 'claim', t, card: 1 }); a.deepEqual([r.code, r.wait], ['locked', 80000]);
+  a.equal(w.post({ do: 'poll', t: w.token(2) }).slips, undefined);                                      // nobody else's business
 });
 
 ok('the page and the server agree on what counts: the same shapes, and the same squares after every turn', () => {

@@ -84,6 +84,13 @@
     <p id="when" class="said"></p>
     <p id="start-p" class="acts" hidden><button id="start" class="btn" type="button"></button></p>
     <div id="clock" class="flip" role="timer" aria-live="off" hidden></div>
+    <h3>One key or three</h3>
+    <div class="offer">
+      <article><svg class="mini" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5 5h18v18h-18z"/><path d="M23 5h18v18h-18z" class="w"/><path d="M41 5h18v18h-18z" class="w"/><path d="M59 5h18v18h-18z" class="w"/><path d="M77 5h18v18h-18z"/><path d="M5 23h18v18h-18z"/><path d="M23 23h18v18h-18z" class="w"/><path d="M41 23h18v18h-18z"/><path d="M59 23h18v18h-18z" class="w"/><path d="M77 23h18v18h-18z"/><path d="M5 41h18v18h-18z"/><path d="M23 41h18v18h-18z" class="w"/><path d="M41 41h18v18h-18z" class="f"/><path d="M59 41h18v18h-18z" class="w"/><path d="M77 41h18v18h-18z"/><path d="M5 59h18v18h-18z"/><path d="M23 59h18v18h-18z"/><path d="M41 59h18v18h-18z" class="w"/><path d="M59 59h18v18h-18z"/><path d="M77 59h18v18h-18z"/><path d="M5 77h18v18h-18z"/><path d="M23 77h18v18h-18z"/><path d="M41 77h18v18h-18z" class="w"/><path d="M59 77h18v18h-18z" class="w"/><path d="M77 77h18v18h-18z"/><path class="o" d="M5 5h90v90H5z"/></svg><div><h4>Take one</h4><p>Connect every shaded room on one of your floor plans, call it in and take your key. It gets you into room signups early, and that's your game finished.</p></div></article>
+      <article><svg class="mini" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5 5h18v18h-18z" class="w"/><path d="M23 5h18v18h-18z" class="w"/><path d="M41 5h18v18h-18z" class="w"/><path d="M59 5h18v18h-18z" class="w"/><path d="M77 5h18v18h-18z" class="w"/><path d="M5 23h18v18h-18z" class="w"/><path d="M23 23h18v18h-18z" class="w"/><path d="M41 23h18v18h-18z" class="w"/><path d="M59 23h18v18h-18z" class="w"/><path d="M77 23h18v18h-18z" class="w"/><path d="M5 41h18v18h-18z" class="w"/><path d="M23 41h18v18h-18z" class="w"/><path d="M41 41h18v18h-18z" class="f"/><path d="M59 41h18v18h-18z" class="w"/><path d="M77 41h18v18h-18z" class="w"/><path d="M5 59h18v18h-18z" class="w"/><path d="M23 59h18v18h-18z" class="w"/><path d="M41 59h18v18h-18z" class="w"/><path d="M59 59h18v18h-18z" class="w"/><path d="M77 59h18v18h-18z" class="w"/><path d="M5 77h18v18h-18z" class="w"/><path d="M23 77h18v18h-18z" class="w"/><path d="M41 77h18v18h-18z" class="w"/><path d="M59 77h18v18h-18z" class="w"/><path d="M77 77h18v18h-18z" class="w"/><path class="o" d="M5 5h90v90H5z"/><use href="#watch" transform="translate(66 -6) rotate(7 15 26) scale(.5)"/></svg><div><h4>Stay for three</h4><p>Or tell me you're staying when you call it in. I'll put that plan under watch, and nobody can redact it or move it after that. Connect every other room on it and you get three keys. Two friends get in early with you.</p></div></article>
+    </div>
+    <p class="dim">You can change your mind and take one key, but only while there are some left. If they run out before you finish the floor, you leave with nothing.</p>
+    <h3>What I need from you</h3>
     <article class="slip" aria-label="Message slip">
       <header><b>While you were out</b><span class="vt">Front desk</span></header>
       <dl>
@@ -93,20 +100,14 @@
       </dl>
       <div class="msg">
         <p>The network is down in all hundred rooms, and every lock in the building runs on it. The lines come back one room at a time. When it starts, I'll read out a room every <span id="r-every">8 seconds</span>, for <span id="r-mins">an hour</span> at most. If it's on one of your floor plans, tap it to connect it.</p>
-        <p>The shaded rooms on each plan make up a <span class="shape">key</span>. Once you've connected every shaded room on one of them, press <b>Call it in</b> and you get a key. There are <span id="r-of">80 keys</span>, and I hang up when the last one's gone.</p>
-        <p>Only connect rooms I've actually called. If you guess, or call in too early, your plans lock for 20 seconds. I don't stop calling while you wait.</p>
+        <p>The shaded rooms on each plan make up a <span class="shape">key</span>. Once you've connected every shaded room on one of them, press <b>Call it in</b>. You can take your key, or stay and connect the whole plan for <b>three keys</b>, one for you and two for friends. There are <span id="r-of">80 keys</span>, and I hang up when the last one's gone.</p>
+        <p>Only connect rooms I've actually called. If you guess, or call in too early, your plans lock for 20 seconds and you get a warning. After <b>three warnings</b>, every wrong tap locks them for three minutes. I don't stop calling while you wait.</p>
         <p>I only repeat the last four rooms, but they do come up again later on. If you close this page, open your link again and everything you connected will still be there.</p>
         <p>If your line goes down, stay where you are. I'll keep dialling, and I'll list the rooms you missed. If it goes down for everybody, the clock stops until we're back.</p>
       </div>
       <p class="pen">don't be late</p>
     </article>
     <p id="try-p" class="acts"><button id="try" class="btn" type="button">Try a practice round</button></p>
-    <h3>One key or three</h3>
-    <div class="offer">
-      <article><svg class="mini" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5 5h18v18h-18z"/><path d="M23 5h18v18h-18z" class="w"/><path d="M41 5h18v18h-18z" class="w"/><path d="M59 5h18v18h-18z" class="w"/><path d="M77 5h18v18h-18z"/><path d="M5 23h18v18h-18z"/><path d="M23 23h18v18h-18z" class="w"/><path d="M41 23h18v18h-18z"/><path d="M59 23h18v18h-18z" class="w"/><path d="M77 23h18v18h-18z"/><path d="M5 41h18v18h-18z"/><path d="M23 41h18v18h-18z" class="w"/><path d="M41 41h18v18h-18z" class="f"/><path d="M59 41h18v18h-18z" class="w"/><path d="M77 41h18v18h-18z"/><path d="M5 59h18v18h-18z"/><path d="M23 59h18v18h-18z"/><path d="M41 59h18v18h-18z" class="w"/><path d="M59 59h18v18h-18z"/><path d="M77 59h18v18h-18z"/><path d="M5 77h18v18h-18z"/><path d="M23 77h18v18h-18z"/><path d="M41 77h18v18h-18z" class="w"/><path d="M59 77h18v18h-18z" class="w"/><path d="M77 77h18v18h-18z"/><path class="o" d="M5 5h90v90H5z"/></svg><div><h4>Take one</h4><p>Connect every shaded room on one of your floor plans, call it in and take your key. It gets you into room signups early, and that's your game finished.</p></div></article>
-      <article><svg class="mini" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5 5h18v18h-18z" class="w"/><path d="M23 5h18v18h-18z" class="w"/><path d="M41 5h18v18h-18z" class="w"/><path d="M59 5h18v18h-18z" class="w"/><path d="M77 5h18v18h-18z" class="w"/><path d="M5 23h18v18h-18z" class="w"/><path d="M23 23h18v18h-18z" class="w"/><path d="M41 23h18v18h-18z" class="w"/><path d="M59 23h18v18h-18z" class="w"/><path d="M77 23h18v18h-18z" class="w"/><path d="M5 41h18v18h-18z" class="w"/><path d="M23 41h18v18h-18z" class="w"/><path d="M41 41h18v18h-18z" class="f"/><path d="M59 41h18v18h-18z" class="w"/><path d="M77 41h18v18h-18z" class="w"/><path d="M5 59h18v18h-18z" class="w"/><path d="M23 59h18v18h-18z" class="w"/><path d="M41 59h18v18h-18z" class="w"/><path d="M59 59h18v18h-18z" class="w"/><path d="M77 59h18v18h-18z" class="w"/><path d="M5 77h18v18h-18z" class="w"/><path d="M23 77h18v18h-18z" class="w"/><path d="M41 77h18v18h-18z" class="w"/><path d="M59 77h18v18h-18z" class="w"/><path d="M77 77h18v18h-18z" class="w"/><path class="o" d="M5 5h90v90H5z"/><use href="#watch" transform="translate(66 -6) rotate(7 15 26) scale(.5)"/></svg><div><h4>Stay for three</h4><p>Or tell me you're staying when you call it in. I'll put that plan under watch, and nobody can redact it or move it after that. Connect every other room on it and you get three keys. Two friends get in early with you.</p></div></article>
-    </div>
-    <p class="dim">You can change your mind and take one key, but only while there are some left. If they run out before you finish the floor, you leave with nothing.</p>
     <h3>Oversight has this floor</h3>
     <p class="dim">I run the front desk, but I answer to Oversight. They keep the record of which rooms are connected, and they change it when it suits them. I can't tell you when any of this will happen, but some of it helps you.</p>
     <ul class="happen">
@@ -153,6 +154,7 @@
       <p id="gap-s" hidden></p>
       <button id="gap-x" type="button">Put this away</button>
     </section>
+    <div class="terms"><p id="terms-t"></p><p id="warns" class="vt" role="img"><span>Warnings</span><i></i><i></i><i></i></p></div>
     <div id="plans" class="plans"></div>
     <p class="acts"><button id="leave" class="btn ghost" type="button" hidden>Leave the practice round</button></p>
   </div>

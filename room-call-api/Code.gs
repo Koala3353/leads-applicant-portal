@@ -33,6 +33,8 @@ const CODE_ABC = '34679CDFGHJKMNPQRTVWXY';            // no 0/O, 1/I/L, 2/Z, 5/S
 const CODE_LEN = 8, PER_CARD = 25, FREE = 12, COLUMN = 20, BALLS = COLUMN * 5, ADDREQ_MOST = 23;   // 9 add req tasks: Easy 1, Medium 3, Hard 5
 const TOP_SHOWN = 60;                                   // players see their "Top X%" only up to this
 const LOCKOUT = 3000;                                  // ms, after a false claim
+const WARNINGS = 3, SLIP = 20000, LONG = 180000;        // wrong taps, as the page counts them: 20 seconds each, and after three warnings it's three minutes (slips_). app.js has the same numbers
+const FALSE_LOCK = 60000;                               // ms, after a false claim by somebody who's had three already: a script can't just keep asking
 const GRACE = 10000;                                   // ms: a finished shape can still be called in this long after something was taken off it (a phone hears about it up to 5 s late)
 const FLOOR_KEYS = 3;                                  // codes for circling the whole floor plan instead of the shape: one to keep, two for friends
 const LIMITS = { body: 300, claimsPerMinute: 12, falseLogged: 40 };
@@ -72,7 +74,7 @@ function answer_(body, now) {
   const t = d.t;
   if (typeof t !== 'string' || !TOKEN.test(t)) return { ok: false, code: 'token' };
   const mode = t[0] === 'r' ? 'R' : 'L';
-  lookAhead_(['r', 'g', 'w', 's', 'b', 'n'].map(k => k + mode).concat('p' + t));
+  lookAhead_(['r', 'g', 'w', 's', 'b', 'n'].map(k => k + mode).concat('p' + t, 'l' + t));
   const who = roster_(mode); if (!who) return { ok: false, code: 'busy' };
   if (!Object.prototype.hasOwnProperty.call(who, t)) return { ok: false, code: 'token' };
   const me = { t: t, mode: mode, email: who[t][0], id: who[t][1], joined: who[t][2], score: who[t][3] };
@@ -82,6 +84,7 @@ function answer_(body, now) {
   me.going = Object.keys(signs).filter(x => signs[x][2] === g.id && who[x] && !won.by[who[x][0]]).length;
   me.sign = signs[t] && signs[t][2] === g.id ? signs[t] : null;
   me.close = close_(me, g, won, who, signs, now);
+  me.slips = slips_(me, g, d.w, now);
   if (d.do === 'poll') return state_(me, g, won, now);
   if (d.do === 'open') {
     const cards = cards_(me); if (!cards) return { ok: false, code: 'busy' };
@@ -102,9 +105,18 @@ function state_(me, g, won, now) {
   if (g.holds && g.holds.length) out.holds = g.holds;
   if (at.phase === 'live') out.close = me.close;
   if (me.mode === 'R') out.rehearsal = true;
+  if (me.slips) out.slips = [me.slips.n, me.slips.until];
   if (me.sign) out.sign = { card: me.sign[0], turn: me.sign[1] };
   if (mine) { out.code = mine[0]; if (mine.length > 1) out.codes = mine; }
   return out;
+}
+
+/** How many wrong taps this player has had in this game, and until when their plans are locked. The page counts them and sends the
+ *  number along (w); it only ever goes up, so a second phone or a cleared browser doesn't start again. Null = none. */
+function slips_(me, g, w, now) {
+  const key = 'l' + me.t, kept = get_(key), had = kept && kept.v.g === g.id ? kept.v : null, n = Number.isInteger(w) && w > 0 ? Math.min(w, 99) : 0;
+  if (n <= (had ? had.n : 0)) return had;
+  return put_(key, { g: g.id, n: n, until: Math.max(had ? had.until : 0, now + (n > WARNINGS ? LONG : SLIP)) });
 }
 
 /** soon → live → over, and how many turns have passed. The last one gets its full time before the game closes. */
@@ -206,8 +218,9 @@ function claim_(me, g, won, d, now) {
   if (at.phase === 'over' && (won.n >= g.winners || at.late > 4000)) return miss(won);
   if (stay && me.sign) return state_(me, g, won, now);   // one sign each, and it stays where it is
 
+  if (me.slips && me.slips.until - now > 5000) return { ok: false, code: 'locked', wait: me.slips.until - now };   // the page hears about it first, so it may be a few seconds ahead
   const cache = CacheService.getScriptCache(), wait = Number(cache.get('x' + me.t) || 0) - now;
-  if (wait > 0) return { ok: false, code: 'locked', wait: Math.min(LOCKOUT, wait) };
+  if (wait > 0) return { ok: false, code: 'locked', wait: Math.min(FALSE_LOCK, wait) };
   const mk = 'c' + Math.floor(now / 60000) + me.t, n = Number(cache.get(mk) || 0) + 1;
   cache.put(mk, String(n), 90);
   if (n > LIMITS.claimsPerMinute) return { ok: false, code: 'limit', wait: 60000 - now % 60000 };
@@ -215,12 +228,11 @@ function claim_(me, g, won, d, now) {
   const row = (line, valid) => ({ Token: me.t, CardNo: d.card, Line: line, At: new Date(now), Valid: valid });
   const turn = held_(g, won, card, all ? WHOLE : PATTERNS[g.shape], me.sign && me.sign[0] === d.card ? me.sign[1] : 0, now);
   if (!turn) {
-    cache.put('x' + me.t, String(now + LOCKOUT), 5);
-    try {
-      const f = Number(cache.get('f' + me.t) || 0);   // a stuck or scripted page can't fill the Sheet
+    const f = Number(cache.get('f' + me.t) || 0), locked = f >= WARNINGS ? FALSE_LOCK : LOCKOUT; cache.put('x' + me.t, String(now + locked), Math.ceil(locked / 1000) + 2);
+    try {   // a stuck or scripted page can't fill the Sheet
       if (f < LIMITS.falseLogged) { cache.put('f' + me.t, String(f + 1), 21600); add_(tab_('Claims', me.mode), row(all ? 'FLOOR' : g.shape, false)); }
     } catch (err) { console.error('false claim not logged: ' + err); }
-    return { ok: false, code: 'false', wait: LOCKOUT };
+    return { ok: false, code: 'false', wait: locked };
   }
 
   const codes = tab_('Codes', me.mode), claims = tab_('Claims', me.mode);   // opened before the lock: it's the slow part
