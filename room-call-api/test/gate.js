@@ -100,7 +100,7 @@ function desk(codes = 3, o = {}) {
 
   await check('Home\'s card: the right link for the right person, a practice link in a preview, and nothing for anybody else', () => {
     const w = desk(); const card = (e, ...a) => w.as(e, ...(a.length ? a : ['home_getContext'])).roomCall, c = card(mail(4));
-    assert.deepEqual(c, { link: 'https://koala3353.github.io/leads-applicant-portal/room-call/?t=' + w.token(4), start: w.start, ends: w.start + TURNS * EVERY, openAt: w.open, sample: false });
+    assert.deepEqual(c, { link: 'https://koala3353.github.io/leads-applicant-portal/room-call/?t=' + w.token(4), start: w.start, ends: w.start + TURNS * EVERY, openAt: w.open, mine: null, sample: false });
     assert.deepEqual(['', 'nobody@student.example.edu', 'no1@x.edu', 'no2@x.edu', 'core1@student.example.edu'].map(e => card(e)), [null, null, null, null, null]);
     const v = card('core1@student.example.edu', 'home_viewAs', id(4)); assert.equal(v.sample, true); assert.ok(v.link.endsWith('?practice=1')); assert.equal(card('core1@student.example.edu', 'home_viewAs', 'APP-9001'), null);
     w.set('PAUSED', '12'); w.fresh(); assert.equal(card(mail(4)).ends, w.start + TURNS * EVERY + 12 * 60000);   // a pause pushes the end back, so the card doesn't hide the link of a game that's still going
@@ -108,8 +108,18 @@ function desk(codes = 3, o = {}) {
     w.B.tab('PORTAL', 'Settings').rows.find(r => r[0] === 'ResultsReleased')[1] = false; w.fresh(); assert.equal(card(mail(4)), null);
   });
 
+  await check('Home says which room is theirs once the room board can tell it, and carries on without it', () => {
+    const w = desk(), ask = []; const mine = () => { w.fresh(); return w.as(mail(4), 'home_getContext').roomCall.mine; }, C = w.app.ctx;
+    C.roomsboard_mine_ = x => { ask.push(x); return { room: 'Room 204', bed: 'bed B' }; }; assert.deepEqual([mine(), ask], [{ room: 'Room 204', bed: 'bed B' }, [id(4)]]);
+    C.roomsboard_mine_ = () => ({ room: 12 }); assert.deepEqual(mine(), { room: '12', bed: '' }); C.roomsboard_mine_ = () => null; assert.equal(mine(), null); C.roomsboard_mine_ = () => ({ bed: 'B' }); assert.equal(mine(), null);
+    C.roomsboard_mine_ = () => { throw new Error('their tab is gone'); }; assert.equal(mine(), null); assert.ok(w.log().some(r => /rooms_mine/.test(r.join ? r.join(' ') : JSON.stringify(r))));
+    ask.length = 0; C.roomsboard_mine_ = x => { ask.push(x); return { room: 'Room 204' }; }; w.go(w.start - HOUR); assert.equal(mine(), null); assert.equal(ask.length, 0);   // nobody has a room before the game, so it isn't asked
+    delete C.roomsboard_mine_;
+  });
+
   await check('both pages print without an error, and the link ?page=rooms opens the desk', () => {
-    const w = desk(); const h = w.page(mail(4), { page: 'rooms' }); assert.ok(h.includes('FRONT_DESK.EXE') && h.includes('"fn":"rooms_get"') && !/<\?/.test(h)); assert.ok(w.page(mail(4), {}).includes('window.__BOOT')); assert.ok(!h.includes('</script>";'));
+    const w = desk(); assert.ok(w.page(mail(4), { page: 'room' }).includes('FRONT_DESK.EXE'));   // the old step 05 link
+    const h = w.page(mail(4), { page: 'rooms' }); assert.ok(h.includes('FRONT_DESK.EXE') && h.includes('"fn":"rooms_get"') && !/<\?/.test(h)); assert.ok(w.page(mail(4), {}).includes('window.__BOOT')); assert.ok(!h.includes('</script>";'));
   });
 
   await check('100 people hand over 20 codes at the same moment: 20 get in, 80 are flagged, nobody is both', async () => {

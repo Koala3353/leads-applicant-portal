@@ -69,6 +69,24 @@ Take the identity from `who`, never from something the page sends.
 
 **The first flush matters.** Leaving it out of the front desk let 35 people in on 20 codes when 100 arrived at once in a test. On your side that would be two people in one bed.
 
+## Showing their room on the home page
+
+Write one function, `roomsboard_mine_(applicantId)`, in `RoomsBoardApi.gs`. Once somebody has a room, the first thing Home shows them is "You're in Room 204, bed B." with a **See my room** button.
+
+```js
+/** Home asks this each time an accepted person opens the hub. */
+function roomsboard_mine_(applicantId) {
+  // look them up in your bookings tab (cache it for a few seconds)
+  return { room: 'Room 204', bed: 'bed B' };   // or null if they don't have one yet
+}
+```
+
+- Home already calls it, and does without it until it exists. It only asks once the game has started or the desk is open.
+- `room` is the full name as it should read. `bed` can be blank. Both are cut at 40 characters.
+- Keep the underscore at the end, so nobody can call it from their browser with somebody else's ID.
+- Leave rehearsal bookings out.
+- If it throws, Home carries on without the room and logs a warning in the Activity tab.
+
 ## Staying fast
 
 Google runs about 30 requests at a time for the account that owns the portal, and **the bingo game uses the same account, so it shares that limit**. When the desk opens to everybody, one or two hundred people arrive in the same few seconds.

@@ -226,20 +226,35 @@ function rooms_when_(v) {
 /* ---------------- the Room Call card on Home ---------------- */
 
 /**
- * For home_getContext_: { link, start, ends, openAt, sample } or null (no card): results aren't out, not accepted, no
+ * For home_getContext_: { link, start, ends, openAt, mine, sample } or null (no card): results aren't out, not accepted, no
  * game link yet, or the Sheet isn't set up. Never throws, so it can't take the hub down with it.
  * preview = the core team looking at Home as somebody else (?viewas=): the card opens a practice round, never that person's own link.
  */
-function rooms_homeCard_(email, status, released, preview) {
+function rooms_homeCard_(email, status, released, preview, applicantId) {
   try {
     if (!released || !email || !status || !PropertiesService.getScriptProperties().getProperty('ROOM_CALL_SHEET_ID')) return null;
     const d = rooms_data_('L');
     if (d.statuses.indexOf(String(status).trim().toUpperCase()) < 0) return null;
     const token = rooms_links_()[rooms_mail_(email)];
     if (!token && !preview) return null;
-    return { link: ROOMS_GAME_URL_ + (preview ? '?practice=1' : '?t=' + token), start: d.start, ends: d.ends, openAt: d.openAt, sample: !!preview };
+    return { link: ROOMS_GAME_URL_ + (preview ? '?practice=1' : '?t=' + token), start: d.start, ends: d.ends, openAt: d.openAt, mine: rooms_mine_(applicantId, d), sample: !!preview };
   } catch (e) {
     activity_('rooms_homeCard', String(e && e.message), { level: 'WARN', page: 'home' });
+    return null;
+  }
+}
+/**
+ * { room, bed } once this person has one, else null. The room board knows: roomsboard_mine_(applicantId) in RoomsBoardApi.gs
+ * (ROOMS_HANDOVER.md). Nobody can have a room before the game starts, so Home doesn't ask until then.
+ */
+function rooms_mine_(applicantId, d) {
+  const from = Math.min(d.start || Infinity, d.openAt || Infinity);
+  if (typeof roomsboard_mine_ !== 'function' || !applicantId || Date.now() < from) return null;
+  try {
+    const m = roomsboard_mine_(String(applicantId)), text = v => String(v == null ? '' : v).trim().slice(0, 40);
+    return m && text(m.room) ? { room: text(m.room), bed: text(m.bed) } : null;
+  } catch (e) {
+    activity_('rooms_mine', String(e && e.message), { level: 'WARN', page: 'home' });
     return null;
   }
 }

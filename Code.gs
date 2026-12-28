@@ -5,9 +5,10 @@
  * The portal's pages:
  *   .../exec               -> Home.html   the hub (Home.html + HomeApi.gs: Member B, shared with Keene). Status, steps, referrals.
  *   .../exec?page=apply    -> Apply.html  the application form (Member A), then ?page=game (Game.html) submits it
- *   .../exec?page=pay | reqs | ga | room -> Steps.html (StepsApi.gs): proof of payment, requirements, 1st GA,
- *                             room booking. Each is locked until its Settings switch is on (see progress_ in Utils.gs).
- *   .../exec?page=rooms    -> Rooms.html  the front desk (RoomsApi.gs): a Room Call code gets you into room signups early.
+ *   .../exec?page=pay | reqs | ga -> Steps.html (StepsApi.gs): proof of payment, requirements, 1st GA. Each is locked
+ *                             until its Settings switch is on (see progress_ in Utils.gs).
+ *   .../exec?page=rooms    -> Rooms.html  step 05, the front desk (RoomsApi.gs): a Room Call code gets you into room signups early.
+ *                             Old links to ?page=room come here too.
  *                             What's behind it is RoomsBoard.html + RoomsBoardApi.gs.
  * The core team: the Sheet (AdminMenu.gs).
  *
@@ -25,12 +26,11 @@ const PAGES = {
   pay:   'Steps',   // 02 proof of payment
   reqs:  'Steps',   // 03 requirements
   ga:    'Steps',   // 04 1st GA
-  room:  'Steps',   // 05 room booking
-  rooms: 'Rooms'    // the front desk: room signups, early with a Room Call code (RoomsApi.gs, ROOMS_HANDOVER.md)
+  rooms: 'Rooms'    // 05 the front desk: room signups, early with a Room Call code (RoomsApi.gs, ROOMS_HANDOVER.md)
 };
 
 function doGet(e) {
-  const key = String((e && e.parameter && e.parameter.page) || 'home').toLowerCase();
+  const asked = String((e && e.parameter && e.parameter.page) || 'home').toLowerCase(), key = asked === 'room' ? 'rooms' : asked;
   const file = PAGES[key] || 'Home';
   let notice = '';
 
@@ -68,7 +68,7 @@ function doGet(e) {
 let PAGE_BOOT_ = null;
 const BOOT_CALLS = {
   home: ['home_getContext'], apply: ['apply_getForm'], game: ['game_getInit'], preleads: ['preleads_getForm'], 'pre-leads': ['preleads_getForm'],
-  pay: ['steps_get', 'pay'], reqs: ['steps_get', 'reqs'], ga: ['steps_get', 'ga'], room: ['steps_get', 'room'],
+  pay: ['steps_get', 'pay'], reqs: ['steps_get', 'reqs'], ga: ['steps_get', 'ga'],
   rooms: ['rooms_get']
 };
 function pageBoot_(key) {

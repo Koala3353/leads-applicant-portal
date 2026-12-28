@@ -196,7 +196,7 @@
     <li><a data-tab="pay" href="<?= baseUrl ?>?page=pay">02 Payment</a></li>
     <li><a data-tab="reqs" href="<?= baseUrl ?>?page=reqs">03 Requirements</a></li>
     <li><a data-tab="ga" href="<?= baseUrl ?>?page=ga">04 1st GA</a></li>
-    <li><a data-tab="room" href="<?= baseUrl ?>?page=room">05 Rooms</a></li>
+    <li><a data-tab="room" href="<?= baseUrl ?>?page=rooms">05 Rooms</a></li>
   </ul>
   <p class="s-msg" id="msg" role="status" aria-live="polite"></p>
   <div class="cnote" id="note" hidden><p class="cnote-k"><?= BRAND.hub.noteLabel ?></p><p class="cnote-t" id="noteText"></p></div>
@@ -411,14 +411,14 @@
   function render(d) {
     paintTabs(d.progress);
     const L = BRAND.lockedWhy, key = { pay: 'pay', reqs: 'req', ga: 'ga', room: 'room' }[d.page];
-    if (!d.signedIn) return locked(T.guest);
+    if (!d.signedIn) return locked(T.guest, BRAND.mascot.guest);
     if (!d.applicant) return locked(T.noFile);
     $('noteText').textContent = d.applicant.message || ''; $('note').hidden = !d.applicant.message;   // Applicants › MessageToApplicant
     if (d.step.state === 'stopped') return locked(T.stopped);
     if (!d.content) return locked(L[key + '_' + d.step.why] || L[d.step.why] || L.closed);
     ({ pay: renderPay, reqs: renderReqs, ga: renderGa, room: renderRoom })[d.page](d);
   }
-  function locked(text) { $('lockedMsg').textContent = text; show('locked'); }
+  function locked(text, line) { $('lockedMsg').textContent = text; show('locked'); kuya.apply(null, line || BRAND.mascot.locked); }
 
   /* ---------- 02 proof of payment ---------- */
   let hasExistingProof = false, payId = '', payNick = '', payDue = '', paySurname = '', payCamp = '';

@@ -1,10 +1,12 @@
 <!-- PageTop.html  (shared top bar for every page except Home: logo, back to the hub, sign out)
+     On phones and tablets it's one row and the rest is behind the Menu button (.top-menu in Styles.html; Home.html has the same button).
      Use inside <body>:  includeTemplate_('PageTop', { BRAND: BRAND, baseUrl: baseUrl }) in a force-print scriptlet.
      Never write a real scriptlet tag in a comment here: Apps Script runs scriptlets even inside comments. -->
 <header class="top">
   <a class="logo" href="<?= baseUrl ?>" target="_top"><?= BRAND.logoText ?><span><?= BRAND.logoAccent ?></span></a>
-  <nav class="top-links">
-    <a class="back" href="<?= baseUrl ?>" target="_top">← Back to the hub</a>
+  <a class="back top-back" href="<?= baseUrl ?>" target="_top">← <span class="long">Back to the hub</span><span class="short">Hub</span></a>
+  <button type="button" class="top-menu" data-close="<?= BRAND.buttons.closeMenu ?>" aria-expanded="false" aria-controls="topMenu" hidden><?= BRAND.buttons.menu ?></button>
+  <nav class="top-links" id="topMenu">
     <button type="button" class="lights" data-lights data-on="<?= BRAND.horror.lightsOn ?>" data-off="<?= BRAND.horror.lightsOff ?>" aria-pressed="false"><?= BRAND.horror.lightsOn ?></button>
     <a class="back" target="_top" title="Signs you out of Google in this browser, then back to the portal to sign in with your Ateneo account."
        href="https://accounts.google.com/Logout?continue=<?= encodeURIComponent('https://appengine.google.com/_ah/logout?continue=' + baseUrl) ?>"><?= BRAND.buttons.signOut ?></a>

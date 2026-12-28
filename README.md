@@ -24,7 +24,7 @@ Five steps, each with its own page. Steps 02 to 05 are only for **ACCEPTED** app
 | 02 Proof of payment: payment details, QR codes, upload (saved to Drive, linked in `PaymentProof`) | `?page=pay` | `PaymentOpen` = TRUE |
 | 03 Requirements: the forms in the **Requirements** tab, with instructions and a preview | `?page=reqs` | `RequirementsOpen` = TRUE **and** Payment VERIFIED |
 | 04 1st GA: "Add to Google Calendar" | `?page=ga` | `GACalendarLink` is filled in |
-| 05 Room booking (placeholder for now) | `?page=room` | `RoomBookingOpen` = TRUE **and** Requirements APPROVED |
+| 05 Room booking (the front desk, then the room board) | `?page=rooms` (the old `?page=room` opens it too) | a Room Call code, or `OPEN_ALL_AT` in the room call Sheet has passed |
 
 Three tracks record where each applicant is:
 

@@ -836,13 +836,15 @@
      waiting room with the Room Call phone (#nwRoom), a cabin that isn't on any map (#nwNear) and the monitors inside it
      (#nwIn), and the glass when the big one switches off (#nwLast). The picture is one fixed canvas (NightWorld, Night in the
      script). Paper, ink, red for what's recording, blue for what's switched on. Yellow is kept for one thing: what's theirs. */
-  .nw[hidden],.nw-menu[hidden]{display:none}
+  .nw[hidden]{display:none}
   body.camper{background:#060607}
   body.camper .hero,body.camper .wall,body.camper .feeds,body.camper .ticker,body.camper #hub,body.camper .dark,body.camper .watcher{display:none}
   body.camper .wrap{position:relative;z-index:3}
   body.camper::before{display:none}   /* no scanlines through the words here: they go on the camera picture instead (.campfeed::after) */
   .nw{position:relative;z-index:1;isolation:isolate;color:#e9e6dc;--ink:#060607;--pap:#e6e1d1;--halo:0 0 2px #060607,0 0 5px #060607,0 0 9px #060607,0 0 16px #060607,0 0 26px #060607}
   .nw p{max-width:none}
+  .nw{overflow-x:clip}   /* a taped-up sheet leans a pixel past the edge on the smallest phones */
+  .nw h2:focus{outline:none}   /* only ever focused by "Take the long way again", so a screen reader starts there */
   .campfeed{position:fixed;inset:0;z-index:-1;margin:0;overflow:hidden;background:var(--ink)}
   .campfeed canvas{position:absolute;left:0;top:0;width:100%;height:100vh;height:100lvh;image-rendering:pixelated}
   .campfeed::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
@@ -888,7 +890,17 @@
   .nw-do .btn{width:100%;max-width:420px;min-height:60px;font-size:clamp(1.35rem,7.2vw,1.65rem)}
   .nw-due{margin:0;max-width:26em!important;text-wrap:balance;font:400 1.05rem/1.4 var(--type);color:#fff;text-shadow:var(--halo)}
   .nw-due.warn{padding:6px 10px;background:#a30d0d;text-shadow:none}
-  .nw-due[hidden]{display:none}
+  .nw-due[hidden],.nw-next[hidden]{display:none}
+  /* what's next for their room: the call's countdown, then what the front desk is waiting for (renderNext) */
+  .nw-next{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;max-width:420px;min-height:54px;padding:7px 12px 6px;background:#060607;color:#fff;box-shadow:0 0 0 1px #6b675d;text-decoration:none}
+  .nw-next svg{flex:none;width:48px;height:auto;fill:#e9e6dc}
+  .nw-next.open svg{fill:#fffc04}
+  .nw-next span{min-width:0}
+  .nw-next b,.nw-next i{display:block;font:400 1.02rem/1.3 var(--type);text-wrap:balance}
+  .nw-next i{margin-top:2px;font:400 1.1rem/1.1 var(--os);letter-spacing:.03em;color:#cfcabb}
+  .nw-next.open i{text-decoration:underline;text-underline-offset:3px;color:#fff}
+  .nw-next:focus-visible{outline:3px solid #fff;outline-offset:4px}
+  @media (hover:hover){.nw-next:hover{box-shadow:0 0 0 2px #fff}}
   .nw-down{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));translate:-50% 0;margin:0;font:400 1.1rem/1 var(--os);letter-spacing:.05em;color:#fff;text-shadow:0 0 4px #000,1px 1px 0 #000;white-space:nowrap}
   .nw-down::after{content:"";display:block;width:9px;height:9px;margin:7px auto 0;border:solid #fff;border-width:0 2px 2px 0;rotate:45deg}
 
@@ -957,6 +969,39 @@
   .nw .mod:has(.stamp) .go .why{flex-basis:calc(100% + min(128px,34%));margin-right:calc(min(128px,34%)*-1)}
   @media (min-width:540px){.nw .mod:has(.stamp) .go{padding-right:136px}.nw .mod:has(.stamp) .go .why{flex-basis:100%;margin-right:0}}   /* the links fit on one line here, so the sentence has to wrap before it reaches the stamp */
 
+  /* the short walk (they've been here before): one line for each stop that isn't theirs to do, and less path between things */
+  .nw .fold,.nw-long{display:none}
+  .nw.short .nw-path{padding:20vh 0 10vh}
+  .nw.short .nw-h,.nw.short .cnote{margin-bottom:7vh}
+  .nw.short .mods{gap:12px}
+  .nw.short .mods .mod[data-key]{margin-left:0}
+  .nw.short .mods .mod.lamp-next{margin-block:22px}
+  .nw.short .mods .mod:not(.lamp-next) > .fold{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:auto minmax(0,1fr) 14px;align-items:center;gap:1px 14px;width:100%;min-height:62px;margin:0;padding:9px 16px 8px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+  .nw .fold i{grid-row:1/3;font:400 1.15rem/1 var(--os);letter-spacing:.04em}
+  .nw .fold b{grid-column:2;font:400 1.35rem/1.05 var(--display);letter-spacing:.02em;text-transform:uppercase;overflow-wrap:break-word}
+  .nw .fold span{grid-column:2;font:400 .98rem/1.3 var(--type)}
+  .nw .fold::after{content:"";grid-column:3;grid-row:1/3;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;translate:0 -3px}
+  .nw .fold[aria-expanded="true"]::after{rotate:225deg;translate:0 3px}
+  .nw .fold:focus-visible{outline:2px solid currentColor;outline-offset:-5px}
+  .nw.short .mods .mod:not(.lamp-next):not(.unfold){display:block;padding:0;rotate:0deg;box-shadow:0 0 0 1px #060607,4px 5px 0 #060607}
+  .nw.short .mods .mod.lamp-off:not(.unfold){box-shadow:0 0 0 1px #6b675d,4px 5px 0 #060607}
+  .nw.short .mods .mod[data-key="sheet"]:not(.show){display:none}
+  .nw.short .mods .mod:not(.lamp-next):not(.unfold)::before,.nw.short .mods .mod:not(.lamp-next):not(.unfold)::after,.nw.short .mods .mod:not(.lamp-next):not(.unfold):has(.fold) > :not(.fold){display:none}
+  /* opened again: the line stays on top as the way to close it, and the sheet is under it */
+  .nw.short .mods .mod.unfold:not(.lamp-next){padding-top:0}
+  .nw.short .mod.unfold:not(.lamp-next) > .fold{width:auto;margin:0 -20px 14px;border-bottom:1px dashed currentColor}
+  .nw.short .mod.unfold:not(.lamp-next) > .fold b,.nw.short .mod.unfold:not(.lamp-next) > .row{display:none}
+  .nw.short .mod.unfold:not(.lamp-next) > .fold span{grid-row:1/3}
+  .nw.short .mod.unfold:not(.lamp-next) > .ev{grid-row:2/4}
+  .nw.short .nw-long{display:flex;align-items:center;min-height:44px;margin:22px max(18px,4.6vw) 0;padding:0 14px;border:0;background:#060607;color:#fff;box-shadow:0 0 0 1px #6b675d;font:400 1.05rem/1.3 var(--type);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .nw-long:focus-visible{outline:3px solid #fff;outline-offset:4px}
+  .nw.short .nw-room{min-height:0;padding-block:12vh}
+  .nw.short .nw-near{min-height:95vh;min-height:95svh}
+  .nw.short .nw-in{padding-top:165vh;padding-top:165svh}
+  .nw.short .dossier{margin-top:30vh}
+  .nw.short .nw-last{margin-top:50vh}
+  .nw.short .nw-ask{height:100vh;height:100svh}
+
   /* 3. the waiting room, and the phone in it */
   .nw-room{position:relative;isolation:isolate;display:grid;align-content:center;min-height:118vh;min-height:118svh;padding:17vh max(20px,5vw)}
   .nw-room[hidden]{display:none}
@@ -1015,33 +1060,14 @@
   body.still.camper .palm{opacity:.13;transition:opacity 3.5s ease-in 1.5s}
   html.calm .palm{display:none}
 
-  @media (max-width:900px),(max-height:480px){
-    /* the taskbar is one row: the logo and a Menu button that opens the rest */
-    body.camper .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px}
-    .nw-menu{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:78px;padding:.2em .9em;background:var(--win);color:#000;border:0;box-shadow:var(--bevel-out);font:400 1.2rem/1 var(--os);letter-spacing:.04em;cursor:pointer}
-    .nw-menu[aria-expanded="true"]{box-shadow:var(--bevel-in)}
-    .nw-menu:focus-visible{outline:2px dotted #000;outline-offset:-5px}
-    body.camper .top .logo{justify-self:start;min-width:0}
-    body.camper .top:not(.open) .who{display:none}
-    body.camper .top.open .who{grid-column:1/-1}
-  }
   @media (min-width:901px) and (min-height:481px){
-    .nw-menu{display:none}
-    /* one row here too: a long Ateneo email gives way before the buttons do */
+    /* one row: a long Ateneo email gives way before the buttons do */
     body.camper .top,body.camper .who{flex-wrap:nowrap}
     body.camper .who{min-width:0}
     body.camper .who > *{flex:none}
     body.camper #who{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   }
-  /* I.R.I.S. talks beside her screen instead of over the button */
-  @media (max-width:860px){
-    body.camper .kuya:not(.placed){flex-direction:row;align-items:flex-end;gap:2px}
-    body.camper .kuya:not(.placed) .kuya-bubble{max-width:min(250px,calc(100vw - 150px));margin:0;font-size:.76rem;line-height:1.35}
-    body.camper .kuya:not(.placed) .kuya-bubble b{display:none}
-    body.camper .kuya:not(.placed) .kuya-line{padding:6px 9px 0}
-    body.camper .kuya:not(.placed) .kuya-hide{min-height:0;padding:3px 9px 6px;font-size:.7rem;color:#a5a5a5}
-    body.camper:has(.kuya:not(.placed) .kuya-bubble:not([hidden])) .nw-down{opacity:0}
-  }
+  @media (max-width:860px){body.camper:has(.kuya:not(.placed) .kuya-bubble:not([hidden])) .nw-down{opacity:0}}
   @media (min-width:861px){
     .nw-gate{justify-content:center;gap:34px;padding-bottom:92px;--big:clamp(3.8rem,min(8.6vw,16vh),9rem)}
     .nw h1{font-size:clamp(1.8rem,2.9vw,2.9rem)}
@@ -1057,6 +1083,13 @@
     .rcall{grid-template-columns:minmax(0,1fr) auto;gap:0 7vw;align-items:end}
     .rc-set{order:0;margin:0}.rc-sign{margin-bottom:150px!important}.rcall svg{width:300px}
     .nw-cap{font-size:1.3rem}
+  }
+  @media (max-height:660px) and (max-width:560px){   /* a small phone: everything they need still fits above the two corner buttons */
+    .nw-gate{gap:14px;min-height:max(400px,calc(100vh - var(--nw-top,76px)));min-height:max(400px,calc(100svh - var(--nw-top,76px)));padding-top:10px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));--big:clamp(2.2rem,min(13vw,8vh),3.4rem)}
+    .nw h1{margin-top:10px;font-size:1.3rem}.nw h1 small{font-size:1.08rem}
+    .nw-do{gap:9px}.nw-do .btn{min-height:52px}.nw-due{font-size:1rem;line-height:1.3}
+    .nw-next{min-height:46px;padding:5px 10px 4px}.nw-next svg{display:none}.nw-next b{font-size:.98rem;line-height:1.2}
+    .nw-down{display:none}
   }
   @media (max-height:480px) and (min-width:560px){   /* a phone on its side */
     body.camper .top{margin-top:6px;margin-bottom:0;rotate:0deg}
@@ -1112,7 +1145,7 @@
 <div class="wrap">
   <header class="top">
     <a class="logo" href="<?= baseUrl ?>" target="_top"><?= BRAND.logoText ?><span><?= BRAND.logoAccent ?></span></a>
-    <button type="button" class="nw-menu" id="nwMenu" aria-expanded="false" aria-controls="topWho" hidden><?= BRAND.nightWatch.menu ?></button>
+    <button type="button" class="top-menu" data-close="<?= BRAND.buttons.closeMenu ?>" aria-expanded="false" aria-controls="topWho" hidden><?= BRAND.buttons.menu ?></button>
     <div class="who" id="topWho"><span id="who"><?= BRAND.hub.checking ?></span>
       <a class="admin-chip" id="adminChip" target="_blank" rel="noopener"><?= BRAND.buttons.admin ?></a>
       <a class="acct" id="acctBtn" target="_top" hidden></a>
@@ -1290,12 +1323,14 @@
     <div class="nw-do">
       <a class="btn" id="nwGo" target="_top"></a>
       <p class="nw-due" id="dueStrip" hidden></p>
+      <a class="nw-next" id="nwNext" target="_top" hidden><svg viewBox="8 10 184 58" aria-hidden="true"><path d="M18 58c-6-26 30-44 82-44s88 18 82 44c-1 5-5 7-10 7h-26c-6 0-9-3-9-9v-9c-22-5-52-5-74 0v9c0 6-3 9-9 9H28c-5 0-9-2-10-7z"/></svg><span><b id="nwNextT"></b><i id="nwNextS"></i></span></a>
     </div>
     <p class="nw-down" aria-hidden="true"><?= NW.down ?></p>
   </div>
 
   <div class="nw-path" id="nwPath">
     <div class="nw-h"><h2><?= NW.path ?></h2><p class="strip"><span id="nwLit"></span></p></div>
+    <button type="button" class="nw-long" id="nwLong"><?= NW.long ?></button>
   </div>
 
   <!-- Room Call: accepted people with a game link (renderRoomCall; HomeApi.gs roomCall). It rings while the game is on. -->
@@ -1375,7 +1410,7 @@
         room: '<svg viewBox="0 0 96 104" aria-hidden="true"><path class="bag" d="M7 15h82l3 84H4Z"/><g transform="rotate(12 48 58)"><path class="met" d="M47 36a4 8 0 0 0 10 4"/><path class="tag" d="M52 34l24 8-4 36-28-4Z"/><circle class="hol" cx="56" cy="43" r="3"/><text class="no" x="59" y="68">?</text></g><g class="key"><circle cx="30" cy="40" r="11"/><path d="M30 51v38M30 78h9M30 86h7"/></g><path class="shine" d="M16 24l-3 62M80 22l4 40"/><path class="zip" d="M5 6h86v11H5Z"/><path class="zipl" d="M5 11.5h86"/></svg>',
         sheet: '<svg viewBox="0 0 96 104" aria-hidden="true"><path class="bag" d="M7 15h82l3 84H4Z"/><path class="brd" d="M24 26h48v64H24Z"/><path class="ink" d="M24 47h48M24 69h48"/><path class="met f" d="M41 34h14v4H41zM41 56h14v4H41zM41 78h14v4H41z"/><path class="shine" d="M16 24l-3 62M80 22l4 40"/><path class="zip" d="M5 6h86v11H5Z"/><path class="zipl" d="M5 11.5h86"/></svg>'
       };
-      ['apply', 'pay', 'req', 'ga', 'room', 'sheet'].forEach(function (key) { var m = BRAND.modules[key]; var pg = { apply: 'apply', pay: 'pay', req: 'reqs', ga: 'ga', room: 'room' }[key]; ?>
+      ['apply', 'pay', 'req', 'ga', 'room', 'sheet'].forEach(function (key) { var m = BRAND.modules[key]; var pg = { apply: 'apply', pay: 'pay', req: 'reqs', ga: 'ga', room: 'rooms' }[key]; ?>
       <li class="card mod is-locked" data-key="<?= key ?>">
         <div class="winbar"><span>FILE_<?= m.n ?>.EXE</span><i aria-hidden="true"><b>_</b><b>&#9633;</b><b>&#215;</b></i></div>
         <span class="ev" aria-hidden="true"><?!= EVIDENCE[key] ?><i class="seal"><?= BRAND.hub.sealed ?></i></span>
@@ -1930,7 +1965,7 @@
     if (!ctx.applicant) return ctx.isOpen && ctx.allowedDomain ? { href: base + '?page=apply' + refParam(), text: BRAND.buttons.apply } : null;
     if (p.payment.state === 'action') return { href: base + '?page=pay', text: BRAND.buttons.pay };   // pay first
     if (p.requirements.state === 'action') return { href: base + '?page=reqs', text: BRAND.buttons.upload };
-    if (p.room.state === 'open') return { href: base + '?page=room', text: BRAND.buttons.room };
+    if (p.room.state === 'open') return { href: base + '?page=rooms', text: BRAND.buttons.room };
     return { scroll: true, text: BRAND.buttons.status };
   }
 
@@ -1964,7 +1999,7 @@
     if (door) {
       if ((allDone || a.status === 'CONFIRMED') && p.room && p.room.unlocked) {   // only when room booking is open
         const base = document.body.dataset.base || '';
-        door.href = base + '?page=room';
+        door.href = base + '?page=rooms';
         door.hidden = false;
         door.classList.add('show');
       } else {
@@ -1994,6 +2029,7 @@
     const L = BRAND.lockedWhy;
     if (a.status === 'WAITLISTED') return key === 'pay' && dls.waitlistPay ? L.waitlist_pay.replace('{date}', dayOnly(dls.waitlistPay)) : L.waitlist;
     if (key === 'ga') return dls.ga ? L.ga_date.replace('{date}', whenLong(dls.ga)) : L.ga_tba;
+    if (key === 'room' && dls.desk) return L.room_desk.replace('{date}', whenLong(dls.desk));
     if (key === 'room') return dls.room ? L.room_date.replace('{date}', dayOnly(dls.room)) : L.room_jan;
     return '';
   }
@@ -2027,17 +2063,53 @@
       : ahead(dls.ga) ? D.noneGa.replace('{date}', whenLong(dls.ga)) : D.none;
   }
 
-  /** The one big button: pick up the phone if it's ringing, then their first open step, then their room. Nothing to do = walk in. */
+  /** Step 05 goes by the front desk (room call Sheet › OPEN_ALL_AT), so the card, the button and the desk itself always agree. True if that changed something. */
+  function followDesk(ctx) {
+    const c = ctx.roomCall, p = ctx.progress || {}, was = p.room && p.room.state; if (!c || !p.room || p.room.preview) return false;
+    if (c.openAt) ctx.deadlines = Object.assign({}, ctx.deadlines, { desk: new Date(c.openAt).toISOString() });
+    if (c.mine) p.room = { state: 'done', unlocked: true };
+    else if (c.openAt) p.room = Date.now() >= c.openAt ? { state: 'open', unlocked: true } : { state: 'locked', unlocked: false, why: 'closed' };
+    return p.room.state !== was;
+  }
+  const myRoom = m => { const N = BRAND.roomCall.next; return (m.bed ? N.mine : N.mineOnly).replace('{room}', m.room).replace('{bed}', m.bed); };
+
+  /** "28 days", "one day and 3 hours", "12 minutes and 4 seconds": the two biggest parts. Further off than two days it's days on the calendar, like the nights left. */
+  function timeLeft(to) {
+    const T = BRAND.roomCall.next.left, day = ms => Math.floor((ms + 288e5) / 864e5), ms = to - Date.now(); if (ms >= 1728e5) return T.days.replace('{n}', day(to) - day(Date.now()));
+    const s = Math.max(0, Math.ceil(ms / 1000)), n = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60], name = [['day', 'days'], ['hour', 'hours'], ['minute', 'minutes'], ['second', 'seconds']];
+    const i = Math.max(0, n.findIndex(x => x)), say = j => n[j] ? T[name[j][n[j] === 1 ? 0 : 1]].replace('{n}', n[j]) : '';
+    return [n[i] ? say(i) : T.seconds.replace('{n}', 0), i > 2 ? '' : say(i + 1)].filter(Boolean).join(T.and);
+  }
+  /** The first screen's line about their room: the countdown to the call, and after it what the front desk is waiting for. Only what the button isn't already saying. */
+  function renderNext(ctx, said) {
+    const c = ctx.roomCall, N = BRAND.roomCall.next, el = $('nwNext'), now = Date.now(), base = document.body.dataset.base;
+    clearTimeout(renderNext.timer);
+    const at = !c ? '' : c.mine ? 'mine' : c.openAt && now >= c.openAt ? 'open' : !c.start ? '' : now < c.start ? 'soon' : now >= c.ends ? 'over' : '';
+    el.hidden = !at || at === said; if (el.hidden) return;
+    el.href = at === 'soon' ? c.link : base + '?page=rooms'; el.classList.toggle('open', at !== 'soon');
+    const left = c.start - now, words = at === 'soon' ? N.soon.replace('{left}', timeLeft(c.start)) : at === 'mine' ? myRoom(c.mine) : N[at], sub = at === 'soon' ? whenLong(new Date(c.start).toISOString()) : at === 'mine' ? N.see : BRAND.roomCall.desk;
+    if ($('nwNextT').textContent !== words) $('nwNextT').textContent = words;
+    if ($('nwNextS').textContent !== sub) $('nwNextS').textContent = sub;
+    if (at === 'soon') { el.setAttribute('aria-label', BRAND.roomCall.soon.replace('{when}', sub)); renderNext.timer = setTimeout(() => renderNext(ctx, said), left < 36e5 ? 1000 - now % 1000 + 5 : 6e4 - now % 6e4 + 5); } else el.removeAttribute('aria-label');
+  }
+
+  /** The one big button: pick up the phone if it's ringing, then their first open step, then whatever is next for their room. Nothing to do = walk in. */
   function renderGo(ctx) {
     const go = $('nwGo'), base = document.body.dataset.base, next = campMoves(ctx).next, p = ctx.progress || {}, live = ctx.roomCall && $('rcall').classList.contains('live');
-    const to = live ? [BRAND.roomCall.goLive, ctx.roomCall.link] : next ? [BRAND.caseFile.next[next.k] || next.t, base + '?page=' + next.page] : p.room && p.room.state === 'open' ? [BRAND.buttons.room, base + '?page=room'] : [BRAND.nightWatch.walk, ''];
-    if (live) { $('dueStrip').textContent = BRAND.roomCall.textLive; $('dueStrip').classList.remove('warn'); } else renderDueStrip(ctx);   // the line under the button is about the button. What's due stays on its sheet
+    const R = BRAND.roomCall, c = ctx.roomCall, now = Date.now(), desk = base + '?page=rooms', line = $('dueStrip'), over = c && c.start && now >= c.ends, soon = c && c.start && now < c.start && c.start - now < 864e5;
+    // [what the button says, where it goes, the line under it ('' = what's due), which of renderNext's lines that already covers]
+    const to = live ? [R.goLive, c.link, R.textLive] : next ? [BRAND.caseFile.next[next.k] || next.t, base + '?page=' + next.page] : c && c.mine ? [R.next.see, desk, myRoom(c.mine), 'mine']
+      : p.room && p.room.state === 'open' ? [BRAND.buttons.room, desk, R.open + ' ' + R.textOpen, 'open'] : over ? [R.desk, desk, c.openAt ? R.textOver.replace('{when}', whenLong(new Date(c.openAt).toISOString())) : R.textOverTba, 'over']
+      : soon ? [R.go, c.link] : [BRAND.nightWatch.walk, ''];
+    if (to[2]) { line.hidden = false; line.textContent = to[2]; line.classList.remove('warn'); } else renderDueStrip(ctx);   // the line under the button is about the button. What's due stays on its sheet
+    renderNext(ctx, to[3]);
+    if (!$('nwNext').hidden && line.textContent === BRAND.dueStrip.none) line.hidden = true;   // "nothing right now" has just been answered
     go.textContent = to[0]; go.onclick = null; go.removeAttribute('aria-disabled'); go.removeAttribute('role'); go.removeAttribute('tabindex');
     if (!to[1]) {   // no page to go to: the button scrolls, so it must work from the keyboard like one
       go.removeAttribute('href'); go.setAttribute('role', 'button'); go.tabIndex = 0;
       go.onclick = () => $('nwPath').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       go.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go.onclick(); } };
-    } else if (ctx.preview && !live) { go.removeAttribute('href'); go.setAttribute('aria-disabled', 'true'); go.onkeydown = null; }   // the core team is only looking
+    } else if (ctx.preview && next && !live) { go.removeAttribute('href'); go.setAttribute('aria-disabled', 'true'); go.onkeydown = null; }   // the core team is only looking
     else { go.href = to[1]; go.onkeydown = null; }
   }
 
@@ -2047,16 +2119,19 @@
     clearTimeout(renderRoomCall.timer);
     $('nwRoom').hidden = !c; box.classList.remove('live'); if (!c) return;
     const now = Date.now(), open = c.openAt && now >= c.openAt, over = c.start && now >= c.ends, live = c.start && now >= c.start && !over && !open;
-    const v = open ? [T.open, T.textOpen, T.desk] : over ? [T.over, c.openAt ? T.textOver.replace('{when}', sat(c.openAt)) : T.textOverTba, T.desk]
+    const v = c.mine ? [myRoom(c.mine), T.textMine, T.next.see] : open ? [T.open, T.textOpen, T.desk] : over ? [T.over, c.openAt ? T.textOver.replace('{when}', sat(c.openAt)) : T.textOverTba, T.desk]
       : live ? [T.live, T.textLive, T.goLive] : c.start ? [T.soon.replace('{when}', sat(c.start)), T.text, T.go] : [T.tba, T.textTba, T.go];
     box.classList.toggle('live', !!live);
     $('rcH').textContent = v[0]; $('rcT').textContent = v[1]; $('rcGo').textContent = v[2];
-    $('rcGo').href = open || over ? desk : c.link;
-    $('rcHave').hidden = !!(open || over) || !c.start || now < c.start;   // nobody has a code before the game starts
+    $('rcGo').href = c.mine || open || over ? desk : c.link;
+    $('rcHave').hidden = !!(c.mine || open || over) || !c.start || now < c.start;   // nobody has a code before the game starts
     $('rcS').hidden = !c.sample;
     if (isCamper(ctx)) renderGo(ctx);
-    const next = [c.start, c.ends, c.openAt].filter(t => t && t > now).sort((a, b) => a - b)[0];
-    if (next && next - now < 864e5) renderRoomCall.timer = setTimeout(() => renderRoomCall(ctx), next - now + 500);
+    const next = [c.start && c.start - 864e5, c.start, c.ends, c.openAt].filter(t => t && t > now).sort((a, b) => a - b)[0];
+    if (next && next - now < 864e5) renderRoomCall.timer = setTimeout(() => {
+      if (followDesk(ctx) && isCamper(ctx)) { setModule('room', ctx.progress.room.state, BRAND.lockedWhy.roomOpen, BRAND.hub.open); renderCampFeed(ctx); }   // the desk opened while they were here
+      renderRoomCall(ctx);
+    }, next - now + 500);
   }
 
   /** The five step cards as five sheets by the path, and a camera over each one: cleared (stamped, its lamp is lit), the next one (it
@@ -2066,7 +2141,7 @@
     const STEP = { apply: 'apply', pay: 'payment', req: 'requirements', ga: 'ga', room: 'room' }, state = k => (p[STEP[k]] && p[STEP[k]].state) || 'locked';
     const past = k => k === 'ga' && dls.ga && new Date(dls.ga).getTime() < Date.now() - 864e5;   // the assembly was yesterday or before: behind them
     const next = M.next ? (M.next.k === 'reqs' ? 'req' : 'pay') : ['req', 'room', 'ga'].find(k => !past(k) && (state(k) === 'open' || state(k) === 'action'));
-    const WHY = { apply: N.why.apply, pay: a.payment === 'VERIFIED' ? N.why.payIn : a.payment === 'SUBMITTED' ? N.why.paySent : '', req: a.requirements === 'APPROVED' ? N.why.reqIn : a.requirements === 'SUBMITTED' ? N.why.reqSent : next === 'req' ? $('dueStrip').textContent : '' };
+    const WHY = { room: ctx.roomCall && ctx.roomCall.mine ? myRoom(ctx.roomCall.mine) : '', apply: N.why.apply, pay: a.payment === 'VERIFIED' ? N.why.payIn : a.payment === 'SUBMITTED' ? N.why.paySent : '', req: a.requirements === 'APPROVED' ? N.why.reqIn : a.requirements === 'SUBMITTED' ? N.why.reqSent : next === 'req' ? $('dueStrip').textContent : '' };
     const lamps = Object.keys(STEP).map(k => {
       const li = document.querySelector('.mod[data-key="' + k + '"]'), st = state(k), lamp = k === next ? 'next' : st === 'done' || past(k) ? 'on' : st === 'locked' || st === 'stopped' ? 'off' : 'wait';
       li.classList.remove('lamp-on', 'lamp-next', 'lamp-wait', 'lamp-off', 'has-subs'); li.classList.add('lamp-' + lamp);
@@ -2090,6 +2165,16 @@
         b.onclick = () => { const open = li.classList.toggle('open'); b.textContent = open ? N.less : N.more; b.setAttribute('aria-expanded', String(open)); };
         li.querySelector('.go').append(b);
       }
+      // the short walk's one line for this stop: its number, its name and where it stands
+      let fold = li.querySelector('.fold');
+      if (!fold) {
+        fold = document.createElement('button'); fold.type = 'button'; fold.className = 'fold'; fold.setAttribute('aria-expanded', 'false');
+        fold.append(...['i', 'b', 'span'].map(t => document.createElement(t))); li.prepend(fold);
+        fold.onclick = () => fold.setAttribute('aria-expanded', String(li.classList.toggle('unfold')));
+      }
+      const F = N.fold, day = k === 'ga' ? dls.ga : k === 'room' ? dls.desk || dls.room : '';
+      fold.children[0].textContent = F.stop.replace('{n}', Object.keys(STEP).indexOf(k) + 1); fold.children[1].textContent = li.querySelector('h3').textContent;
+      fold.children[2].textContent = lamp === 'on' ? N.stamp.on : word || (lamp !== 'off' ? li.querySelector('[data-pill]').textContent : day ? (k === 'ga' ? F.on : F.opens).replace('{date}', k === 'ga' ? whenLong(day) : dayOnly(day)) : F.later);
       return lamp;
     });
     $('nwLit').textContent = N.lit[lamps.filter(l => l === 'on').length];
@@ -2549,7 +2634,7 @@
     const hour = () => ((Date.now() + 288e5) % 864e5) / 36e5;   // Manila, 0 to 24
     // where they stand on the camera: [side of the path, how much of the distance is left]. They move along this list.
     const SPOTS = [[.42, 1], [-.95, .74], [1.15, .86], [-.3, .62]];
-    let world = null, box = [0, 0], st = null, want = null, on = false, raf = 0, last = 0, z = 0, stops = [[0, 0]], roomAt = null, goAt = null, askAt = Infinity, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, late = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
+    let world = null, box = [0, 0], st = null, want = null, on = false, raf = 0, last = 0, z = 0, walkedIt = false, stops = [[0, 0]], roomAt = null, goAt = null, askAt = Infinity, t = 0, spot = 0, gone = false, lean = 0, leanTo = 0, turn = 0, turnTo = 0, dark = 0, slow = 0, late = 0, frames = 0, capTimer = 0, lookTimer = 0, line = 0, rings = 0, trail = [], reel = null, reelAt = 0, was = 0, reText = '';
     const beam = { x: 0, y: 0, a: 0, to: 0, off: 0 }, found = new Set(); let onIt = null, onFor = 0;
 
     /* what the flashlight finds: z down the path, x beside it, y off the ground, r = size, all in metres. Drawn in grey light. */
@@ -2585,6 +2670,9 @@
       const a = stops[i], b = stops[i + 1], v = !b ? a[1] : calm() ? (y - a[0] < b[0] - y ? a[1] : b[1]) : lerp(a[1], b[1], (y - a[0]) / (b[0] - a[0]));   // calm: a still picture for each part
       return calm() && Math.abs(v - S.DOOR) < 1 ? S.DOOR + 7 : v;   // and never the dark in the doorway
     }
+
+    /** Past the last stop: from the next visit on it's the short walk (walkedBefore). Kept in this browser only. */
+    function walked() { if (z > 58 && !walkedIt) { walkedIt = true; try { localStorage.setItem('leads-walked', String(st.id)); } catch (e) { /* they get the long one again */ } } }
 
     /* ---- their walk, on tape. Nothing here leaves the page ---- */
     function record() {
@@ -2670,7 +2758,7 @@
         lean += (leanTo - lean) * (1 - Math.exp(-dt * 3)); if (Math.abs(leanTo - lean) < .004) lean = leanTo;
         beam.to = performance.now() < beam.off ? 1 : 0; beam.a += (beam.to - beam.a) * (1 - Math.exp(-dt * (beam.to ? 9 : 2.2)));
         turn += (turnTo - turn) * (1 - Math.exp(-dt * 2.4)); if (Math.abs(turnTo - turn) < .004) turn = turnTo;
-        record();
+        record(); walked();
         const covered = roomAt && scrollY > roomAt[0] + innerHeight * .12 && scrollY + innerHeight < roomAt[1] - innerHeight * .12;
         if (!covered) paint();
         sound();
@@ -2687,7 +2775,7 @@
     function wake() {
       if (!on) return;
       if (!calm()) { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } return; }
-      cancelAnimationFrame(raf); raf = 0; beam.a = dark = lean = leanTo = turn = turnTo = 0; z = goal(); paint();
+      cancelAnimationFrame(raf); raf = 0; beam.a = dark = lean = leanTo = turn = turnTo = 0; z = goal(); paint(); walked();
       sound();
     }
 
@@ -2749,8 +2837,7 @@
       new MutationObserver(wake).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // CRT on / off
       try { reduce.addEventListener('change', wake); } catch (e) { /* old Safari: fine */ }
       $('cfLook').addEventListener('click', look);
-      const m = $('nwMenu'), top = m.closest('.top');
-      m.addEventListener('click', () => { const open = top.classList.toggle('open'); m.setAttribute('aria-expanded', String(open)); m.textContent = open ? T.close : T.menu; measure(); });
+      document.addEventListener('top:menu', measure);   // the Menu button (Styles.html) pushes the page down
     }
 
     function begin(state) {
@@ -2791,17 +2878,25 @@
     return isNaN(at) ? null : day(at) - day(Date.now());
   }
 
+  /** Have they been down the whole path in this browser? Then it's the short walk: every stop but the next one is a line that opens, and there's less path in between. */
+  const walkedBefore = id => { try { return localStorage.getItem('leads-walked') === String(id); } catch (e) { return false; } };
+  $('nwLong').addEventListener('click', () => {
+    $('nw').classList.remove('short');
+    $('nwPath').scrollIntoView({ block: 'start' }); const h = $('nwPath').querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true });
+  });
+
   /** CAM 05, the walk and what's at the end of it (Night). Fewer nights left = whoever is on the camera stands nearer. */
   function renderCampFeed(ctx) {
     const on = isCamper(ctx), a = ctx.applicant, N = BRAND.nightWatch;
     document.body.classList.toggle('camper', on); if (!document.body.dataset.viewas) try { if (on) localStorage.setItem('leads-camper', '1'); else localStorage.removeItem('leads-camper'); } catch (e) { /* Loader.html just shows the cameras, then */ }
-    $('nw').hidden = $('nwMenu').hidden = !on;
+    $('nw').hidden = !on;
     if (window.HubSound) HubSound.retune();
     if (!on) { Night.close(); return; }
     const n = campNights(ctx), over = n !== null && n < -2, say = n === null ? N.tba : over ? N.over : n < 0 ? N.here : n === 0 ? N.today : n === 1 ? N.last : N.nights, c = ctx.cohort;
     $('nwFile').textContent = N.subject.replace('{n}', subjectNo(a.id)) + ' // ' + (N.status[a.status] || a.status);
     $('nwWho').textContent = a.firstName ? a.firstName + ',' : ''; $('nwNights').textContent = say[0]; $('nwLine').textContent = say[1].replace('{n}', n);
-    $('nwPath').append($('statusNote'), $('mods'));   // the core team's note first, then the sheets
+    $('nwPath').append($('statusNote'), $('mods'), $('nwLong'));   // the core team's note first, then the sheets
+    if (!renderCampFeed.set) { renderCampFeed.set = true; $('nw').classList.toggle('short', walkedBefore(a.id)); }   // decided once, so nothing folds up while they're reading
     renderDueStrip(ctx);   // the sheets read this line, and renderGo may swap it for the call's
     const lamps = renderSteps(ctx), count = c && c.accepted > 1 ? c.accepted : 0;
     $('nwLights').textContent = !count ? N.light : N.lights.replace('{n}', count) + (c.paid ? ' ' + (c.paid < count ? N.counts : c.reqs < count ? N.allPaid : N.allIn).replace('{paid}', c.paid).replace('{reqs}', c.reqs) : '');
@@ -2892,6 +2987,7 @@
   function render(ctx) {
     Loader.hide();
     try { announce('context', ctx); } catch (e) { console.error(e); } // a widget error must not stop the hub
+    followDesk(ctx);
     const p = ctx.progress, a = ctx.applicant, R = !!ctx.resultsReleased, HR = BRAND.hero.released || {};
     $('who').textContent = ctx.signedIn ? BRAND.hub.signedIn : BRAND.hub.signedOut;
     if (ctx.signedIn) { const b = document.createElement('b'); b.textContent = ctx.email; $('who').append(b); $('who').title = ctx.email; }

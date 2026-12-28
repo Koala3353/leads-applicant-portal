@@ -92,6 +92,7 @@ const BRAND = {
     pay: 'Send proof of payment',
     room: 'Book your room',
     admin: 'Open the Sheet',
+    menu: 'Menu', closeMenu: 'Close',     // the top bar on phones
     signOut: 'Sign out',                  // signs out of Google in this browser, then back to the portal
     signIn: 'Sign in',
     switchAccount: 'Switch account'
@@ -362,6 +363,7 @@ const BRAND = {
     ga_date: '{date}. Calendar link soon.',              // Settings › GADate
     room_jan: 'Opens in January. Stay tuned.',
     room_date: 'Opens {date}. Stay tuned.',   // Settings › RoomBookingOpens
+    room_desk: 'The front desk opens for everybody on {date}. A key from Room Call gets you in before that.',   // room call Sheet › OPEN_ALL_AT
     waitlist_pay: 'Opens if a slot frees up. You would pay by {date}.',   // Settings › WaitlistPaymentBy
     waitlist: 'Opens if a slot frees up.'
   },
@@ -384,7 +386,7 @@ const BRAND = {
      Each time line is [big, the words after it] and follows their name, so read them together: "Mika, you're almost there and
      there are 38 nights left." {n} = nights left on Manila's calendar. ---------- */
   nightWatch: {
-    menu: 'Menu', close: 'Close', down: 'Keep walking', you: 'You', subject: 'SUBJECT {n}',
+    down: 'Keep walking', you: 'You', subject: 'SUBJECT {n}',
     status: { ACCEPTED: 'Accepted', CONFIRMED: 'Confirmed' },
     nights: ['You\'re almost there', 'and there are {n} nights left.'], last: ['You\'re almost there', 'and there\'s only one night left.'], today: ['You\'re almost there', 'because it\'s tonight.'],
     here: ['You\'re here', 'so try to get some sleep. We\'ll keep watch.'], over: ['You left', 'and we kept all the tapes.'], tba: ['You\'re almost there', 'and the dates will show up here once they\'re set.'],
@@ -398,6 +400,8 @@ const BRAND = {
            reqSent: 'We have your PNF and D&U and we\'re checking them now.', reqIn: 'Your PNF and D&U are approved.' },
     view: { apply: 'Read my application', pay: 'See my payment', req: 'See my requirements', ga: 'See the details', room: 'See my room' },
     more: 'What is this?', less: 'Put it away',
+    // once they've walked it: every stop but the next one is a single line, and the path is shorter
+    fold: { stop: 'Stop {n}', opens: 'Opens {date}', on: '{date}', later: 'Not open yet' }, long: 'Take the long way again',
     near: ['You\'re almost there', 'We know, we said that already. There\'s a cabin up ahead that isn\'t on any of our maps, and somebody left the door open.'],
     wall: 'We saw you coming',
     // what the big monitor noticed about their walk. Worked out on their own screen and never saved. {place} = one of phone, cabin, stop, trees
@@ -452,8 +456,12 @@ const BRAND = {
     k: 'Room Call', soon: 'Your room phone rings on {when}.', tba: 'Your room phone is going to ring.', live: 'Your room phone is ringing.', over: 'The calls are over.', open: 'Room signups are open.',
     text: 'It\'s a live game. Circle the rooms that make up a key before the keys run out, and you get into room signups before everybody else. The link is yours alone.',
     textTba: 'It\'s a live game, and winning it gets you into room signups before everybody else. The time will show up here once it\'s set.',
-    textLive: 'Pick up before the keys run out. If you\'re late you can still join.', textOver: 'If you won a key, take it to the front desk. Everybody else gets in on {when}.', textOverTba: 'If you won a key, take it to the front desk. Everybody else gets in a little later.', textOpen: 'You don\'t need a key anymore, so go and pick your room.',
-    go: 'Open my line', goLive: 'Pick up', desk: 'Go to the front desk', have: 'I already have a code', sample: 'Preview: this opens a practice round, never their real link.'
+    textLive: 'Pick up before the keys run out. If you\'re late you can still join.', textOver: 'If you won a key, take it to the front desk. Everybody else gets in on {when}.', textOverTba: 'If you won a key, take it to the front desk. Everybody else gets in a little later.', textOpen: 'You don\'t need a key anymore, so go and pick your room.', textMine: 'It\'s in the book. You can see it at the front desk whenever you like.',
+    go: 'Open my line', goLive: 'Pick up', desk: 'Go to the front desk', have: 'I already have a code', sample: 'Preview: this opens a practice round, never their real link.',
+    // the first screen of Home: what's next (renderNext). {left} = the countdown, {room} and {bed} come from the room board
+    next: { soon: 'Your room phone rings in {left}.', over: 'If you won a key, take it to the front desk.', open: 'Room signups are open, so go and pick your room.',
+            mine: 'You\'re in {room}, {bed}.', mineOnly: 'You\'re in {room}.', see: 'See my room',
+            left: { days: '{n} days', day: 'one day', hours: '{n} hours', hour: 'one hour', minutes: '{n} minutes', minute: 'one minute', seconds: '{n} seconds', second: 'one second', and: ' and ' } }
   },
 
   /* ---------- Home, accepted people: the steps' three parts and the case file on the desk (campMoves, renderDossier in Home.html) ---------- */
@@ -688,6 +696,7 @@ const BRAND = {
       room:  ['nervous', 'Rooms are being arranged. You will not be sleeping alone.'],
       rooms: ['nervous', 'This is the front desk. Every key that crosses it goes in my book.']
     },
+    locked: ['thinking', 'This door is still locked. I have already tried the handle for you.'],   // a step that isn't open yet (Steps.html)
     guest: ['thinking', "I can't see who you are. Sign in with your Ateneo account and I can find your file."],
     admin: ['wink', 'Core team detected. The Sheet is in the top bar.'],
     status: {                              // shown on Home once the applicant's status loads; the face stays after

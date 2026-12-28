@@ -93,15 +93,9 @@
   .todo ul{margin:.3em 0 0;padding-left:1.2em;color:color-mix(in srgb,var(--text) 85%,var(--muted))}
   .todo li{margin:.3em 0}
   .todo code{font-family:var(--mono);font-size:.85em;color:var(--glow)}
-  /* phones: the shared top bar becomes a tidy 2x2 grid of equal buttons */
   @media (max-width:560px){
     .top{padding:12px 0;gap:10px}
     .logo{font-size:1.35rem}
-    .top-links{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .top-links > *{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:40px;padding:.4em .5em;
-      font-size:.64rem;letter-spacing:.06em;border:1.5px solid var(--line);white-space:nowrap}
-    .top-links .report-btn{border-color:color-mix(in srgb,var(--danger) 60%,transparent)}
-    .top .report-btn{white-space:nowrap;letter-spacing:.03em}   /* one line on 320px phones instead of three */
     .page-head{padding:24px 0 12px}
     .page-head h1{font-size:clamp(2.4rem,12vw,3.2rem)}
   }
@@ -334,11 +328,33 @@
   .top .report-btn:hover{color:#a00000}
   .top a:focus-visible,.top button:focus-visible{outline:2px dotted #000;outline-offset:-5px}
   .top .who,.top .who b{color:#000}
-  @media (max-width:560px){
-    .top{transform:none}
-    .top-links{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .top-links > *{border:0;font-size:1.05rem!important;white-space:normal;line-height:1.05}
+  .top-back{margin-left:auto}
+  .top-back .short,.top-menu{display:none}
+  /* phones and tablets: one row. The logo, the way back and a Menu button that opens the rest (the script below adds .has-menu) */
+  @media (max-width:900px),(max-height:480px){
+    .top.has-menu{display:flex;flex-wrap:wrap;gap:8px;padding:6px;transform:none}
+    .top.has-menu .logo{margin-right:auto;min-width:0;min-height:44px;padding-inline:8px}
+    .top.has-menu .top-back{margin:0;min-height:44px}
+    .top.has-menu .top-back .long{display:none}.top.has-menu .top-back .short{display:inline;margin-left:.3em}
+    .top.has-menu .top-menu{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:78px;padding:.2em .9em;background:var(--win);color:#000;border:0;box-shadow:var(--bevel-out);font:400 1.2rem/1 var(--os);letter-spacing:.04em;cursor:pointer}
+    .top.has-menu .top-menu[aria-expanded="true"]{box-shadow:var(--bevel-in)}
+    .top.has-menu:not(.open) > .top-links,.top.has-menu:not(.open) > .who{display:none}
+    .top.has-menu > .top-links,.top.has-menu > .who{order:9;width:100%}
+    .top.has-menu > .top-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .top.has-menu > .top-links > *{min-height:44px;padding:.3em .5em;font-size:1.1rem;line-height:1.05;text-align:center}
   }
+  @media (min-width:561px) and (max-width:900px),(min-width:561px) and (max-height:480px){   /* room for four across: nobody is left alone on a second row */
+    .top.has-menu > .top-links{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .top.has-menu.open > .who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .top.has-menu > .who > :first-child{grid-column:1/-1}
+    .top.has-menu > .who > *{margin:0}
+  }
+  @media (max-width:430px){
+    .top.has-menu .logo{font-size:1.2rem}
+    .top.has-menu .top-back{padding-inline:.5em}.top.has-menu .top-menu{width:68px;min-width:0;padding-inline:0}   /* one width for both words, so the row can't break when Menu turns into Close */
+  }
+  @media (max-width:365px){.top.has-menu{gap:6px}.top.has-menu .logo::before{display:none}}
+  @media (max-width:340px){.top.has-menu .logo{padding-inline:6px;font-size:1.05rem}.top.has-menu .top-menu{width:60px;letter-spacing:0}}
 
   /* ---------- pop-ups: a grey window frame around the dark message ---------- */
   .sih{border:0;padding:4px;background:var(--win);box-shadow:var(--bevel-out),8px 8px 0 #000}
@@ -609,6 +625,17 @@
     return { enhance: enhance, enhanceAll: root => (root || document).querySelectorAll('select').forEach(enhance) };
   })();
   document.addEventListener('DOMContentLoaded', () => CustomSelect.enhanceAll());   // every page: all dropdowns are themed
+
+  /* The top bar's Menu button (PageTop.html, Home.html): phones and tablets only, the rules are in the CSS above. If this never runs, the links just show. */
+  document.addEventListener('DOMContentLoaded', () => {
+    const b = document.querySelector('.top .top-menu'), top = b && b.closest('.top'); if (!top || !document.getElementById(b.getAttribute('aria-controls'))) return;
+    const label = b.textContent, isOpen = () => top.classList.contains('open');
+    const set = on => { if (on === isOpen()) return; top.classList.toggle('open', on); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? b.dataset.close : label; document.dispatchEvent(new CustomEvent('top:menu')); };
+    top.classList.add('has-menu'); b.hidden = false;
+    b.addEventListener('click', () => set(!isOpen()));
+    document.addEventListener('click', e => { if (!top.contains(e.target) && !(e.target.closest && e.target.closest('dialog'))) set(false); });   // a pop-up opened from the menu leaves it open, so the focus has somewhere to go back to
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen() && !document.querySelector('dialog[open]')) { set(false); b.focus(); } });
+  });
 
   /* SignInHelp.show(copy, url, opts): themed pop-up for people stuck on the wrong Google account.
      copy = BRAND.signInHelp, url = the portal link pinned to the school account (baseUrl).

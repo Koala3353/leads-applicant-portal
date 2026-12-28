@@ -161,17 +161,31 @@
     body{padding-bottom:88px}
     .kuya{right:calc(6px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px))}
     .kuya-btn{width:72px;height:69px}
-    /* phones: a smaller speech window, so it doesn't sit on top of the text people are reading */
-    .kuya-bubble{max-width:min(220px,68vw);font-size:.86em}
-    .kuya-hide{padding:8px 11px 10px;min-height:32px}
   }
+  /* phones and tablets: she talks in one small strip beside her screen. If that would cover something people press or need to read,
+     she keeps the line to herself and shows a light instead (.waiting): tap her to hear it. */
+  @media (max-width:860px),(max-height:480px){
+    .kuya:not(.placed):not(.iris-centered){flex-direction:row;align-items:flex-end;gap:2px}
+    .kuya-bubble{max-width:min(250px,calc(100vw - 150px));margin:0;font-size:.76rem;line-height:1.35}
+    .kuya.placed .kuya-bubble{max-width:min(250px,calc(100vw - 32px))}
+    .kuya-bubble b{display:none}
+    .kuya-line{padding:6px 9px 0}
+    .kuya-hide{padding:3px 9px 6px;font-size:.7rem;color:#a5a5a5}
+    /* reading on: she and the sound button lean out of the page, and come back when you scroll up or reach the end */
+    .kuya,.kuya-recall,.sound-chip{transition:translate .3s cubic-bezier(.23,1,.32,1)}
+    html.tucked .kuya:not(.placed):not(:focus-within){translate:calc(100% - 20px) 0}
+    html.tucked .kuya-recall:not(:focus-visible){translate:calc(100% - 6px) 0}
+    html.tucked .sound-chip:not(:focus-visible){translate:calc(-100% + 8px) 0}
+  }
+  .kuya-btn{position:relative}
+  .kuya.waiting .kuya-btn::after{content:"";position:absolute;left:0;top:14%;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #c40000,0 0 0 5px #000}
   /* after "Hide I.R.I.S.": a small 90s button in the same corner brings it back */
   .kuya-recall{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;
     font:400 1rem/1 var(--os,monospace);letter-spacing:.06em;color:#000;background:var(--win,#c0c0c0);border:0;padding:.45em .8em;min-height:36px;cursor:pointer;
     box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf,3px 3px 0 #000}
   .kuya-recall:active{box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff,inset 2px 2px #808080,inset -2px -2px #dfdfdf}
   html.calm .tv-led,html.calm .tv-dot,html.calm .tv-blink,html.calm .tv-roll{animation:none !important}
-  @media (prefers-reduced-motion:reduce){.tv-set,.tv-ant{transition:none}.kuya .tv-roll,.kuya .tv-pic{animation:none !important}}
+  @media (prefers-reduced-motion:reduce){.tv-set,.tv-ant,.kuya,.kuya-recall,.sound-chip{transition:none}.kuya .tv-roll,.kuya .tv-pic{animation:none !important}}
   @media print{.kuya,.kuya-recall{display:none}}
 </style>
 
@@ -292,7 +306,8 @@
     const NAME = M.name || 'I.R.I.S.';
     document.getElementById('kuyaName').textContent = NAME + ' // transmission';
     document.getElementById('kuyaHide').textContent = M.hideLabel || 'Hide';
-    btn.setAttribute('aria-label', NAME + (M.fullName ? ' (' + M.fullName + ')' : '') + ', the LEADS mascot. Tap for a message.');
+    const LABEL = NAME + (M.fullName ? ' (' + M.fullName + ')' : '') + ', the LEADS mascot. ';
+    btn.setAttribute('aria-label', LABEL + 'Tap for a message.');
 
     // A line is [face, text] or just 'text'.
     function parse(line) {
@@ -329,15 +344,44 @@
       if (animate && MOVES[f]) replay(MOVES[f]);
     }
 
-    function say(line, ms) {
+    /* ---------- on a phone she never talks over a button ---------- */
+    const SMALL = window.matchMedia('(max-width:860px),(max-height:480px)'), KEEP_OFF = 'a[href],button,input,select,textarea,summary,[role="button"],[role="alert"],.nw-due';
+    const tidy = () => SMALL.matches && !root.classList.contains('iris-centered');   // Apply's power-on intro has her in the middle of the screen
+    let kept = null, watch = 0, openedAt = 0;
+    function covers() {   // is her line on top of something they press, or need to read?
+      const r = bubble.getBoundingClientRect();
+      return [].some.call(document.querySelectorAll(KEEP_OFF), function (el) {
+        if (root.contains(el) || el === recall || el.closest('dialog,.ld')) return false;
+        const q = el.getBoundingClientRect();
+        return q.width > 1 && q.height > 1 && q.left < r.right && q.right > r.left && q.top < r.bottom + 4 && q.bottom > r.top - 4 && getComputedStyle(el).visibility !== 'hidden';
+      });
+    }
+    function keep(line, ms) { kept = line ? [line, ms] : null; root.classList.toggle('waiting', !!line); btn.setAttribute('aria-label', LABEL + (line ? 'There is a message for you. Tap to read it.' : 'Tap for a message.')); }
+    function hush() { stopTyping(); clearTimeout(timer); clearInterval(watch); bubble.hidden = true; setFace(rest); }
+    /** Is there room for the whole line? Not while she's leaning out of the page. Measured with all of it in the strip: she types it out afterwards. */
+    function hasRoom(full) {
+      if (document.documentElement.classList.contains('tucked')) return false;
+      text.textContent = full; bubble.hidden = false;
+      return !covers();
+    }
+
+    /** ms = how long it stays. asked = they tapped her, so she answers wherever she is. */
+    function say(line, ms, asked) {
       const l = parse(line);
       if (!l.text) return;
       spoke = true;
       const targetText = String(l.text);
       setFace(l.face, true);
-      bubble.hidden = false;
-      clearTimeout(timer);
+      clearTimeout(timer); clearInterval(watch);
       stopTyping();
+      keep(null);
+      if (tidy() && !asked && !hasRoom(targetText)) { bubble.hidden = true; keep(line, ms); return; }
+      bubble.hidden = false;
+      openedAt = scrollY;
+      if (tidy()) watch = setInterval(function () {   // the page moved, or something new turned up under her: stop talking, and keep the line for later
+        if (bubble.hidden) { clearInterval(watch); return; }
+        if (Math.abs(scrollY - openedAt) > 60 || !asked && covers()) { hush(); if (!asked) keep(line, ms); }
+      }, 250);
 
       const isCalm = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
                      document.documentElement.classList.contains('calm');
@@ -501,7 +545,8 @@
         return;
       }
       replay('poke');
-      say(spoke ? randomTip() : ((M.hello || {})[PAGE] || randomTip()));
+      if (kept) { say(kept[0], kept[1], true); return; }
+      say(spoke ? randomTip() : ((M.hello || {})[PAGE] || randomTip()), 0, true);
     });
 
     document.getElementById('kuyaHide').addEventListener('click', function () {
@@ -582,6 +627,15 @@
       setTimeout(clearTricks, TRICK_MS[t] || 1800);
     }
     setInterval(trick, TRICK_EVERY);
+
+    // Phones: scrolling down, she and the sound button lean out of the way; scrolling up, or at either end of the page, they're back.
+    let lastY = scrollY, tuckQueued = false;
+    function tuck() {
+      tuckQueued = false;
+      const y = Math.max(0, scrollY), end = y + innerHeight > document.documentElement.scrollHeight - 60;
+      if (!tidy() || y < 40 || end || y < lastY - 24) { document.documentElement.classList.remove('tucked'); lastY = y; } else if (y > lastY + 24) { document.documentElement.classList.add('tucked'); lastY = y; }
+    }
+    window.addEventListener('scroll', function () { if (!tuckQueued) { tuckQueued = true; requestAnimationFrame(tuck); } }, { passive: true });
 
     // Leave the tab for 5+ seconds and Kuya notices when you come back.
     let leftAt = 0;
