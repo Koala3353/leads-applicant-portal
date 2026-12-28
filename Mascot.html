@@ -356,7 +356,7 @@
         return q.width > 1 && q.height > 1 && q.left < r.right && q.right > r.left && q.top < r.bottom + 4 && q.bottom > r.top - 4 && getComputedStyle(el).visibility !== 'hidden';
       });
     }
-    function keep(line, ms) { kept = line ? [line, ms] : null; root.classList.toggle('waiting', !!line); btn.setAttribute('aria-label', LABEL + (line ? 'There is a message for you. Tap to read it.' : 'Tap for a message.')); }
+    function keep(line, ms) { kept = line ? [line, ms] : null; root.classList.toggle('waiting', !!line); btn.setAttribute('aria-label', LABEL + (line ? 'There\'s a message for you. Tap to read it.' : 'Tap for a message.')); }
     function hush() { stopTyping(); clearTimeout(timer); clearInterval(watch); bubble.hidden = true; setFace(rest); }
     /** Is there room for the whole line? Not while she's leaning out of the page. Measured with all of it in the strip: she types it out afterwards. */
     function hasRoom(full) {

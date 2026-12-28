@@ -84,11 +84,11 @@
     <h2>Before you enter</h2>
     <ol>
       <li>Use your <b>Ateneo account</b> (<b>@student.ateneo.edu</b>), the one you applied with. A personal Gmail can't open your file.</li>
-      <li>Signed in to more than one Google account on this browser? Google opens the portal with your <b>first</b> one. See "More than one account?" below.</li>
+      <li>If you're signed in to more than one Google account on this browser, Google opens the portal with your <b>first</b> one. See "More than one account?" below.</li>
       <li>On a shared computer, use a private / incognito window.</li>
     </ol>
     <a class="btn" id="enterBtn">Enter the portal</a>
-    <p class="small">"Sorry, unable to open the file" or "You need access"? That's Google mixing up your accounts, not you. See below.</p>
+    <p class="small">If you get "Sorry, unable to open the file" or "You need access", Google has mixed up your accounts. You didn't do anything wrong, and the fix is just below.</p>
   </section>
 
   <section class="card" id="multi">
@@ -111,7 +111,7 @@
     <div class="bar" aria-hidden="true"><i id="goBar"></i></div>
     <p class="t" id="goT">00:00</p>
     <div class="late" id="goLate" hidden>
-      <p class="small">Still nothing? Google can be slow when many people sign in at once. Tap below to try again, or check that you are signed in with your Ateneo account.</p>
+      <p class="small">Google can be slow when a lot of people sign in at once. Tap below to try again, or check that you're signed in with your Ateneo account.</p>
       <a class="btn" id="goAgain">Try again</a>
       <button class="btn ghost" type="button" id="goBack">Back</button>
     </div>
@@ -152,8 +152,8 @@
 
   /* tapping Enter: show that the portal is loading until the browser swaps the page (Apps Script answers in 5 to 20 s) */
   var STAGES = [[0, 'Connecting to the camera feed.'], [3, 'Checking your Ateneo account with Google.'],
-    [7, 'Pulling your file from the archive. This part is slow.'], [13, 'Still loading. Keep this tab open.'],
-    [22, 'Taking longer than usual. Many people are applying right now.']];
+    [7, 'Getting your file from the archive. This part is always slow.'], [13, 'It\'s still loading, so keep this tab open.'],
+    [22, 'This is taking longer than usual. A lot of people must be signing in.']];
   var goTimer = null;
   function going(on) {
     clearInterval(goTimer);

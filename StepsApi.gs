@@ -107,15 +107,15 @@ function steps_markOnsite(name, done) {
     const found = requireApplicant_();
     const a = found.data;
     const p = progressFor_(a);
-    if (!p.requirements.unlocked && p.requirements.state !== 'done') return { ok: false, error: 'Requirements are not open for you yet.' };
+    if (!p.requirements.unlocked && p.requirements.state !== 'done') return { ok: false, error: 'Requirements aren\'t open for you yet.' };
     const list = steps_onsiteList_();
     name = String(name || '').trim();
-    if (list.indexOf(name) < 0) return { ok: false, error: 'That requirement is not on the list.' };
-    if (!bump_('onsite:' + String(a.Email || '').toLowerCase(), 30, 600)) return { ok: false, error: 'Too many changes. Wait a few minutes.' };
+    if (list.indexOf(name) < 0) return { ok: false, error: 'That requirement isn\'t on the list.' };
+    if (!bump_('onsite:' + String(a.Email || '').toLowerCase(), 30, 600)) return { ok: false, error: 'That\'s a lot of changes. Wait a few minutes, then try again.' };
     let marked = [];
     withScriptLock_(15000, () => {
       const now = getApplicantById_(a.ApplicantID);
-      if (!now) throw new Error('Your file could not be found. Message the core team.');
+      if (!now) throw new Error('We couldn\'t find your file. Message the core team.');
       const have = steps_onsiteDone_(now.data).filter(x => x !== name);
       if (done) have.push(name);
       marked = list.filter(x => have.indexOf(x) >= 0);   // keep the Settings order
@@ -256,7 +256,7 @@ function steps_saveEmergencyContact_(contact) {
   const a = found.data;
   const p = progressFor_(a);
   if (!p.payment.unlocked && p.payment.state !== 'done' && p.payment.state !== 'waiting') {
-    return { ok: false, error: 'Payment and emergency contact are not open for you yet.' };
+    return { ok: false, error: 'Payment and emergency contact aren\'t open for you yet.' };
   }
 
   const name = String(contact.name || '').trim();
@@ -266,13 +266,13 @@ function steps_saveEmergencyContact_(contact) {
   const lastDay = String(contact.lastDay || '').replace(/\r\n?/g, '\n').trim();
 
   if (!name || name.length < 2 || name.length > 80) {
-    return { ok: false, error: 'Please enter a valid emergency contact name (2 to 80 characters).' };
+    return { ok: false, error: 'Enter your emergency contact\'s name (2 to 80 characters).' };
   }
   if (!relation || relation.length < 2 || relation.length > 50) {
-    return { ok: false, error: 'Please enter a relationship to the student (e.g. Parent, Guardian, Sibling).' };
+    return { ok: false, error: 'Tell us how your emergency contact is related to you (e.g. Parent, Guardian, Sibling).' };
   }
   if (!/^09\d{9}$/.test(mobile)) {
-    return { ok: false, error: 'Emergency contact mobile must be 11 digits starting with 09 (e.g. 09171234567).' };
+    return { ok: false, error: 'Your emergency contact\'s mobile number should be 11 digits and start with 09, like 09171234567.' };
   }
 
   // OHS clearance (Nov 15 2026): asked with every payment; YES needs a file already uploaded (the page sends it first, steps_uploadOhs)
@@ -369,7 +369,7 @@ function steps_uploadOhs_(file) {
   const a = found.data;
   const p = progressFor_(a);
   if (!p.payment.unlocked && p.payment.state !== 'done' && p.payment.state !== 'waiting') {
-    return { ok: false, error: 'The OHS clearance upload is not open for you yet.' };
+    return { ok: false, error: 'The OHS clearance upload isn\'t open for you yet.' };
   }
   const issued = String(file.issued || '').trim();
   const bad = steps_ohsDateProblem_(issued);
@@ -378,12 +378,12 @@ function steps_uploadOhs_(file) {
   const type = String(file.type || '').toLowerCase();
   if (PROOF_TYPES.indexOf(type) < 0) return { ok: false, error: 'Upload a photo (PNG, JPG, WEBP, HEIC) or a PDF.' };
   let bytes;
-  try { bytes = Utilities.base64Decode(String(file.data || '')); } catch (e) { return { ok: false, error: 'That file could not be read. Try again.' }; }
+  try { bytes = Utilities.base64Decode(String(file.data || '')); } catch (e) { return { ok: false, error: 'We couldn\'t read that file. Try again.' }; }
   if (!bytes.length) return { ok: false, error: 'Attach your OHS clearance.' };
   if (bytes.length > PROOF_MAX_BYTES) return { ok: false, error: 'That file is over 8 MB. Send a smaller photo or a screenshot.' };
-  if (!steps_looksLike_(bytes, type)) return { ok: false, error: 'That file does not look like a photo or a PDF.' };
+  if (!steps_looksLike_(bytes, type)) return { ok: false, error: 'That file doesn\'t look like a photo or a PDF.' };
   const dayKey = 'ohs:' + String(a.Email || '').toLowerCase() + ':' + Utilities.formatDate(new Date(), 'Asia/Manila', 'yyyyMMdd');
-  if (!bump_(dayKey, PROOF_PER_DAY, 90000)) return { ok: false, error: 'That is enough uploads for today. If the wrong file went in, message the core team.' };
+  if (!bump_(dayKey, PROOF_PER_DAY, 90000)) return { ok: false, error: 'That\'s enough uploads for today. If the wrong file went in, message the core team.' };
 
   const ext = PROOF_EXT[type];
   const stamp = Utilities.formatDate(new Date(), 'Asia/Manila', 'yyyy-MM-dd HHmm');
@@ -393,7 +393,7 @@ function steps_uploadOhs_(file) {
   try {
     withScriptLock_(20000, () => {
       const now = getApplicantById_(a.ApplicantID);
-      if (!now) throw new Error('Your file could not be found. Message the core team.');
+      if (!now) throw new Error('We couldn\'t find your file. Message the core team.');
       updateApplicant_(now.row, { OHSClearance: saved.getUrl(), OHSClearanceDate: issued, OHSAnswer: 'YES' }, a.ApplicantID);
     });
   } catch (err) {
@@ -433,7 +433,7 @@ function steps_uploadProof(file) {
 function steps_previewBlock_() {
   const email = currentEmail_();
   if (!email || !isAdmin_(email) || getApplicantByEmail_(email)) return null;
-  return { ok: false, error: 'Core team preview: nothing saves here without an applicant file of your own.' };
+  return { ok: false, error: 'Core team preview: nothing saves here, because you don\'t have an applicant file of your own.' };
 }
 
 function steps_uploadProof_(file) {
@@ -441,7 +441,7 @@ function steps_uploadProof_(file) {
   const found = requireApplicant_();
   const a = found.data;
   const p = progressFor_(a);
-  if (!p.payment.unlocked && p.payment.state !== 'done') return { ok: false, error: p.payment.state === 'done' ? 'Your payment is already verified.' : 'Proof of payment is not open for you yet.' };
+  if (!p.payment.unlocked && p.payment.state !== 'done') return { ok: false, error: p.payment.state === 'done' ? 'Your payment is already verified.' : 'Proof of payment isn\'t open for you yet.' };
 
   // If emergency contact provided, validate and save it first
   if (file.emergencyContact) {
@@ -458,12 +458,12 @@ function steps_uploadProof_(file) {
   const type = String(file.type || '').toLowerCase();
   if (PROOF_TYPES.indexOf(type) < 0) return { ok: false, error: 'Upload a photo (PNG, JPG, WEBP, HEIC) or a PDF.' };
   let bytes;
-  try { bytes = Utilities.base64Decode(rawData); } catch (e) { return { ok: false, error: 'That file could not be read. Try again.' }; }
+  try { bytes = Utilities.base64Decode(rawData); } catch (e) { return { ok: false, error: 'We couldn\'t read that file. Try again.' }; }
   if (!bytes.length) return { ok: false, error: 'That file is empty.' };
   if (bytes.length > PROOF_MAX_BYTES) return { ok: false, error: 'That file is over 8 MB. Send a smaller photo or a screenshot.' };
-  if (!steps_looksLike_(bytes, type)) return { ok: false, error: 'That file does not look like a photo or a PDF. Send a screenshot of the receipt.' };
+  if (!steps_looksLike_(bytes, type)) return { ok: false, error: 'That file doesn\'t look like a photo or a PDF. Send a screenshot of the receipt.' };
   const dayKey = 'proof:' + String(a.Email || '').toLowerCase() + ':' + Utilities.formatDate(new Date(), 'Asia/Manila', 'yyyyMMdd');
-  if (!bump_(dayKey, PROOF_PER_DAY, 90000)) return { ok: false, error: 'That is enough uploads for today. If the wrong file went in, message the core team.' };
+  if (!bump_(dayKey, PROOF_PER_DAY, 90000)) return { ok: false, error: 'That\'s enough uploads for today. If the wrong file went in, message the core team.' };
 
   const ext = PROOF_EXT[type];   // from the checked type, never from the uploaded filename
   const stamp = Utilities.formatDate(new Date(), 'Asia/Manila', 'yyyy-MM-dd HHmm');
@@ -475,7 +475,7 @@ function steps_uploadProof_(file) {
     withScriptLock_(20000, () => {
       // find the row again: rows may have been sorted or deleted during the (slow) Drive upload
       const now = getApplicantById_(a.ApplicantID);
-      if (!now) throw new Error('Your file could not be found. Message the core team.');
+      if (!now) throw new Error('We couldn\'t find your file. Message the core team.');
       updateApplicant_(now.row, { PaymentProof: saved.getUrl() }, a.ApplicantID);
     });
   } catch (err) {

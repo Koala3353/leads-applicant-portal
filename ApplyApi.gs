@@ -112,7 +112,7 @@ function apply_submit_(form) {
   // people's IDs or names to learn who applied: after 6 failures in an hour, stop answering for a while.
   const failKey = probeKey_(email);
   if (!bump_(failKey, 6, 3600, true)) {
-    return { ok: false, errors: { IDNumber: 'Too many attempts. Wait an hour, or message the core team if something is wrong.' } };
+    return { ok: false, errors: { IDNumber: 'That\'s a lot of attempts. Wait an hour, or message the core team if something\'s wrong.' } };
   }
   const failed = errs => { bump_(failKey, 99, 3600); return { ok: false, errors: errs }; };
 
@@ -149,7 +149,7 @@ function apply_submit_(form) {
     for (let i = 1; i < values.length; i++) {
       // Re-verify applicant has not already applied inside lock
       if (String(values[i][emailCol]).trim().toLowerCase() === email) {
-        throw new Error('You already applied.');
+        throw new Error('You\'ve already applied.');
       }
     }
 

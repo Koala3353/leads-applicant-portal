@@ -100,14 +100,14 @@ function game_submitFinal(answers) {
 
     const draft = apply_getDraft_(email);
     if (!draft || !draft.data) {
-      throw new Error('No saved application found. Fill in the application form first.');
+      throw new Error('We couldn\'t find a saved application. Fill in the application form first.');
     }
 
     if (!String(draft.data.EyePhoto || '')) return { ok: false, eye: true };   // the eye scan comes before filing
 
     const clean = game_cleanAnswers_(answers);
     if (Object.keys(clean).length < GAME_QUESTION_IDS.length) {
-      throw new Error('The assessment is not finished yet. Complete all three rooms first.');
+      throw new Error('You haven\'t finished the assessment yet. Go through all three rooms first.');
     }
 
     const fullForm = Object.assign({}, draft.data, {
@@ -140,19 +140,19 @@ function game_uploadEye(file) {
 function game_uploadEye_(file) {
   const email = currentEmail_();
   if (!email || !isAllowedDomain_(email)) throw new Error('Sign in with your Ateneo account first.');
-  if (getApplicantByEmail_(email)) return { ok: false, error: 'You already applied. Your file is on record.' };
+  if (getApplicantByEmail_(email)) return { ok: false, error: 'You\'ve already applied, and your file is on record.' };
   const draft = apply_getDraft_(email);
   if (!draft || !draft.data) return { ok: false, error: 'Fill in the application form first.' };
 
   const type = String(file.type || '').toLowerCase();
   if (EYE_TYPES.indexOf(type) < 0) return { ok: false, error: 'Upload a photo (JPG, PNG, WEBP or HEIC).' };
   let bytes;
-  try { bytes = Utilities.base64Decode(String(file.data || '')); } catch (e) { return { ok: false, error: 'That photo could not be read. Try again.' }; }
+  try { bytes = Utilities.base64Decode(String(file.data || '')); } catch (e) { return { ok: false, error: 'We couldn\'t read that photo. Try again.' }; }
   if (!bytes.length) return { ok: false, error: 'That photo is empty.' };
   if (bytes.length > EYE_MAX_BYTES) return { ok: false, error: 'That photo is over 5 MB. Take a closer, smaller one.' };
-  if (!steps_looksLike_(bytes, type)) return { ok: false, error: 'That file does not look like a photo. Try another one.' };
+  if (!steps_looksLike_(bytes, type)) return { ok: false, error: 'That file doesn\'t look like a photo. Try another one.' };
   if (!bump_('eye:' + email + ':' + Utilities.formatDate(new Date(), 'Asia/Manila', 'yyyyMMdd'), 6, 90000)) {
-    return { ok: false, error: 'That is enough uploads for today. If something is wrong, message the core team.' };
+    return { ok: false, error: 'That\'s enough uploads for today. If something\'s wrong, message the core team.' };
   }
 
   const idNo = String(draft.data.IDNumber || '').replace(/\D/g, '').slice(0, 6) || 'NOID';
@@ -162,7 +162,7 @@ function game_uploadEye_(file) {
   try { r = apply_saveDraft_({}, { EyePhoto: saved.getUrl() }); } catch (e) { r = null; }   // never leave a photo no draft points to
   if (!r || !r.ok) {
     try { saved.setTrashed(true); } catch (e) { /* best effort */ }
-    return { ok: false, error: r && r.consent ? 'Tick the data-privacy consent on the form first.' : 'Your file is busy. Try again in a moment.' };
+    return { ok: false, error: r && r.consent ? 'Tick the data privacy consent on the form first.' : 'Your file is busy. Try again in a moment.' };
   }
   const old = (String(draft.data.EyePhoto || '').match(/\/d\/([\w-]{20,})/) || [])[1];
   if (old && old !== saved.getId()) { try { DriveApp.getFileById(old).setTrashed(true); } catch (e) { /* gone already */ } }

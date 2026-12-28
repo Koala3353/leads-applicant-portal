@@ -105,12 +105,12 @@ const RULES = {
   Mobile:           { stage: 'apply', required: true, phone: true, pattern: '^09\\d{9}$', msg: '11 digits starting with 09, e.g. 09171234567.' },
   MBTI:             { stage: 'apply', pattern: '^[EI][NS][TF][JP]$', msg: 'Pick one of the 16 types (or leave it blank).' },
   PastOrgs:         { stage: 'apply', maxLen: 500, multiline: true, msg: 'Keep it under 500 characters.' },
-  OffsiteAvailability: { stage: 'apply', required: true, options: ['Yes'], msg: 'Tick the box to confirm you are available on the camp dates.' },
+  OffsiteAvailability: { stage: 'apply', required: true, options: ['Yes'], msg: 'Tick the box to confirm you\'re available on the camp dates.' },
   DataConsent:      { stage: 'apply', required: true, options: ['Y'], msg: 'You need to consent to data processing (RA 10173) to apply.' },
-  FinAidScholar:    { stage: 'apply', options: ['Yes'], msg: 'Tick the box only if you are a FinAid scholar.' },
-  WhyParticipant:   { stage: 'apply', required: true, minLen: 50, maxLen: 1000, multiline: true, msg: 'Must be between 50 and 1000 characters.' },
-  TakesLeadership:  { stage: 'apply', required: true, minLen: 50, maxLen: 1000, multiline: true, msg: 'Must be between 50 and 1000 characters.' },
-  FearLeadership:   { stage: 'apply', required: true, minLen: 50, maxLen: 1000, multiline: true, msg: 'Must be between 50 and 1000 characters.' },
+  FinAidScholar:    { stage: 'apply', options: ['Yes'], msg: 'Only tick this box if you\'re a FinAid scholar.' },
+  WhyParticipant:   { stage: 'apply', required: true, minLen: 50, maxLen: 1000, multiline: true, msg: 'This needs to be between 50 and 1000 characters.' },
+  TakesLeadership:  { stage: 'apply', required: true, minLen: 50, maxLen: 1000, multiline: true, msg: 'This needs to be between 50 and 1000 characters.' },
+  FearLeadership:   { stage: 'apply', required: true, minLen: 50, maxLen: 1000, multiline: true, msg: 'This needs to be between 50 and 1000 characters.' },
   // pick any that apply, saved as "A; B"; "No particular preference" stands alone
   Environment:      { stage: 'apply', required: true, multi: true, maxLen: 400, msg: 'Pick at least one.',
                       options: ['Small-group discussions', 'Individual reflection', 'Interactive games and team challenges', 'Listening to others share their experiences', 'Open discussions with the whole group', 'No particular preference'] },
@@ -417,7 +417,7 @@ function requireApplicant_() {
   const email = currentEmail_();
   if (!email) throw new Error('Sign in with your Ateneo account first.');
   const found = getApplicantForPortal_(email);
-  if (!found) throw new Error('You have not applied yet.');
+  if (!found) throw new Error('You haven\'t applied yet.');
   return found;
 }
 

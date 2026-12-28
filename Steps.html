@@ -402,7 +402,7 @@
   function load() {
     show('loading'); msg('');
     call('steps_get', PAGE).then(render).catch(err => {
-      $('errorMsg').textContent = (err && err.message) || 'The file did not open. Try again.';
+      $('errorMsg').textContent = (err && err.message) || 'Your file didn\'t open. Try again.';
       show('error');
     });
   }
@@ -451,7 +451,7 @@
         const img = new Image(); img.src = q.src; img.alt = 'QR code' + (q.label ? ' for ' + q.label : ''); img.loading = 'lazy';
         f.appendChild(img);
       } else {   // the QR file couldn't be read: say so instead of a broken image
-        const p = document.createElement('p'); p.className = 'qr-missing'; p.textContent = BRAND.steps.qrMissing || 'QR unavailable. Message the core team for the payment details.';
+        const p = document.createElement('p'); p.className = 'qr-missing'; p.textContent = BRAND.steps.qrMissing || 'The QR code isn\'t loading. Message the core team for the payment details.';
         f.appendChild(p);
       }
       if (q.label) { const cap = document.createElement('figcaption'); cap.textContent = q.label; f.appendChild(cap); }
@@ -613,8 +613,8 @@
     };
 
     setErr('ecName', (!name || name.length < 2) ? 'Please enter the contact\'s full name (at least 2 letters).' : '');
-    setErr('ecRelation', (!rel || rel.length < 2) ? 'Please specify the relationship (e.g. Parent, Guardian, Sibling).' : '');
-    setErr('ecMobile', !/^09\d{9}$/.test(mob) ? 'Must be an 11-digit mobile starting with 09 (e.g. 09171234567).' : '');
+    setErr('ecRelation', (!rel || rel.length < 2) ? 'Tell us how they\'re related to you (e.g. Parent, Guardian, Sibling).' : '');
+    setErr('ecMobile', !/^09\d{9}$/.test(mob) ? 'This should be 11 digits and start with 09, like 09171234567.' : '');
     setErr('lastDay', lastDay.length < 3 ? T.pay.lastDay.error : '');
 
     // 03 // OHS clearance
@@ -685,9 +685,9 @@
     if (!ec) {
       const firstErr = $('upForm').querySelector('.has-error input, .has-error textarea');
       if (firstErr) (firstErr.type === 'file' ? $('ohsDrop') : firstErr).scrollIntoView({ behavior: 'smooth', block: 'center' }), firstErr.focus({ preventScroll: true });
-      return msg('Please complete the fields marked in red.', 'bad');
+      return msg('Some of these still need an answer. They\'re marked in red.', 'bad');
     }
-    if (!picked && !hasExistingProof) return msg('Please attach your proof of payment.', 'bad');
+    if (!picked && !hasExistingProof) return msg('Attach your proof of payment first.', 'bad');
     // a new OHS clearance goes in first (its own call: two 8 MB files in one would be slow); then the proof and details
     if (ec.ohs === 'YES' && ohsPicked) {
       $('upBtn').disabled = true; msg('Filing your OHS clearance…');
@@ -695,7 +695,7 @@
       return sendOhs(ec.ohsIssued).then(() => { if (window.Loader) Loader.hide(); submitUp(); }).catch(err => {
         if (window.Loader) Loader.hide();
         $('upBtn').disabled = false; updateSubmitBtn();
-        msg((err && err.message) || 'That did not go through. Try again.', 'bad');
+        msg((err && err.message) || 'That didn\'t go through. Try again.', 'bad');
       });
     }
 
@@ -711,7 +711,7 @@
         emergencyContact: ec
       }).then(r => {
         if (window.Loader) Loader.hide();
-        if (!r || !r.ok) { $('upBtn').disabled = false; return msg((r && r.error) || 'That did not go through. Try again.', 'bad'); }
+        if (!r || !r.ok) { $('upBtn').disabled = false; return msg((r && r.error) || 'That didn\'t go through. Try again.', 'bad'); }
         const sent = picked;   // the file that just went in (null: only the contact changed)
         kuya('happy', sent ? T.pay.sent : 'Details updated.');
         picked = null; $('proof').value = ''; $('drop').classList.remove('has-file');
@@ -722,7 +722,7 @@
       }).catch(err => {
         if (window.Loader) Loader.hide();
         $('upBtn').disabled = false;
-        msg((err && err.message) || 'That did not go through. Try again.', 'bad');
+        msg((err && err.message) || 'That didn\'t go through. Try again.', 'bad');
       });
     };
 
@@ -735,7 +735,7 @@
       reader.onerror = () => {
         if (window.Loader) Loader.hide();
         $('upBtn').disabled = false;
-        msg('That file could not be read. Try another one.', 'bad');
+        msg('We couldn\'t read that file. Try another one.', 'bad');
       };
       reader.readAsDataURL(picked);
     } else {
@@ -802,11 +802,11 @@
   function sendOhs(issued) {   // resolves once the clearance is in Drive and its link is in Applicants
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error('That OHS file could not be read. Try another one.'));
+      reader.onerror = () => reject(new Error('We couldn\'t read that OHS file. Try another one.'));
       reader.onload = () => {
         const s = String(reader.result);
         call('steps_uploadOhs', { name: ohsPicked.name, type: ohsPicked.type, data: s.slice(s.indexOf(',') + 1), issued: issued }).then(r => {
-          if (!r || !r.ok) return reject(new Error((r && r.error) || 'The OHS clearance did not go through. Try again.'));
+          if (!r || !r.ok) return reject(new Error((r && r.error) || 'Your OHS clearance didn\'t go through. Try again.'));
           ohsPick(null); $('ohsFile').value = '';
           renderOhs(Object.assign({}, ohsState, { answer: 'YES', onFile: true, issued: r.issued }));
           resolve();
@@ -834,7 +834,7 @@
       if (f.link) {
         const a = document.createElement('a'); a.className = 'btn'; a.href = f.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = f.onsite ? 'Download the PDF' : 'Open form'; act.appendChild(a);
       } else if (f.onsite) {   // the PDF isn't up yet (Settings › PNFLink / DULink blank): say where it will be
-        const p = document.createElement('p'); p.className = 'pdf-soon'; p.textContent = 'The PDF will be posted here. Check back soon.'; li.appendChild(p);
+        const p = document.createElement('p'); p.className = 'pdf-soon'; p.textContent = 'The PDF will be here once it\'s ready.'; li.appendChild(p);
       }
       if (f.embed) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.textContent = 'Preview here';

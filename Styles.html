@@ -897,7 +897,7 @@
               form.hidden = true; lead.hidden = true; done.hidden = false;
               const st = done.querySelector('.stamp'); st.style.animation = 'none'; void st.offsetWidth; st.style.animation = '';   // replay the stamp
               done.focus();
-              if (window.Iris) Iris.say(['happy', 'Question sent. The core team will reply by email.']);
+              if (window.Iris) Iris.say(['happy', 'The core team has your question, and they\'ll reply by email.']);
             } else { status.className = 'status bad'; status.textContent = res && res.reason === 'rate' ? c.tooMany : c.failed; }
           }).withFailureHandler(() => { send.disabled = false; send.textContent = c.send; status.className = 'status bad'; status.textContent = c.failed; })
             .ask_question({ question: q.value, contact: contact.value.trim(), page: pageName() });

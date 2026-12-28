@@ -567,17 +567,17 @@
   <section class="page-head">
     <p class="eyebrow">FILE 01 // APPLY</p>
     <h1 class="rgb">Apply to LEADS</h1>
-    <p>Initial admission file. One dossier per applicant, strictly registered under Ateneo credentials.</p>
+    <p>This is your application. You only get one, and it has to be under your Ateneo account.</p>
   </section>
 
   <!-- State 1: Loading -->
   <div class="card state show" id="state-loading" role="status" aria-live="polite">
-    <p class="mono">[REC] Initializing secure connection and retrieving protocol rules...</p>
+    <p class="mono">[REC] Getting your form ready…</p>
   </div>
 
   <!-- State 2: General Error -->
   <div class="card state" id="state-error" role="alert">
-    <p class="field-error" id="errorMsgText">Failed to connect to the intake system.</p>
+    <p class="field-error" id="errorMsgText">We couldn't load the form. Check your connection and try again.</p>
     <div class="actions">
       <button class="btn ghost" type="button" id="retryBtn">Try again</button>
       <a class="btn ghost" href="<?= baseUrl ?>" target="_top">Back to the hub</a>
@@ -588,7 +588,7 @@
   <div class="card state" id="state-guest">
     <p class="eyebrow">AUTHENTICATION REQUIRED</p>
     <h2>Identity Unverified</h2>
-    <p>We cannot verify your identity. Sign in with your Ateneo student account (@student.ateneo.edu) to begin or access your file.</p>
+    <p>We can't tell who you are yet. Sign in with your Ateneo student account (@student.ateneo.edu) to start your application or open your file.</p>
     <div class="actions">
       <a class="btn" id="guestSignInBtn" href="#" target="_top">Sign in</a>
       <a class="btn ghost" href="<?= baseUrl ?>" target="_top">Back to the hub</a>
@@ -598,8 +598,8 @@
   <!-- State 4: Wrong Domain -->
   <div class="card state" id="state-wrong-domain">
     <p class="eyebrow">UNAUTHORIZED DOMAIN</p>
-    <h2>Non-Ateneo Account Detected</h2>
-    <p>You are signed in as <b id="wrongDomainEmail"></b>. Only registered Ateneo accounts are authorized to submit applications for LEADS.</p>
+    <h2>This isn't an Ateneo account</h2>
+    <p>You're signed in as <b id="wrongDomainEmail"></b>, and only Ateneo accounts can apply to LEADS.</p>
     <div class="actions">
       <a class="btn" id="switchAccountBtn" href="#" target="_top">Switch account</a>
       <a class="btn ghost" href="<?= baseUrl ?>" target="_top">Back to the hub</a>
@@ -612,7 +612,7 @@
       <svg class="b-ico" viewBox="0 0 100 100" aria-hidden="true"><path d="M10 30l58-8 6 26-58 8z" fill="#fff"/><path d="M68 22l14 6 4 18-12 2z" fill="#fff"/><circle cx="78" cy="38" r="4.5" fill="#1d2bd0"/><circle cx="22" cy="40" r="3.5" fill="#e00000"/><path d="M38 52l4 14h-8l-4-13z" fill="#fff"/><path d="M14 66h40v8H14z" fill="#fff"/><path d="M30 74h8v14h-8z" fill="#fff"/></svg>
       <p class="b-top">Intake window</p>
       <h2 class="b-big" style="font-weight:400">Closed</h2>
-      <p class="b-sub" id="closedReasonText">The intake window for LEADS is currently shut. No new files are being accepted.</p>
+      <p class="b-sub" id="closedReasonText">Applications for LEADS are closed, and we aren't taking any new ones.</p>
       <p class="b-sub" id="closedContactText" style="margin-top:10px" hidden></p>
       <a class="btn ghost" href="<?= baseUrl ?>" target="_top">Back to the hub</a>
     </div>
@@ -621,8 +621,8 @@
   <!-- State 6: Already Applied -->
   <div class="card state" id="state-already-applied">
     <p class="eyebrow">CASE RECORD ON FILE</p>
-    <h2>Application Already Submitted</h2>
-    <p>Your file has already been received. Use your Applicant ID for future communications and form submissions:</p>
+    <h2>You've already applied</h2>
+    <p>We have your file. Use your Applicant ID whenever you message us or fill in another form:</p>
     <div><span class="id-stamp" id="existingApplicantId">APP-0000</span></div>
     <p>Current Status: <span class="pill wait" id="existingStatusPill">SUBMITTED</span></p>
     <p id="existingStatusCopy" style="margin: 14px 0; max-width: 38em; color: var(--text);"></p>
@@ -642,7 +642,7 @@
     </div>
 
     <div class="draft-banner" id="draftBanner" hidden>
-      <span id="draftBannerText">[NOTE] Draft restored from your account.</span>
+      <span id="draftBannerText">[NOTE] We brought back the draft saved to your account.</span>
       <button type="button" class="btn-text" id="discardDraftBtn">Discard draft</button>
     </div>
 
@@ -660,11 +660,11 @@
       <div class="tape-progress" id="tapeProgressBar" data-label="00 / 15">
         <span id="tapeBarFill" style="--p: 0%"></span>
       </div>
-      <p class="tape-note">[PROCESS] Applying takes two steps: answer this form, then answer the assessment.</p>
+      <p class="tape-note">[PROCESS] There are two steps. You answer this form first, and then the assessment.</p>
     </div>
 
     <div class="error-summary" id="errorSummaryBox" role="alert" hidden>
-      <div class="error-summary-title">Submission Blocked // Verification Incomplete</div>
+      <div class="error-summary-title">Not sent yet // Some answers need fixing</div>
       <ul id="errorSummaryList"></ul>
     </div>
 
@@ -685,7 +685,7 @@
     <form id="applyForm" novalidate autocomplete="on">
       <!-- SECTION 1: Primary Subject Identification & Data Consent -->
       <div class="form-section-head">
-        <h2>Section 1 // Primary Subject Identification & Clearance</h2>
+        <h2>Section 1 // Who you are</h2>
       </div>
       <div class="about-leads">
         <p class="about-k">What is LEADS?</p>
@@ -712,7 +712,7 @@
         <div class="field" id="wrap-IDNumber">
           <span class="q-num">Q.02 / 15</span>
           <label for="f-IDNumber">Ateneo ID Number <span style="color:var(--muted)">[DOSSIER REF]</span></label>
-          <p class="field-hint">[CLEARANCE CHECK] Your 6-digit student ID.<br><span class="ex-tag">Example: 241234</span></p>
+          <p class="field-hint">Your 6-digit student ID.<br><span class="ex-tag">Example: 241234</span></p>
           <input type="text" id="f-IDNumber" name="IDNumber" inputmode="numeric" pattern="[0-9]*" maxlength="6" required>
           <div class="field-error" id="err-IDNumber" role="alert" aria-live="polite"></div>
         </div>
@@ -721,7 +721,7 @@
         <div class="field" id="wrap-FullName">
           <span class="q-num">Q.03 / 15</span>
           <label for="f-FullName">Full Name <span style="color:var(--muted)">[PRIMARY IDENTIFIER]</span></label>
-          <p class="field-hint">[SUBJECT NAME] Last name, First name.<br><span class="ex-tag">Example: Dela Cruz, Juan P.</span></p>
+          <p class="field-hint">Last name, First name.<br><span class="ex-tag">Example: Dela Cruz, Juan P.</span></p>
           <input type="text" id="f-FullName" name="FullName" autocomplete="name" maxlength="80" required>
           <div class="field-error" id="err-FullName" role="alert" aria-live="polite"></div>
         </div>
@@ -730,7 +730,7 @@
         <div class="field" id="wrap-Nickname">
           <span class="q-num">Q.04 / 15</span>
           <label for="f-Nickname">Nickname / Call-Sign <span style="color:var(--muted)">[CLASSIFIED ALIAS]</span></label>
-          <p class="field-hint">[DESIGNATION] Designated call-sign in LEADS<br><span class="ex-tag">Example: Juan</span></p>
+          <p class="field-hint">What you'd like us to call you at LEADS.<br><span class="ex-tag">Example: Juan</span></p>
           <input type="text" id="f-Nickname" name="Nickname" autocomplete="nickname" maxlength="30" required>
           <div class="field-error" id="err-Nickname" role="alert" aria-live="polite"></div>
         </div>
@@ -739,7 +739,7 @@
         <div class="field" id="wrap-Course">
           <span class="q-num">Q.05 / 15</span>
           <label for="f-Course">Degree Program <span style="color:var(--muted)">[ACADEMIC TRACK]</span></label>
-          <p class="field-hint">[DIVISION] Your degree program.</p>
+          <p class="field-hint">The full name of your degree program.</p>
           <input type="text" id="f-Course" name="Course" required maxlength="60" autocomplete="off" placeholder="e.g. BS Management Engineering">
           <div class="field-error" id="err-Course" role="alert" aria-live="polite"></div>
         </div>
@@ -747,8 +747,8 @@
         <!-- Q.06 YearLevel -->
         <div class="field" id="wrap-YearLevel">
           <span class="q-num">Q.06 / 15</span>
-          <label for="f-YearLevel">Year Level <span style="color:var(--muted)">[CHRONOLOGY TIER]</span></label>
-          <p class="field-hint">[STANDING] Current collegiate standing.</p>
+          <label for="f-YearLevel">Year Level <span style="color:var(--muted)">[TIME SERVED]</span></label>
+          <p class="field-hint">The year you're in right now.</p>
           <select id="f-YearLevel" name="YearLevel" required>
             <option value="">-- Select Year Level --</option>
             <option value="1">1st Year</option>
@@ -763,8 +763,8 @@
         <!-- Q.07 Block -->
         <div class="field" id="wrap-Block">
           <span class="q-num">Q.07 / 15</span>
-          <label for="f-Block">Block Section <span style="color:var(--muted)">[SECTOR GROUP]</span></label>
-          <p class="field-hint">[MANDATORY FOR 1ST YEAR / ID 26-XXXX] Optional for upperclassmen.<br><span class="ex-tag">Example: 21A</span></p>
+          <label for="f-Block">Block Section <span style="color:var(--muted)">[WHO YOU SIT WITH]</span></label>
+          <p class="field-hint">You need this if you're a first year or your ID starts with 26. It's optional for everyone else.<br><span class="ex-tag">Example: 21A</span></p>
           <input type="text" id="f-Block" name="Block" placeholder="e.g. 21A" maxlength="30">
           <div class="field-error" id="err-Block" role="alert" aria-live="polite"></div>
         </div>
@@ -772,8 +772,8 @@
         <!-- Q.08 Mobile -->
         <div class="field" id="wrap-Mobile">
           <span class="q-num">Q.08 / 15</span>
-          <label for="f-Mobile">Mobile Number <span style="color:var(--muted)">[DIRECT FREQUENCY]</span></label>
-          <p class="field-hint">[TRANSMISSION] 11 digits starting with 09xx.<br><span class="ex-tag">Example: 09171234567</span></p>
+          <label for="f-Mobile">Mobile Number <span style="color:var(--muted)">[HOW WE REACH YOU]</span></label>
+          <p class="field-hint">11 digits, starting with 09.<br><span class="ex-tag">Example: 09171234567</span></p>
           <input type="tel" id="f-Mobile" name="Mobile" inputmode="tel" autocomplete="tel" maxlength="16" required>
           <div class="field-error" id="err-Mobile" role="alert" aria-live="polite"></div>
         </div>
@@ -782,7 +782,7 @@
         <div class="field" id="wrap-MBTI">
           <span class="q-num">Q.09 / 15</span>
           <label for="f-MBTI">Myers-Briggs Indicator <span style="color:var(--muted)">[MBTI PROFILE]</span> <a href="https://www.16personalities.com/free-personality-test" target="_blank" rel="noopener noreferrer">[LINK]</a></label>
-          <p class="field-hint">[BEHAVIOR] 4-letter type. Here's my guess, correct me if I'm wrong<br><span class="ex-tag">Example: INTJ</span></p>
+          <p class="field-hint">Your 4-letter type. If I've filled it in and got it wrong, please fix it.<br><span class="ex-tag">Example: INTJ</span></p>
           <select id="f-MBTI" name="MBTI">
             <option value="">-- Select MBTI Type --</option>
             <option value="INTJ">INTJ</option><option value="INTP">INTP</option>
@@ -801,7 +801,7 @@
         <div class="field full" id="wrap-PastOrgs">
           <span class="q-num">Q.10 / 15</span>
           <label for="f-PastOrgs">Past Organizations <span style="color:var(--muted)">[PRIOR AFFILIATIONS]</span></label>
-          <p class="field-hint">[AFFILIATION RECORD] Student or community organizations you actively participated in previously.<br>
+          <p class="field-hint">Student or community organizations you've been active in before.<br>
           <span class="ex-box">
             Example:<br>
             MEA (LEADS2526 PM): Brief description (max 50 words);<br>
@@ -815,7 +815,7 @@
         <div class="field" id="wrap-OffsiteAvailability">
           <span class="q-num">Q.11 / 15</span>
           <p class="consent-title">Offsite Availability <span style="color:var(--muted)" id="offsiteTag">[CAMP DATES]</span></p>
-          <p class="field-hint">[DEPLOYMENT WINDOW] Are you available to travel offsite <span id="offsiteDates">on the camp dates</span>?</p>
+          <p class="field-hint">Are you available to travel offsite <span id="offsiteDates">on the camp dates</span>?</p>
           <!-- Only "yes" lets someone apply, so it's one checkbox. The hidden input keeps the Yes / '' value every other script reads. -->
           <input type="hidden" id="f-OffsiteAvailability" name="OffsiteAvailability" value="">
           <label class="consent-box" for="c-OffsiteAvailability">
@@ -823,7 +823,7 @@
             <span class="consent-tick" aria-hidden="true"></span>
             <span class="consent-text">I confirm I am available on the camp dates.</span>
           </label>
-          <p class="fee-note">[FEE NOTICE] The participant fee is &#8369;4,000.</p>
+          <p class="fee-note">The participant fee is &#8369;4,000.</p>
           <div class="field-error" id="err-OffsiteAvailability" role="alert" aria-live="polite"></div>
         </div>
 
@@ -831,7 +831,7 @@
         <div class="field" id="wrap-FinAidScholar">
           <span class="q-num">OPTIONAL</span>
           <p class="consent-title">FinAid Scholar <span style="color:var(--muted)">[SCHOLARSHIP STATUS]</span></p>
-          <p class="field-hint">[CONFIDENTIAL] FinAid scholars get &#8369;400 off the participant fee. Tick this only if you are a FinAid scholar. The core team will verify it.</p>
+          <p class="field-hint">[CONFIDENTIAL] FinAid scholars get &#8369;400 off the participant fee. Only tick this if you're one, because the core team will verify it.</p>
           <input type="hidden" id="f-FinAidScholar" name="FinAidScholar" value="">
           <label class="consent-box" for="c-FinAidScholar">
             <input type="checkbox" id="c-FinAidScholar" aria-describedby="err-FinAidScholar">
@@ -844,20 +844,20 @@
 
       <!-- SECTION 2: Interrogation & Psychological Dossier -->
       <div class="form-section-head" id="sec2Head">
-        <h2>Section 2 // Interrogation & Psychological Dossier</h2>
+        <h2>Section 2 // Interrogation</h2>
       </div>
 
       <div class="form-grid">
         <!-- SUB-SECTION: LEADS SPECIFIC INFO -->
         <div class="full" style="margin-top: 8px; margin-bottom: 12px;">
-          <p class="mono" style="color: var(--glow); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;">[ SUB-DOSSIER: LEADS SPECIFIC INFO ]</p>
+          <p class="mono" style="color: var(--glow); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;">[ ABOUT LEADS ]</p>
         </div>
 
         <!-- Q.12 WhyParticipant -->
         <div class="field full" id="wrap-WhyParticipant">
           <span class="q-num">Q.12 / 15</span>
           <label for="f-WhyParticipant">Participation Intent <span style="color:var(--muted)">[MOTIVATION STATEMENT]</span></label>
-          <p class="field-hint">[SUBJECT STATEMENT] Why did you choose to apply for LEADS as a participant? Answer in 3 to 5 sentences. (50 to 1000 characters)</p>
+          <p class="field-hint">Why did you choose to apply for LEADS as a participant? Answer in 3 to 5 sentences. (50 to 1000 characters)</p>
           <textarea id="f-WhyParticipant" name="WhyParticipant" maxlength="1000" required></textarea>
           <div class="char-counter" id="count-WhyParticipant">0 / 1000 (need 50+)</div>
           <div class="field-error" id="err-WhyParticipant" role="alert" aria-live="polite"></div>
@@ -865,14 +865,14 @@
 
         <!-- SUB-SECTION: LEADERSHIP -->
         <div class="full" style="margin-top: 16px; margin-bottom: 12px;">
-          <p class="mono" style="color: var(--glow); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;">[ SUB-DOSSIER: LEADERSHIP EVALUATION ]</p>
+          <p class="mono" style="color: var(--glow); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;">[ ABOUT LEADING ]</p>
         </div>
 
         <!-- Q.13 TakesLeadership -->
         <div class="field full" id="wrap-TakesLeadership">
           <span class="q-num">Q.13 / 15</span>
           <label for="f-TakesLeadership">Leadership Profile <span style="color:var(--muted)">[DAILY ROLE]</span></label>
-          <p class="field-hint">[SELF EVALUATION] Would you consider yourself someone who often takes up a leadership role in your day-to-day life? Answer in 3 to 5 sentences. (50 to 1000 characters)</p>
+          <p class="field-hint">Would you consider yourself someone who often takes up a leadership role in your day-to-day life? Answer in 3 to 5 sentences. (50 to 1000 characters)</p>
           <textarea id="f-TakesLeadership" name="TakesLeadership" maxlength="1000" required></textarea>
           <div class="char-counter" id="count-TakesLeadership">0 / 1000 (need 50+)</div>
           <div class="field-error" id="err-TakesLeadership" role="alert" aria-live="polite"></div>
@@ -882,7 +882,7 @@
         <div class="field full" id="wrap-FearLeadership">
           <span class="q-num">Q.14 / 15</span>
           <label for="f-FearLeadership">Psychological Assessment <span style="color:var(--muted)">[LEADERSHIP FEAR]</span></label>
-          <p class="field-hint">[INTERNAL THREAT] What scares you the most about being a leader? Answer in 3 to 5 sentences. (50 to 1000 characters)</p>
+          <p class="field-hint">What scares you the most about being a leader? Answer in 3 to 5 sentences. (50 to 1000 characters)</p>
           <textarea id="f-FearLeadership" name="FearLeadership" maxlength="1000" required></textarea>
           <div class="char-counter" id="count-FearLeadership">0 / 1000 (need 50+)</div>
           <div class="field-error" id="err-FearLeadership" role="alert" aria-live="polite"></div>
@@ -892,7 +892,7 @@
         <div class="field full" id="wrap-Environment">
           <span class="q-num">Q.15 / 15</span>
           <p class="consent-title" id="envTitle">Comfort Conditions <span style="color:var(--muted)">[ENVIRONMENT]</span></p>
-          <p class="field-hint" id="envHint">[OBSERVATION SETTINGS] What kind of environment helps you feel most comfortable participating and sharing your thoughts with others? Pick any that apply.</p>
+          <p class="field-hint" id="envHint">What kind of environment helps you feel most comfortable participating and sharing your thoughts with others? Pick any that apply.</p>
           <input type="hidden" id="f-Environment" name="Environment" value="">
           <div class="env-opts" role="group" aria-labelledby="envTitle" aria-describedby="envHint err-Environment">
             <label class="env-opt"><input type="checkbox" value="Small-group discussions"><span class="consent-tick" aria-hidden="true"></span><span>Small-group discussions</span></label>
@@ -921,10 +921,10 @@
       </div>
 
       <div class="actions">
-        <button class="btn" type="submit" id="submitBtn">Proceed to Threat Assessment &raquo;</button>
+        <button class="btn" type="submit" id="submitBtn">Go to the threat assessment &raquo;</button>
         <a class="btn ghost" href="<?= baseUrl ?>" target="_top">Back to the hub</a>
       </div>
-      <p class="draft-status"><span id="draftState">Draft saves to your account automatically, so you can finish on any device.</span> Submission commits permanently to the record.</p>
+      <p class="draft-status"><span id="draftState">Draft saves to your account automatically, so you can finish on any device.</span> Once you've filed it, you can't change it.</p>
     </form>
     </div>
   </div>
@@ -933,7 +933,7 @@
   <div class="card state" id="state-success">
     <p class="eyebrow">TRANSMISSION CONFIRMED</p>
     <h2>You Are on Record</h2>
-    <p>Your application dossier has been received and logged into the LEADS database.</p>
+    <p>We have your application, and it's in the LEADS files now.</p>
     <div><span class="id-stamp" id="newApplicantId">APP-0000</span></div>
     <p>Status: <span class="pill ok">SUBMITTED</span></p>
     <p id="successCopyText" style="margin: 14px 0; max-width: 38em; color: var(--text);"></p>
@@ -1104,7 +1104,7 @@
       return true;
     } else {
       wrap.classList.add('has-error');
-      err.textContent = 'Invalid format. Must be an 11-digit mobile number starting with 09 (e.g. 09171234567).';
+      err.textContent = 'That number doesn\'t look right. It should be 11 digits and start with 09, like 09171234567.';
       return false;
     }
   }
@@ -1228,15 +1228,15 @@
           setDraftState('Draft saved to your account at ' + savedTime(res.savedAt) + '.', 'saved', lastSavedShort);
         } else {
           if (!(res && res.consent)) lastSentJson = '';   // not on the account yet: the next change (or Save now) tries again
-          if (res && res.consent) setDraftState('Saved in this browser only. Tick the data-privacy consent to save it to your account.', 'local', 'This device only · tick the consent box to save to your account');
-          else if (res && res.busy) setDraftState('Saved in this browser. Your account copy is busy; it will sync on your next change.', 'local', 'Saved on this device · account sync busy, try Save now');
+          if (res && res.consent) setDraftState('This is only saved in this browser. Tick the data privacy consent and we\'ll save it to your account too.', 'local', 'This device only · tick the consent box to save to your account');
+          else if (res && res.busy) setDraftState('Saved in this browser. Your account is busy, so it\'ll sync the next time you change something.', 'local', 'Saved on this device · account sync busy, try Save now');
           else setDraftState('Draft saved in this browser only.', 'local', 'Saved on this device only');
         }
         if (draftDirty) queueDraftSave();
       })
       .withFailureHandler(() => {
         draftSaving = false; lastSentJson = '';   // retry on the next change
-        setDraftState('Offline? Draft saved in this browser for now; it will sync when you keep typing.', 'bad', 'Offline · saved on this device, not your account yet');
+        setDraftState('You look offline. Your draft is saved in this browser, and it\'ll sync when you keep typing.', 'bad', 'Offline · saved on this device, not your account yet');
       })
       .apply_saveDraft(data);
   }
@@ -1270,8 +1270,8 @@
     if (!pick || !pick.data || !Object.keys(pick.data).some(k => String(pick.data[k] || '').trim())) return false;
     applyFormData(pick.data);
     $('draftBannerText').textContent = pick === server
-      ? '[NOTE] Draft restored from your account.'
-      : '[NOTE] Draft restored from this browser.';
+      ? '[NOTE] We brought back the draft saved to your account.'
+      : '[NOTE] We brought back the draft saved in this browser.';
     if (pick !== server) saveDraft();
     else if (server.savedAt) {
       lastSavedShort = 'Saved to your account · ' + savedTime(server.savedAt);
@@ -1324,9 +1324,9 @@
 
     $('errorSummaryBox').hidden = false;
     if (typeof judge !== 'undefined' && judge.force) {
-      judge.force((J.errors) || ['thinking', "A few fields need a look. They're marked in red."]);
+      judge.force((J.errors) || ['thinking', "A few of these need another look. I've marked them in red."]);
     } else {
-      kuya('thinking', "A few fields need a look. They're marked in red.");
+      kuya('thinking', "A few of these need another look. I've marked them in red.");
     }
 
     if (firstErrorField) {
@@ -1416,15 +1416,15 @@
       let e = fieldError(f, data[f], data);
 
       if (f === 'DataConsent' && String(data[f] || '').trim() !== 'Y') {
-        e = 'You must grant consent to proceed with your application.';
+        e = 'You need to give your consent to apply.';
       } else if (ESSAY_FIELDS.includes(f)) {
         const v = String(data[f] || '').trim();
         if (!v) {
           e = 'Required.';
         } else if (v.length < 50) {
-          e = 'Must be at least 50 characters (you have ' + v.length + ').';
+          e = 'This needs at least 50 characters, and you have ' + v.length + '.';
         } else if (v.length > 1000) {
-          e = 'Must not exceed 1000 characters.';
+          e = 'Keep it to 1000 characters or fewer.';
         }
       }
 
@@ -1484,11 +1484,11 @@
       clearTimeout(draftSaveTimer); draftSaveTimer = null;   // no autosave racing this save
       let res = await call('apply_saveDraft', data);
       if (res && res.busy) { await new Promise(r => setTimeout(r, 1500)); res = await call('apply_saveDraft', data); }   // an autosave held their lock: once more
-      if (res && res.applied) { go(BASE, 'Go to the hub', 'You already applied. Your file is on record.'); return; }
+      if (res && res.applied) { go(BASE, 'Go to the hub', 'You\'ve already applied, and your file is on record.'); return; }
       if (!res || res.ok === false) throw new Error('save failed');    // #7: don't send them on without a saved draft
 
       // Leave the Apps Script frame properly (location.href inside it just shows a blank page)
-      go(BASE + '?page=game', 'Start the threat assessment', 'Answers saved. Next: the threat assessment.');
+      go(BASE + '?page=game', 'Start the threat assessment', 'Your answers are saved. Next is the threat assessment.');
     } catch (err) {
       if (typeof judge !== 'undefined' && judge.force) judge.force(['scared', "I couldn't save your answers just now. Check your connection and press the button again."]);
       btn.disabled = false;
@@ -1513,7 +1513,7 @@
       $('wrongDomainEmail').textContent = data.email;
       $('switchAccountBtn').href = ACCOUNT.out;
       showState('wrong-domain');
-      kuya('thinking', "Use your Ateneo account, or the portal can't see you. Neither can I.");
+      kuya('thinking', "Use your Ateneo account. The portal can't see you without it, and neither can I.");
       if (window.SignInHelp) {
         SignInHelp.show(BRAND.signInHelp, BASE, { auto: true });
         const near = $('guestSignInBtn').offsetParent ? $('guestSignInBtn') : $('switchAccountBtn');
@@ -1538,9 +1538,9 @@
 
     if (!data.isOpen) {
       if (data.deadline) {
-        $('closedReasonText').textContent = 'The deadline passed on ' + formatManilaDate(data.deadline) + '. Applications are now closed.';
+        $('closedReasonText').textContent = 'Applications closed on ' + formatManilaDate(data.deadline) + '.';
       } else {
-        $('closedReasonText').textContent = 'Applications for LEADS are currently closed.';
+        $('closedReasonText').textContent = 'Applications for LEADS are closed right now.';
       }
       {
         const contactEl = $('closedContactText');
@@ -1548,7 +1548,7 @@
         contactEl.hidden = false;
       }
       showState('closed');
-      kuya('sad', "Applications are closed for this cycle. Your file can open next year.");
+      kuya('sad', "Applications are closed for this year, but you can open a file next year.");
       return;
     }
 
@@ -1734,7 +1734,7 @@
         setTimeout(() => { wakeStage.hidden = true; }, 600);
       }
 
-      kuya('thinking', "Power restored. Transmission online... You are now on record. Proceed with your file.");
+      kuya('thinking', "I'm back on. You can carry on with your file.");
 
       setTimeout(() => {
         kuyaEl.classList.remove('iris-centered');
@@ -1981,7 +1981,7 @@
     document.querySelectorAll('.prefilled').forEach(el => el.classList.remove('prefilled'));
     $('draftBanner').hidden = true;
     lastSentJson = ''; lastSavedShort = '';
-    setDraftState('Draft discarded. New answers save automatically.', 'idle', 'Draft discarded · autosave on');
+    setDraftState('We threw out that draft. Anything new you type still saves by itself.', 'idle', 'Draft discarded · autosave on');
     updateCounters();
     updateProgress();
     clearErrors();

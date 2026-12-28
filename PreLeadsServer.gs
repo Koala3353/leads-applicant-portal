@@ -159,7 +159,7 @@ function preleads_submit_(form) {
 
   // Someone who keeps hitting "that ID can't be used" is probably trying other people's IDs: stop after 6 an hour
   const failKey = probeKey_(email);   // the same counter as Apply, so the two forms together still allow only 6
-  if (!bump_(failKey, 6, 3600, true)) return { ok: false, errors: { IDNumber: 'Too many attempts. Wait an hour, or message the core team.' } };
+  if (!bump_(failKey, 6, 3600, true)) return { ok: false, errors: { IDNumber: 'That\'s a lot of attempts. Wait an hour, or message the core team.' } };
   const idTaken = { ok: false, errors: { IDNumber: "That ID number can't be used for this registration. If it's yours, message the core team." } };
 
   // 3. Validate form inputs
@@ -170,7 +170,7 @@ function preleads_submit_(form) {
   // Consent (Strictly required: cannot submit without checking it)
   const consentVal = String(input.Consent || '').trim().toUpperCase();
   if (consentVal !== 'Y' && consentVal !== 'YES' && input.Consent !== true) {
-    errors.Consent = 'You must agree to the data collection and consent statement to proceed.';
+    errors.Consent = 'You need to agree to the consent statement to register.';
   } else {
     clean.Consent = 'Y';
   }

@@ -425,15 +425,15 @@
   <!-- State 1: Loading -->
   <div class="card state show" id="state-loading">
     <p class="eyebrow">TRANSMISSION DOSSIER</p>
-    <h2>Accessing THE LEADS UP File...</h2>
-    <p>Verifying identity credentials against the observer registry.</p>
+    <h2>Opening THE LEADS UP file…</h2>
+    <p>We're just checking who you are.</p>
   </div>
 
   <!-- State 2: Error -->
   <div class="card state" id="state-error">
     <p class="eyebrow">TRANSMISSION ERROR</p>
     <h2>Connection Interrupted</h2>
-    <p id="errorMessage">Unable to fetch transmission dossier. Check your network or try again.</p>
+    <p id="errorMessage">We couldn't load this page. Check your connection and try again.</p>
     <div class="actions">
       <button class="btn ghost" type="button" id="retryBtn">Try again</button>
       <a class="btn ghost" href="<?= baseUrl ?>" target="_top">Back to the hub</a>
@@ -444,7 +444,7 @@
   <div class="card state" id="state-guest">
     <p class="eyebrow">AUTHENTICATION REQUIRED</p>
     <h2>Identity Unverified</h2>
-    <p>Sign in with your Ateneo student account (@student.ateneo.edu) to access the registration form for THE LEADS UP.</p>
+    <p>Sign in with your Ateneo student account (@student.ateneo.edu) to open the registration form for THE LEADS UP.</p>
     <div class="actions">
       <a class="btn" id="guestSignInBtn" href="#" target="_top">Sign in</a>
       <a class="btn ghost" href="<?= baseUrl ?>" target="_top">Back to the hub</a>
@@ -454,8 +454,8 @@
   <!-- State 4: Wrong Domain -->
   <div class="card state" id="state-wrong-domain">
     <p class="eyebrow">UNAUTHORIZED DOMAIN</p>
-    <h2>Non-Ateneo Account Detected</h2>
-    <p>You are signed in as <b id="wrongDomainEmail"></b>. Only registered Ateneo accounts are authorized to register for THE LEADS UP.</p>
+    <h2>This isn't an Ateneo account</h2>
+    <p>You're signed in as <b id="wrongDomainEmail"></b>, and only Ateneo accounts can register for THE LEADS UP.</p>
     <div class="actions">
       <a class="btn" id="switchAccountBtn" href="#" target="_top">Switch account</a>
       <a class="btn ghost" href="<?= baseUrl ?>" target="_top">Back to the hub</a>
@@ -466,19 +466,19 @@
   <div class="card state" id="state-closed">
     <p class="eyebrow">TRANSMISSION ENDED</p>
     <h2 id="closedTitle">THE LEADS UP registration is closed</h2>
-    <p id="closedText">Registration for THE LEADS UP is no longer open. If you think this is a mistake, message the core team.</p>
+    <p id="closedText">You can't register for THE LEADS UP anymore. If you think that's a mistake, message the core team.</p>
     <div class="actions"><a class="btn ghost" href="<?= baseUrl ?>" target="_top">Back to the hub</a></div>
   </div>
 
   <!-- State 5: Already Submitted -->
   <div class="card state" id="state-already-submitted">
     <p class="eyebrow">TRANSMISSION LOGGED</p>
-    <h2>THE LEADS UP Registration on Record</h2>
-    <p>Your responses for THE LEADS UP have already been received and verified under your account:</p>
+    <h2>You're registered for THE LEADS UP</h2>
+    <p>We already have your answers, and they're saved under your account:</p>
     <div><span class="confirm-stamp">TRANSMITTED</span></div>
     <p>Subject: <strong id="registeredName" style="color:var(--text);"></strong></p>
     <p>Event Date: <strong style="color:var(--glow);">November 5, 2026 (5:00 PM – 7:30 PM)</strong></p>
-    <p class="field-hint" style="margin-top: 14px;">The organizing team for THE LEADS UP will be in touch with activity coordination details. We look forward to seeing you there.</p>
+    <p class="field-hint" style="margin-top: 14px;">The organizing team will be in touch with the details. We look forward to seeing you there.</p>
     <div class="actions">
       <a class="btn" href="<?= baseUrl ?>" target="_top">Back to the hub</a>
     </div>
@@ -487,13 +487,13 @@
   <!-- State 6: Success (Immediately after submission) -->
   <div class="card state" id="state-success">
     <p class="eyebrow">FILE ARCHIVED</p>
-    <h2>THE LEADS UP Registration Received</h2>
-    <p>Your responses have been logged into the registry for THE LEADS UP. The observer team has noted your participation.</p>
+    <h2>You're in for THE LEADS UP</h2>
+    <p>We have your answers, and we've written down that you're coming.</p>
     <div><span class="confirm-stamp">CONFIRMED</span></div>
     <div class="overview-card" style="margin-top: 14px;">
       <p><strong>Date & Time:</strong> November 5, 2026 · 5:00 PM – 7:30 PM</p>
       <p><strong>Venue:</strong> Faura AVR</p>
-      <p>Keep an eye on your Ateneo email inbox for updates and activity instructions prior to the preview session.</p>
+      <p>Keep an eye on your Ateneo email. We'll send updates and instructions there before the day.</p>
     </div>
     <div class="actions">
       <a class="btn" href="<?= baseUrl ?>" target="_top">Return to Hub</a>
@@ -514,7 +514,7 @@
     </div>
 
     <div class="error-summary" id="errorSummaryBox" role="alert" hidden>
-      <div class="error-summary-title">Submission Blocked // Verification Incomplete</div>
+      <div class="error-summary-title">Not sent yet // Some answers need fixing</div>
       <ul id="errorSummaryList"></ul>
     </div>
 
@@ -524,8 +524,8 @@
       <section class="ov-step" id="ovStep1">
       <!-- SECTION 1: WHAT IS THE LEADS UP & CONSENT -->
       <div class="form-section-head" style="margin-top: 12px;">
-        <h2>Section 1 // Overview & Consent Clearance</h2>
-        <p>Review the scope of THE LEADS UP and authorize identity verification.</p>
+        <h2>Section 1 // What this is</h2>
+        <p>Read what THE LEADS UP is about, then give us your consent.</p>
       </div>
 
       <div class="overview-card">
@@ -552,8 +552,8 @@
       <section class="ov-step" id="ovStep2" hidden>
       <!-- SECTION 2: GENERAL INFORMATION -->
       <div class="form-section-head">
-        <h2>Section 2 // General Subject Information</h2>
-        <p>Provide your institutional identity details.</p>
+        <h2>Section 2 // Who you are</h2>
+        <p>Tell us who's coming.</p>
       </div>
 
       <div class="form-grid">
@@ -612,8 +612,8 @@
       <section class="ov-step" id="ovStep3" hidden>
       <!-- SECTION 3: INQUIRIES & LEADERSHIP INTROSPECTION -->
       <div class="form-section-head">
-        <h2>Section 3 // Inquiries & Leadership Introspection</h2>
-        <p>Answer honestly. Your reflections help facilitators shape the preview activities.</p>
+        <h2>Section 3 // A few questions</h2>
+        <p>Answer honestly. The facilitators use what you say here to plan the activities.</p>
       </div>
 
       <!-- Hope To Gain Essay -->
@@ -643,7 +643,7 @@
       <div class="ov-actions"><button class="btn ghost" type="button" data-ov-back="2">← BACK</button><button class="btn" type="button" data-ov-next="3">CONTINUE →</button></div>
       </section>
       <section class="ov-step" id="ovStep4" hidden>
-        <div class="form-section-head"><h2>Section 4 // Final Verification</h2><p>Review your answers before submitting.</p></div>
+        <div class="form-section-head"><h2>Section 4 // One last look</h2><p>Review your answers before submitting.</p></div>
         <div id="ovReview" aria-live="polite"></div>
         <div class="ov-actions"><button class="btn ghost" type="button" data-ov-back="3">← EDIT ANSWERS</button></div>
       <div class="actions">
@@ -795,7 +795,7 @@
   function loadForm() {
     showState('state-loading');
     window.runServer('preleads_getForm').then(handleContext).catch(err => {   // .catch also covers a throw inside handleContext
-      $('errorMessage').textContent = err && err.message ? err.message : 'Unable to connect to registry.';
+      $('errorMessage').textContent = err && err.message ? err.message : 'We couldn\'t reach the server.';
       showState('state-error');
     });
   }
@@ -833,7 +833,7 @@
     if (res.isOpen === false) {
       if (res.full) {
         $('closedTitle').textContent = 'THE LEADS UP is full';
-        $('closedText').textContent = 'All slots are full. If you think this is a mistake, message the core team.';
+        $('closedText').textContent = 'Every slot is taken. If you think that\'s a mistake, message the core team.';
       }
       showState('state-closed'); return;
     }
@@ -861,7 +861,7 @@
 
     // Consent is strictly required - cannot submit without clicking the check box
     if (!data.Consent) {
-      errors.Consent = 'You must agree to the data collection and consent statement to proceed.';
+      errors.Consent = 'You need to agree to the consent statement to register.';
     }
 
     // Same rule as the server (preleadsRules_ in PreLeadsServer.gs): starts with a letter; letters (accents ok), spaces and , . ' ’ ‘ ` - ( ) / after
@@ -995,12 +995,12 @@
         } else if (res && res.errors) {
           displayErrors(res.errors);
         } else {
-          displayErrors({ form: 'Transmission failed. Please try again.' });
+          displayErrors({ form: 'That didn\'t go through. Try again.' });
         }
       }, err => {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Transmit File // Register for THE LEADS UP';
-        displayErrors({ form: err && err.message ? err.message : 'A server error occurred during transmission.' });
+        displayErrors({ form: err && err.message ? err.message : 'Something broke on our side, and that didn\'t go through.' });
       });
   });
 
@@ -1058,12 +1058,12 @@ window.__plPage = n => page(n);   // the submit's error display (first script) j
 function page(n){stage=n;irisQueue=irisQueue.filter(m=>m.atStage===n);for(let i=1;i<=4;i++)q('ovStep'+i).hidden=i!==n;
   document.querySelectorAll('#formSteps li').forEach((el,i)=>{el.classList.toggle('current',i+1===n);el.classList.toggle('passed',i+1<n);if(i+1===n)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});
   window.scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'});
-  if(n===3){iris('neutral','Identity recorded. Your file has been updated.');setTimeout(()=>{if(stage===3)iris('neutral','The next responses may reveal more than you expect.');},4600);}
-  if(n===4)iris('neutral','Your responses are awaiting final submission.');
+  if(n===3){iris('neutral','So that\'s who you are. It\'s in your file now.');setTimeout(()=>{if(stage===3)iris('neutral','The next few answers might say more about you than you expect.');},4600);}
+  if(n===4)iris('neutral','Nothing\'s been sent yet. Have one last look first.');
 }
 function validate(n){const ids=n===1?['Consent']:n===2?['FullName','Nickname','IDNumber','YearLevel','Course','Block','Mobile']:['HopeToGainPreLEADS','DauntingAspects','OtherDaunting'];
  const f=x=>(q(x)?.value||'').trim();const errors={};
- if(n===1&&!q('Consent').checked)errors.Consent='Consent is required to continue.';
+ if(n===1&&!q('Consent').checked)errors.Consent='We need your consent before you can go on.';
  if(n===2){for(const x of ['FullName','Nickname','IDNumber','YearLevel','Course'])if(!f(x))errors[x]='This field is required.';
   if(f('IDNumber')&&!/^\d{6}$/.test(f('IDNumber')))errors.IDNumber='Enter a valid 6-digit ID.';
   if(f('YearLevel')==='1'&&!f('Block'))errors.Block='Block is required for first-year students.';
@@ -1097,13 +1097,13 @@ function terminal(n,done){busy=true;const ov=q('ovTerminal'),bar=q('ovTerminalBa
  skip.onclick=finish;skip.focus();for(let i=1;i<=a.length;i++)later(()=>txt.textContent=a.slice(0,i),i*30);later(()=>res.textContent=b,1350);later(finish,2750);later(()=>{bar.style.transition='width 2680ms linear';bar.style.width='100%';},25);}
  document.querySelectorAll('[data-ov-next]').forEach(btn=>btn.addEventListener('click',()=>{if(busy)return;const n=Number(btn.dataset.ovNext);if(!validate(n))return;if(n===3)review();animate(n+1,()=>page(n+1));}));
  document.querySelectorAll('[data-ov-back]').forEach(btn=>btn.addEventListener('click',()=>{if(!busy)page(Number(btn.dataset.ovBack));}));
- q('Consent').addEventListener('change',()=>{if(q('Consent').checked)iris('neutral','Authorization received. Proceed with identification.');});
- q('dauntingGroup').addEventListener('change',()=>{if(!saidFear){saidFear=true;iris('neutral','Interesting. Everyone is afraid of something.');}});
+ q('Consent').addEventListener('change',()=>{if(q('Consent').checked)iris('neutral','Thank you. Now tell me who you are.');});
+ q('dauntingGroup').addEventListener('change',()=>{if(!saidFear){saidFear=true;iris('neutral','Everybody picks at least one. I\'ve seen the list.');}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('ovTerminal').hidden)q('ovTerminalSkip').click();});
  // Capture submit before the existing handler; preserve original Apps Script submission API.
  form.addEventListener('submit',e=>{if(stage!==4){e.preventDefault();e.stopImmediatePropagation();return;}for(let n=1;n<=3;n++)if(!validate(n)){e.preventDefault();e.stopImmediatePropagation();page(n);return;}},true);
- const success=q('state-success');new MutationObserver(()=>{if(success.classList.contains('show'))iris('happy','SUBJECT REGISTERED. Your file is now archived.');}).observe(success,{attributes:true,attributeFilter:['class']});
- const active=q('state-form');new MutationObserver(()=>{if(active.classList.contains('show')){page(1);iris('neutral','New subject detected. Registration protocol initiated.');}}).observe(active,{attributes:true,attributeFilter:['class']});
+ const success=q('state-success');new MutationObserver(()=>{if(success.classList.contains('show'))iris('happy','You\'re registered. I\'ve put your file away.');}).observe(success,{attributes:true,attributeFilter:['class']});
+ const active=q('state-form');new MutationObserver(()=>{if(active.classList.contains('show')){page(1);iris('neutral','I haven\'t seen you here before. Let\'s get you registered.');}}).observe(active,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 
