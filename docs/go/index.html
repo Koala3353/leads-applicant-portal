@@ -3,120 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060607">
 <title>EYES ON LEADS</title>
 <meta name="description" content="The LEADS 26/27 applicant portal. Open it in your browser with your Ateneo account.">
 <meta property="og:title" content="EYES ON LEADS">
-<meta property="og:description" content="Case file 26/27. Someone is already watching. Apply anyway.">
+<meta property="og:description" content="Your file is on the other side of this door. Bring your Ateneo account.">
 <!--
   The link to share (GitHub Pages, public, no Google sign-in). It always loads, even inside Messenger / Instagram /
   Facebook, whose in-app browsers Google blocks from signing in (so the Apps Script link shows nothing there).
   It works out where it was opened and gets the person into a real browser with their Ateneo account, then sends
-  them on to the portal. ?ref=CODE is passed through to the portal. Nothing is stored or sent anywhere.
+  them on to the portal. ?ref=CODE and ?page= are passed through to the portal. Nothing is stored or sent anywhere.
+  The picture is the observation room door from the portal's loading screens (Loader.html), drawn here in code. It has its
+  own script at the bottom: if it can't draw, everything else on this page still works.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=Special+Elite&family=VT323&display=swap">
 <style>
-  :root{--black:#050505;--white:#fefffe;--grey:#9a9a9a;--blue:#000ff0;--yellow:#fffc04;--red:#e50000;--manila:#d3bc86}
+  :root{--ink:#060607;--white:#fefffe;--dim:#c9c6bc;--yellow:#fffc04;--red:#e50000;--paper:#e6e1d1;--pink:#5b1512;
+    --anton:Anton,'Arial Narrow',Impact,sans-serif;--vt:VT323,ui-monospace,monospace;--type:'Special Elite','Courier New',monospace;--body:Inter,system-ui,sans-serif;
+    --l:max(20px,env(safe-area-inset-left));--r:max(20px,env(safe-area-inset-right))}
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--black);color:var(--white);font:400 15px/1.55 'JetBrains Mono',ui-monospace,monospace}
-  body{min-height:100vh;padding:max(20px,env(safe-area-inset-top)) 16px 40px;
-    background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 4px)}
-  main{max-width:560px;margin:0 auto}
-  .rec{font:700 12px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--grey);display:flex;justify-content:space-between}
-  .rec i{display:inline-block;width:.7em;height:.7em;border-radius:50%;background:var(--red);margin-right:.5em;animation:blink 1.1s steps(1) infinite}
-  @keyframes blink{50%{opacity:0}}
-  .kicker{display:inline-block;margin:34px 0 10px;padding:.3em .6em;background:var(--yellow);color:var(--black);font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;box-shadow:4px 4px 0 var(--blue)}
-  h1{margin:0 0 18px;font:800 clamp(2.6rem,13vw,4.4rem)/.92 'JetBrains Mono',monospace;letter-spacing:-.05em;text-transform:uppercase}
-  h1 span{display:block}
-  h1 .big{font-size:1.4em}
-  .card{border:2px solid var(--white);padding:18px 16px;margin:18px 0;background:#0d0d0d}
-  .card.warn{border-color:var(--red);box-shadow:6px 6px 0 var(--red)}
-  .card h2{margin:0 0 10px;font:800 15px/1.3 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
-  .warn h2{color:var(--red)}
-  ol{margin:0;padding-left:1.3em}
-  li{margin:.35em 0}
-  b{color:var(--yellow);font-weight:700}
-  .btn{display:block;width:100%;margin:12px 0 0;padding:15px 16px;border:2px solid var(--white);background:var(--white);color:var(--black);
-    font:800 14px/1.2 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer}
-  .btn.ghost{background:transparent;color:var(--white)}
-  .btn:active{transform:translate(2px,2px)}
-  .btn:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
-  .small{color:var(--grey);font-size:12.5px}
-  .link{word-break:break-all;background:#000;border:1px dashed var(--grey);padding:8px 10px;font-size:12px;margin-top:10px;user-select:all}
+  html{background:var(--ink);-webkit-text-size-adjust:100%}
+  body{margin:0;color:var(--white);font:400 1rem/1.55 var(--body)}
   [hidden]{display:none!important}
-  /* "opening the portal": the Apps Script page can take 5 to 20 s before the browser shows anything, so the door says so */
-  .go{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px 18px;background:var(--black);text-align:center;background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.035) 2px 4px)}
-  .go .box{width:min(100%,420px)}
-  .go .eye{width:64px;height:64px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle,var(--black) 0 22%,var(--yellow) 23% 38%,var(--white) 39% 100%);
-    box-shadow:0 0 0 3px var(--white);animation:look 2.4s ease-in-out infinite}
-  @keyframes look{0%,100%{transform:scaleY(1)}46%{transform:scaleY(1)}50%{transform:scaleY(.08)}54%{transform:scaleY(1)}}
-  .go h2{margin:0 0 6px;font:800 18px/1.3 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
-  .go .msg{min-height:3em;margin:0 0 16px;color:var(--grey)}
-  .go .bar{height:10px;border:2px solid var(--white);padding:1px;overflow:hidden}
-  .go .bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .6s linear}
-  .go .t{margin:10px 0 0;font-size:12px;letter-spacing:.14em;color:var(--grey)}
-  .go .late{margin-top:18px}
-  @media (prefers-reduced-motion:reduce){.go .eye{animation:none}.go .bar i{transition:none}}
+  h1,h2,p,ol{margin:0}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+  h2:focus{outline:none}
+
+  .room{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+  #door{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+  .osd{position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));left:var(--l);right:var(--r);display:flex;justify-content:space-between;font:400 1.2rem/1 var(--vt)}
+  .osd span{background:var(--ink);padding:3px 7px}
+  .osd i{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--red);margin-right:.5em;animation:rec 1.4s steps(1) infinite}
+  @keyframes rec{60%{opacity:.15}}
+  .words{position:relative;z-index:1;width:100%;max-width:560px;display:grid;gap:14px;padding:0 var(--r) max(26px,env(safe-area-inset-bottom)) var(--l)}
+  h1{font:400 clamp(3rem,15.5vw,6.4rem)/.98 var(--anton);text-transform:uppercase;letter-spacing:.005em}
+  h2{font:400 1.75rem/1.12 var(--anton);text-transform:uppercase;text-wrap:balance}
+  .say{font:400 1.12rem/1.5 var(--type);color:#ece8dc;max-width:27em;text-wrap:pretty}
+  .say b{font-weight:400;color:var(--yellow)}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:10px 20px;border:2px solid var(--yellow);background:var(--yellow);color:#000;
+    font:400 1.55rem/1.1 var(--vt);text-align:center;text-decoration:none;cursor:pointer;border-radius:0;touch-action:manipulation;transition:transform .12s ease-out}
+  .btn:active{transform:translateY(2px)}
+  .btn.ghost{background:var(--ink);border-color:var(--white);color:var(--white)}
+  @media (hover:hover){.btn:hover{background:var(--red);border-color:var(--red);color:#fff}}
+  .fixlink{justify-self:start;min-height:44px;display:flex;align-items:center;font-size:.95rem;color:var(--dim);text-underline-offset:4px}
+
+  /* opened inside Messenger, Instagram and so on */
+  .app .words{padding-top:64px}
+  .app h1{font-size:clamp(2.4rem,11.5vw,4.4rem)}
+  .inapp{display:grid;gap:14px}
+  .inapp ol{display:grid;gap:8px;padding:0;list-style:none;counter-reset:n}
+  .inapp li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;font:400 1.08rem/1.4 var(--type)}
+  .inapp li::before{content:counter(n);display:grid;place-items:center;height:34px;background:var(--paper);color:#111;font:400 1.4rem/1 var(--vt)}
+  .inapp li b{font-weight:400;color:var(--yellow)}
+  .link{word-break:break-all;font:400 1.1rem/1.3 var(--vt);color:var(--dim);user-select:all;-webkit-user-select:all}
+  .try{justify-self:start;min-height:44px;display:inline-flex;align-items:center;font-size:.95rem;color:var(--dim);text-underline-offset:4px}
+
+  /* the notice taped up beside the door */
+  .notice{background:var(--ink);padding:26px var(--r) max(56px,env(safe-area-inset-bottom)) var(--l)}
+  details{max-width:680px;margin:0 auto;background:var(--paper);color:#1b1b1b;font:400 1.05rem/1.55 var(--type)}
+  summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;padding:14px 20px;cursor:pointer;list-style:none;font:400 1.35rem/1.15 var(--anton);text-transform:uppercase}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font:400 2rem/1 var(--vt);color:var(--pink)}
+  details[open] summary::after{content:"\2212"}
+  .in{display:grid;gap:16px;padding:4px 20px 24px}
+  .in ol{padding-left:1.4em;display:grid;gap:12px}
+  .in b{font-weight:400;background:linear-gradient(transparent 12%,#f4ee52 12% 88%,transparent 88%);padding:0 .15em}
+  .in .btn{background:#1b1b1b;border-color:#1b1b1b;color:var(--paper)}
+  details :focus-visible,summary:focus-visible{outline-color:#0a1fd6}
+
+  /* waiting for the portal: Apps Script can take 5 to 20 s before the browser shows anything */
+  .opening .notice{display:none}
+  .going{text-align:center;justify-items:center;margin:0 auto}
+  .going h2{font-size:clamp(2rem,8.4vw,3.2rem)}
+  .going .say{min-height:3em}
+  .bar{width:min(100%,320px);height:6px;background:#3a3a38}
+  .bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .6s linear}
+  .t{font:400 1.2rem/1 var(--vt);color:var(--dim)}
+  .late{display:grid;gap:12px;width:100%}
+
+  @media (min-width:900px){.words{margin-left:clamp(0px,6vw,110px);padding-bottom:9vh}.going.words{margin:0 auto}.normal{display:grid;gap:18px}.btn{width:auto;justify-self:start;min-width:260px}.going .btn{justify-self:center}}
+  .normal{display:grid;gap:14px}
+  @media (max-height:480px){h1,.app h1{font-size:2.6rem}.words{gap:9px;padding-top:50px}.going .say{min-height:1.5em}}
+  @media (prefers-reduced-motion:reduce){.osd i{animation:none}.bar i,.btn{transition:none}}
 </style>
 </head>
 <body>
-<main>
-  <div class="rec" aria-hidden="true"><span><i></i>REC</span><span id="clock"></span></div>
-  <p class="kicker">Case file 26/27</p>
-  <h1><span>Eyes on</span><span class="big">LEADS</span></h1>
+<div class="room">
+  <canvas id="door" aria-hidden="true"></canvas>
+  <div class="osd" aria-hidden="true"><span><i></i>CAM 01</span><span id="clock"></span></div>
 
-  <!-- Messenger / Instagram / Facebook / other in-app browsers: Google won't let anyone sign in here -->
-  <section class="card warn" id="inapp" hidden>
-    <h2>This app's browser can't open the portal</h2>
-    <p>Google blocks sign-in inside <span id="appName">this app</span>, so the portal shows a blank page here. Open it in your phone's real browser.</p>
-    <a class="btn" id="chromeBtn" hidden>Open in Chrome</a>
-    <ol id="iosSteps" hidden>
-      <li>Tap <b>⋯</b> (or the share icon) at the top or bottom of this screen.</li>
-      <li>Choose <b>Open in Safari</b> / <b>Open in browser</b>.</li>
-    </ol>
-    <button class="btn ghost" type="button" id="copyBtn">Copy the link instead</button>
-    <p class="small">Then paste it into Safari or Chrome.</p>
-    <div class="link" id="thisLink"></div>
-  </section>
+  <main class="words" id="front">
+    <h1>Eyes on LEADS</h1>
 
-  <section class="card" id="steps">
-    <h2>Before you enter</h2>
-    <ol>
-      <li>Use your <b>Ateneo account</b> (<b>@student.ateneo.edu</b>), the one you applied with. A personal Gmail can't open your file.</li>
-      <li>If you're signed in to more than one Google account on this browser, Google opens the portal with your <b>first</b> one. See "More than one account?" below.</li>
-      <li>On a shared computer, use a private / incognito window.</li>
-    </ol>
-    <a class="btn" id="enterBtn">Enter the portal</a>
-    <p class="small">If you get "Sorry, unable to open the file" or "You need access", Google has mixed up your accounts. You didn't do anything wrong, and the fix is just below.</p>
-  </section>
-
-  <section class="card" id="multi">
-    <h2>More than one account?</h2>
-    <p>Google opens the portal with the first account signed in on this browser, so a second Ateneo or personal account can get "Sorry, unable to open the file". Any one of these fixes it:</p>
-    <ol>
-      <li><b>Private window:</b> open a private / incognito window, sign in with your Ateneo account only, and paste this link there.</li>
-      <li><b>Another browser:</b> use a browser where only your Ateneo account is signed in (e.g. Chrome if Safari has your other accounts).</li>
-      <li><b>Sign out of the others</b> on this browser, then tap Enter the portal again.</li>
-    </ol>
-    <button class="btn ghost" type="button" id="copyBtn2">Copy the link</button>
-  </section>
-</main>
-
-<div class="go" id="going" role="status" aria-live="polite" hidden>
-  <div class="box">
-    <div class="eye" aria-hidden="true"></div>
-    <h2>Opening your file</h2>
-    <p class="msg" id="goMsg">Connecting to the camera feed.</p>
-    <div class="bar" aria-hidden="true"><i id="goBar"></i></div>
-    <p class="t" id="goT">00:00</p>
-    <div class="late" id="goLate" hidden>
-      <p class="small">Google can be slow when a lot of people sign in at once. Tap below to try again, or check that you're signed in with your Ateneo account.</p>
-      <a class="btn" id="goAgain">Try again</a>
-      <button class="btn ghost" type="button" id="goBack">Back</button>
+    <div class="normal" id="normal">
+      <p class="say">Your file is on the other side of this door. Sign in with your <b>Ateneo account</b>, the one you applied with. A personal Gmail won't open it.</p>
+      <a class="btn" id="enterBtn" href="https://script.google.com/a/macros/student.ateneo.edu/s/AKfycbwoL5I-i10w25U-nNqAlwfVEDF0NuQhWEHZq_EqMu9t3pszFNH72FuXhYXAH1TH2Fk/exec">Enter the portal</a>
+      <a class="fixlink" id="fixLink" href="#fix">Getting "unable to open the file"?</a>
     </div>
-  </div>
+
+    <!-- Messenger / Instagram / Facebook / other in-app browsers: Google won't let anyone sign in here -->
+    <section class="inapp" id="inapp" hidden>
+      <h2>This door doesn't open from <span id="appName">this app</span></h2>
+      <p class="say">Google blocks sign-in here, so you'd only see a blank page. Open this link in your phone's real browser.</p>
+      <a class="btn" id="chromeBtn" hidden>Open in Chrome</a>
+      <ol id="iosSteps" hidden>
+        <li><span>Tap the <b>three dots</b> or the share icon, at the top or bottom of this screen.</span></li>
+        <li><span>Choose <b>Open in Safari</b> or <b>Open in browser</b>.</span></li>
+      </ol>
+      <button class="btn ghost" type="button" id="copyBtn">Copy the link instead</button>
+      <p class="link" id="thisLink"></p>
+      <div id="anyway"></div>
+    </section>
+  </main>
+
+  <section class="words going" id="going" hidden>
+    <h2 id="goTitle" tabindex="-1">Opening your file</h2>
+    <p class="say" id="goMsg" role="status" aria-live="polite"></p>
+    <div class="bar" aria-hidden="true"><i id="goBar"></i></div>
+    <p class="t" id="goT" aria-hidden="true">00:00</p>
+    <div class="late" id="goLate" hidden>
+      <p class="say">Google can be slow when everybody signs in at once. Try again, or go back and check that you're using your Ateneo account.</p>
+      <a class="btn" id="goAgain">Try again</a>
+      <button class="btn ghost" type="button" id="goBack">Go back</button>
+    </div>
+  </section>
 </div>
+
+<section class="notice">
+  <details id="fix">
+    <summary>If Google won't open it</summary>
+    <div class="in">
+      <p>"Sorry, unable to open the file" and "You need access" mean the same thing. Google used the first account signed in on this browser, and it wasn't your Ateneo one. You didn't do anything wrong.</p>
+      <p>Any one of these fixes it:</p>
+      <ol>
+        <li><b>Use a private window.</b> Open a private or incognito window, paste this link, and sign in with your Ateneo account only.</li>
+        <li><b>Use another browser</b> where only your Ateneo account is signed in. If Safari has your other accounts, try Chrome.</li>
+        <li><b>Sign out of the other accounts</b> on this browser, then come back to this door.</li>
+      </ol>
+      <button class="btn" type="button" id="copyBtn2">Copy the link</button>
+      <p>If you're on a shared computer, always use a private window.</p>
+    </div>
+  </details>
+</section>
+<noscript><style>.fixlink{display:none}</style></noscript>
 <script>
 (function () {
   var PORTAL = 'https://script.google.com/a/macros/student.ateneo.edu/s/AKfycbwoL5I-i10w25U-nNqAlwfVEDF0NuQhWEHZq_EqMu9t3pszFNH72FuXhYXAH1TH2Fk/exec';
@@ -125,25 +157,29 @@
   var dest = PORTAL + (ref || page ? '?' + [ref ? 'ref=' + ref : '', page ? 'page=' + page : ''].filter(Boolean).join('&') : '');
   var $ = function (id) { return document.getElementById(id); };
 
+  // the button says where the link leads, when it leads somewhere in particular
+  var PLACES = { rooms: ['Go to the front desk', 'Opening the front desk'], room: ['Go to the front desk', 'Opening the front desk'], pay: ['Go to payment', 'Opening proof of payment'], reqs: ['Go to requirements', 'Opening your requirements'] };
+  var place = Object.prototype.hasOwnProperty.call(PLACES, page) ? PLACES[page] : null;
+  if (place) { $('enterBtn').textContent = place[0]; $('goTitle').textContent = place[1]; }
   $('enterBtn').href = dest;
   $('thisLink').textContent = location.href;
 
   // in-app browsers (their user agents name the app)
   var ua = navigator.userAgent || '';
-  var apps = [[/FBAN|FBAV|FB_IAB|FBIOS|Messenger|MessengerLite|FBLC/i, 'Messenger / Facebook'], [/Instagram/i, 'Instagram'], [/Line\//i, 'LINE'],
+  var apps = [[/Messenger|FB_IAB\/Orca|FBAN\/Orca/i, 'Messenger'], [/FBAN|FBAV|FB_IAB|FBIOS|FBLC/i, 'Facebook'], [/Instagram/i, 'Instagram'], [/Line\//i, 'LINE'],
     [/TikTok|musical_ly|BytedanceWebview/i, 'TikTok'], [/Snapchat/i, 'Snapchat'], [/Twitter/i, 'X'], [/; wv\)/i, 'this app']];
   var app = null;
   for (var i = 0; i < apps.length; i++) if (apps[i][0].test(ua)) { app = apps[i][1]; break; }
   if (app) {
-    $('inapp').hidden = false; $('appName').textContent = app;
+    document.body.className = 'app'; $('inapp').hidden = false; $('normal').hidden = true; $('appName').textContent = app;
     if (/Android/i.test(ua)) {   // Android: an intent link hands the page to Chrome directly
       var c = $('chromeBtn'); c.hidden = false;
       c.href = 'intent://' + location.href.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
     } else $('iosSteps').hidden = false;
-    $('enterBtn').textContent = 'Try here anyway';
+    $('enterBtn').textContent = 'Try here anyway'; $('enterBtn').className = 'try'; $('anyway').appendChild($('enterBtn'));
   }
   function copyLink() {
-    var b = this, done = function () { b.textContent = 'Copied. Paste it in your browser'; };
+    var b = this, done = function () { b.textContent = 'Copied. Now paste it in your browser'; };
     if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, function () { prompt('Copy this link:', location.href); });
     else prompt('Copy this link:', location.href);
   }
@@ -151,14 +187,16 @@
   $('copyBtn2').addEventListener('click', copyLink);
 
   /* tapping Enter: show that the portal is loading until the browser swaps the page (Apps Script answers in 5 to 20 s) */
-  var STAGES = [[0, 'Connecting to the camera feed.'], [3, 'Checking your Ateneo account with Google.'],
-    [7, 'Getting your file from the archive. This part is always slow.'], [13, 'It\'s still loading. Keep this tab open.'],
+  var STAGES = [[0, 'Somebody\'s coming to the door.'], [3, 'Google is checking your Ateneo account.'],
+    [7, 'We\'re pulling your file. This part is always slow.'], [13, 'It\'s still loading. Please remain where you are.'],
     [22, 'This is taking longer than usual. A lot of people must be signing in.']];
   var goTimer = null;
   function going(on) {
     clearInterval(goTimer);
-    $('going').hidden = !on;
+    $('going').hidden = !on; $('front').hidden = on; document.body.classList.toggle('opening', on); if (window.Door) window.Door.go(on);
+    if (on) window.scrollTo(0, 0);
     if (!on) return;
+    $('goTitle').focus({ preventScroll: true });
     var t0 = Date.now();
     $('goLate').hidden = true; $('goBar').style.width = '0';
     function paint() {
@@ -181,8 +219,76 @@
   // coming back with the browser's Back button shows this page from memory: don't leave the overlay up
   window.addEventListener('pageshow', function (e) { if (e.persisted) going(false); });
 
+  // the fixes are folded away until somebody needs them; a link to #fix opens them
+  if (location.hash === '#fix') $('fix').open = true;
+  $('fixLink').addEventListener('click', function () { $('fix').open = true; });
+
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
   (function tick() { var d = new Date(); $('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); setTimeout(tick, 1000); })();
+})();
+</script>
+<script>
+/* The door. Drawn small in greys, then printed as dots of ink (the same halftone as the portal). Somebody walks past the glass; once
+   Enter is pressed they come to it and the camera moves in. About 15 pictures a second, none while it's off screen or in reduced motion. */
+(function () {
+  try {
+    var view = document.getElementById('door'), out = view.getContext('2d'), buf = document.createElement('canvas'), g = buf.getContext('2d', { willReadFrequently: true });
+    var INK = [[6, 6, 7], [27, 27, 27], [58, 58, 56], [104, 103, 98], [164, 161, 151], [230, 226, 214]], N = 6, TAU = Math.PI * 2, W = 0, H = 0, px = 2, img, opened = 0, born = performance.now(), last = 0;
+    var app = document.body.className === 'app', calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var DOTS = (function () { var v = [], o = []; for (var i = 0; i < N * N; i++) { var x = i % N + .5, y = Math.floor(i / N) + .5; v.push([Math.cos(Math.PI * (x + y) / 3) + Math.cos(Math.PI * (x - y) / 3) + x * .003 + y * .007, i]); } v.sort(function (a, b) { return b[0] - a[0]; }).forEach(function (e, k) { o[e[1]] = (k + .5) / (N * N); }); return o; })();
+    var GRAIN = []; for (var i = 0; i < 4096; i++) GRAIN.push(Math.random() * 17 - 8);
+    var clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); }, ease = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+    var grey = function (v, a) { v = Math.round(clamp(v, 0, 255)); return 'rgba(' + v + ',' + v + ',' + v + ',' + (a === undefined ? 1 : a) + ')'; };
+    var fill = function (q, s) { s.forEach(function (e) { q.addColorStop(e[0], grey(e[1], e[2])); }); return q; };
+    var box = function (v, x, y, w, h) { g.fillStyle = typeof v === 'number' ? grey(v) : v; g.fillRect(x, y, w, h); };
+
+    function draw(t, go) {
+      var words = document.getElementById(document.getElementById('going').hidden ? 'front' : 'going').offsetHeight / px, wide = W * px >= 900, side = wide && !go;
+      // the door stands in whatever room the words leave: above them on a phone, beside them on a laptop
+      var free = side ? H * .9 : Math.max(H * .34, H - words * .97), dh = Math.min(free * .78, W * (wide ? .5 : 1.15)), dw = dh * .47, cx = side ? W * .71 : W / 2, up = Math.max(free - dh - free * .02, 30 / px + dw * .44), L = cx - dw / 2, base = up + dh;
+      var cy = up + dh * .3, zoom = 1 + .34 * ease(go / 16), hum = .9 + .1 * Math.sin(t * 7) * Math.sin(t * 1.3), fr = dw * .075, dado = up + dh * .5, i, y;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.translate(cx, cy); g.scale(zoom, zoom); g.translate(-cx, -cy);
+      // the wall, its tiles, the floor and the light under the door
+      box(fill(g.createLinearGradient(cx - dw * 2.4, 0, cx + dw * 2.4, 0), [[0, 22], [.5, 78], [1, 24]]), -W, -H, W * 3, H * 3); box(fill(g.createLinearGradient(cx - dw * 2.4, 0, cx + dw * 2.4, 0), [[0, 14], [.5, 48], [1, 15]]), -W, dado, W * 3, H * 2);
+      var tile = dw * .26; for (i = -Math.ceil((L + W) / tile); L + i * tile < W * 2; i++) box(14, L + i * tile, dado, 1, base - dado); for (y = dado; y < base; y += tile / 2) box(14, -W, y, W * 3, 1); box(124, -W, dado - 2, W * 3, 2);
+      box(10, -W, base, W * 3, H * 2); g.fillStyle = fill(g.createLinearGradient(0, base, 0, base + dh * .3), [[0, 215, .85 * hum], [1, 215, 0]]); g.beginPath(); g.moveTo(L, base); g.lineTo(L + dw, base); g.lineTo(L + dw * 1.3, base + dh * .3); g.lineTo(L - dw * .3, base + dh * .3); g.fill();
+      box(fill(g.createRadialGradient(cx, up - dw * .2, 0, cx, up - dw * .2, dw * 1.5), [[0, 120, .55], [1, 120, 0]]), -W, -H, W * 3, H * 2);
+      box(150, L - fr, up - fr, dw + fr * 2, dh + fr); box(30, L - fr * .3, up - fr * .3, dw + fr * .6, dh + fr * .3);
+      // the sign over it
+      var w = dw * .9, h = dw * .3, on = .74 + .26 * Math.sin(t * 2.2), sy = up - fr - h * 1.22; box(6, cx - w / 2 - 2, sy - 2, w + 4, h + 4); box('rgb(' + Math.round(229 * on) + ',0,0)', cx - w / 2, sy, w, h);
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '400 ' + h * .76 + 'px Anton,Impact,sans-serif'; g.fillText(app ? 'NO ENTRY' : go ? 'WAIT' : 'QUIET', cx, sy + h * .54);
+      // the camera on the wall, keeping an eye on you
+      var k = dw * .17, mx = L - dw * .52, my = up + dh * .04, look = go ? .5 : .35 + .16 * Math.sin(t * .5); if (mx > k) { box(40, mx - k * .75, my - k * .5, k * .28, k * 1.1); box(120, mx - k * .5, my - k * .06, k * .5, k * .14); g.save(); g.translate(mx, my); g.rotate(look); box(12, -k * .1, -k * .4, k * 1.5, k * .74); box(206, -k * .04, -k * .34, k * 1.38, k * .6); box(20, k * 1.2, -k * .28, k * .28, k * .48); g.restore(); if (t % 1.4 < .8) { g.fillStyle = 'rgb(229,0,0)'; g.beginPath(); g.arc(mx + k * .2, my + k * .06, Math.max(1.2, k * .1), 0, TAU); g.fill(); } }
+      // the door and its glass
+      box(104, L, up, dw, dh); box(138, L + dw * .05, up + dh * .02, dw * .9, dh * .015); box(74, L + dw * .93, up, dw * .07, dh); box(154, L + dw * .08, up + dh * .84, dw * .84, dh * .13); box(20, L + dw * .2, up + dh * .11, dw * .6, dh * .36);
+      g.save(); g.beginPath(); g.rect(L + dw * .23, up + dh * .125, dw * .54, dh * .33); g.clip(); box(fill(g.createRadialGradient(cx, up + dh * .24, 0, cx, up + dh * .24, dw * .5), [[0, 250 * hum], [1, 176 * hum]]), L, up, dw, dh * .5);
+      var walk = (t * .16 + .35) % 1.9, near = ease((go - .4) / 2.6), X = near || calm ? (cx - dw * .5 * (1 - (calm && !go ? .9 : near))) : L + dw * (.02 + walk * .96), z = dw * (.085 + .045 * near), Y = up + dh * (.27 - .015 * near) + Math.sin(t * (near ? 1.1 : 5)) * dw * .004;
+      if (near || calm || walk < 1) for (i = 3; i >= 0; i--) {   // whoever is on the other side, out of focus behind the glass
+        var q = z * (1 + i * .1); g.fillStyle = grey(16, i ? .3 : .85); g.beginPath(); g.ellipse(X, Y, q * .84, q * 1.14, 0, 0, TAU); g.fill();
+        g.beginPath(); g.moveTo(X - q * 2.5, up + dh * .5); g.bezierCurveTo(X - q * 2.4, Y + q * 1.9, X - q * 1.5, Y + q * 1.75, X - q * .5, Y + q * 1.4); g.lineTo(X - q * .42, Y + q * .7); g.lineTo(X + q * .42, Y + q * .7); g.lineTo(X + q * .5, Y + q * 1.4); g.bezierCurveTo(X + q * 1.5, Y + q * 1.75, X + q * 2.4, Y + q * 1.9, X + q * 2.5, up + dh * .5); g.fill();
+      }
+      g.strokeStyle = grey(96); g.lineWidth = .6; g.beginPath(); for (i = -10; i < 18; i++) { var a = L + dw * (.23 + i * .06); g.moveTo(a, up + dh * .125); g.lineTo(a + dh * .33, up + dh * .455); g.moveTo(a, up + dh * .455); g.lineTo(a + dh * .33, up + dh * .125); } g.stroke(); g.restore();
+      var dip = (go ? go % 5 > 4.3 : t % 7 > 6.4) && !app ? dh * .012 : 0; box(214, L + dw * .82, up + dh * .5, dw * .05, dh * .12); box(240, L + dw * .66, up + dh * .535 + dip, dw * .21, dh * .02); box(250 * hum, L, base - 1.5, dw, 2);
+      // dark behind the words
+      g.setTransform(1, 0, 0, 1, 0, 0); if (side) box(fill(g.createLinearGradient(0, 0, W * .62, 0), [[0, 6], [.62, 6, .86], [1, 6, 0]]), 0, 0, W * .62, H); else { var b = Math.min(H * .16, 90 / px), top = H - words; box(6, 0, top + b * .35, W, H); box(fill(g.createLinearGradient(0, top + b * .35 + 1, 0, top - b * .65), [[0, 6], [1, 6, 0]]), 0, top - b * .65, W, b + 1); }
+    }
+    function print(now) {
+      var r = view.getBoundingClientRect(); px = r.width * r.height > 9e5 ? 3 : 2; var a = Math.max(8, Math.ceil(r.width / px)), b = Math.max(8, Math.ceil(r.height / px));
+      if (a !== W || b !== H) { W = a; H = b; buf.width = view.width = W; buf.height = view.height = H; img = out.createImageData(W, H); }
+      draw(calm ? 2.4 : (now - born) / 1000, opened ? (calm ? 9 : Math.max(.01, (now - opened) / 1000)) : 0);
+      var d = g.getImageData(0, 0, W, H).data, p = img.data, n = INK.length - 1, jump = calm ? 0 : Math.floor(Math.random() * 4096);
+      for (var y = 0, i = 0; y < H; y++) for (var x = 0; x < W; x++, i += 4) {
+        var th = DOTS[y % N * N + x % N], red = d[i] - d[i + 2]; p[i + 3] = 255; if (red > 60) { p[i] = d[i]; p[i + 1] = d[i + 1]; p[i + 2] = d[i + 2]; continue; }
+        var v = (Math.min(d[i], d[i + 2]) + GRAIN[(i / 4 * 7 + jump) & 4095]) / 255 * n, f = Math.floor(v), q = INK[clamp(f + (v - f > th ? 1 : 0), 0, n)]; p[i] = q[0]; p[i + 1] = q[1]; p[i + 2] = q[2];
+      }
+      out.putImageData(img, 0, 0);
+    }
+    function loop(now) { requestAnimationFrame(loop); if (now - last < 64 || window.scrollY > innerHeight) return; last = now; print(now); }
+    window.Door = { go: function (on) { opened = on ? performance.now() : 0; print(performance.now()); } };
+    print(performance.now());
+    if (calm) { addEventListener('resize', function () { print(performance.now()); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { print(performance.now()); }); }
+    else requestAnimationFrame(loop);
+  } catch (e) { document.getElementById('door').style.display = 'none'; }
 })();
 </script>
 </body>
